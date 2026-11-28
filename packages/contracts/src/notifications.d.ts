@@ -8,6 +8,8 @@ export type NotificationCategory =
   | "action"
   | "system";
 
+export type NotificationChannel = "web_push";
+
 export declare const notificationCategories: readonly NotificationCategory[];
 export declare function isNotificationCategory(
   value: unknown,
@@ -61,4 +63,56 @@ export interface NotificationActionResult {
   status: "ok";
   message?: string;
   notification: NotificationItem | null;
+}
+
+export type NotificationCategoryPreferences = Record<
+  NotificationCategory,
+  boolean
+>;
+
+export interface NotificationPreferences {
+  webPushEnabled: boolean;
+  browserAlertsEnabled: boolean;
+  hidePreview: boolean;
+  categories: NotificationCategoryPreferences;
+}
+
+export interface NotificationPreferencesPatch {
+  webPushEnabled?: boolean;
+  browserAlertsEnabled?: boolean;
+  hidePreview?: boolean;
+  categories?: Partial<NotificationCategoryPreferences>;
+}
+
+export interface PushConfigResult {
+  supported: boolean;
+  vapidPublicKey: string;
+}
+
+export interface PushSubscriptionInput {
+  endpoint: string;
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
+  deviceLabel?: string;
+}
+
+export interface PushSubscriptionSummary {
+  id: string;
+  deviceLabel: string | null;
+  endpointOrigin: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  lastError: string | null;
+}
+
+export interface PushSubscriptionListResult {
+  data: PushSubscriptionSummary[];
+}
+
+export interface PushTestResult {
+  sent: number;
+  failed: number;
+  removed: number;
 }

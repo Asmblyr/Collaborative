@@ -1,6 +1,7 @@
 export const settingsTabs = [
   "profile",
   "security",
+  "notifications",
   "appearance",
   "applications",
 ] as const;

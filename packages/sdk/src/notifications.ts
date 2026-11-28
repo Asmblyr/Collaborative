@@ -1,8 +1,15 @@
 import type {
   NotificationActionResult,
   NotificationListOptions,
+  NotificationPreferences,
+  NotificationPreferencesPatch,
   NotificationReadAllInput,
   NotificationResult,
+  PushConfigResult,
+  PushSubscriptionInput,
+  PushSubscriptionListResult,
+  PushSubscriptionSummary,
+  PushTestResult,
 } from "@asmblyr-collaborative/contracts";
 import type { RequestOptions } from "./options.js";
 import type { Transport } from "./transport.js";
@@ -23,6 +30,24 @@ export interface NotificationsClient {
     inputs?: Record<string, unknown>,
     request?: RequestOptions,
   ): Promise<NotificationActionResult>;
+  getPreferences(request?: RequestOptions): Promise<NotificationPreferences>;
+  updatePreferences(
+    patch: NotificationPreferencesPatch,
+    request?: RequestOptions,
+  ): Promise<NotificationPreferences>;
+  pushConfig(request?: RequestOptions): Promise<PushConfigResult>;
+  listPushSubscriptions(
+    request?: RequestOptions,
+  ): Promise<PushSubscriptionListResult>;
+  subscribePush(
+    input: PushSubscriptionInput,
+    request?: RequestOptions,
+  ): Promise<{ data: PushSubscriptionSummary }>;
+  unsubscribePush(id: string, request?: RequestOptions): Promise<void>;
+  testPush(
+    subscriptionId?: string,
+    request?: RequestOptions,
+  ): Promise<PushTestResult>;
 }
 
 export function createNotificationsClient(
@@ -65,6 +90,35 @@ export function createNotificationsClient(
         "POST",
         `/notifications/${encodeURIComponent(id)}/actions/${encodeURIComponent(actionId)}`,
         inputs ? { inputs } : {},
+        request,
+      ),
+    getPreferences: (request) =>
+      transport.get("/notifications/preferences", undefined, request),
+    updatePreferences: (patch, request) =>
+      transport.write("PUT", "/notifications/preferences", patch, request),
+    pushConfig: (request) =>
+      transport.get("/notifications/push/config", undefined, request),
+    listPushSubscriptions: (request) =>
+      transport.get("/notifications/push/subscriptions", undefined, request),
+    subscribePush: (input, request) =>
+      transport.write(
+        "POST",
+        "/notifications/push/subscriptions",
+        input,
+        request,
+      ),
+    unsubscribePush: (id, request) =>
+      transport.write(
+        "DELETE",
+        `/notifications/push/subscriptions/${encodeURIComponent(id)}`,
+        undefined,
+        request,
+      ),
+    testPush: (subscriptionId, request) =>
+      transport.write(
+        "POST",
+        "/notifications/push/test",
+        subscriptionId ? { subscriptionId } : {},
         request,
       ),
   };

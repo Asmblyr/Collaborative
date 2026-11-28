@@ -1,6 +1,6 @@
 "use client";
 
-import { UserRound, ShieldCheck, Palette, AppWindow } from "lucide-react";
+import { UserRound, ShieldCheck, Bell, Palette, AppWindow } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   pushShallowHistory,
@@ -25,6 +25,7 @@ import { ConnectedAppsPanel } from "./connected-apps-panel";
 import { McpConnectionsPanel } from "./mcp-connections-panel";
 import { GoogleConnectionPanel } from "./google-connection-panel";
 import { AppearanceSettings } from "./appearance-settings";
+import { NotificationSettingsPanel } from "./notification-settings-panel";
 import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
 import { IdentitiesPanel } from "./identities-panel";
 import { ssoMessage, type LoginProvider } from "@/lib/sso";
@@ -120,6 +121,13 @@ export function SettingsWorkspace({
               {t("settings.security")}
             </TabsTrigger>
             <TabsTrigger
+              value="notifications"
+              className="gap-2"
+            >
+              <Bell className="size-4" />
+              {copy("Уведомления")}
+            </TabsTrigger>
+            <TabsTrigger
               value="appearance"
               className="gap-2"
             >
@@ -170,6 +178,12 @@ export function SettingsWorkspace({
                 <SessionsPanel />
               </>
             )}
+          </TabsContent>
+          <TabsContent
+            value="notifications"
+            className="rounded-xl border bg-card p-5 sm:p-6"
+          >
+            <NotificationSettingsPanel />
           </TabsContent>
           <TabsContent
             value="applications"

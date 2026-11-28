@@ -114,12 +114,21 @@ export {
 } from "./notifications.js";
 export type {
   NotificationCategory,
+  NotificationChannel,
   NotificationItem,
   NotificationListOptions,
   NotificationReadAllInput,
   NotificationResult,
   NotificationActionRequest,
   NotificationActionResult,
+  NotificationCategoryPreferences,
+  NotificationPreferences,
+  NotificationPreferencesPatch,
+  PushConfigResult,
+  PushSubscriptionInput,
+  PushSubscriptionSummary,
+  PushSubscriptionListResult,
+  PushTestResult,
 } from "./notifications.js";
 export type {
   SchemaValueType,
