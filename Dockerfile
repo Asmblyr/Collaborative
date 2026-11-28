@@ -36,6 +36,7 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app
 COPY --from=build /app/apps/ui/.next/standalone ./
 COPY --from=build /app/apps/ui/.next/static ./apps/ui/.next/static/
+COPY --from=build /app/apps/ui/public ./apps/ui/public/
 RUN mkdir -p /app/apps/ui/.next/cache && chown -R node:node /app/apps/ui/.next/cache
 USER node
 EXPOSE 3000
@@ -48,6 +49,7 @@ WORKDIR /app
 COPY --from=production-dependencies /runtime ./
 COPY --from=build /app/apps/ui/.next/standalone ./ui/
 COPY --from=build /app/apps/ui/.next/static ./ui/apps/ui/.next/static/
+COPY --from=build /app/apps/ui/public ./ui/apps/ui/public/
 COPY scripts/container/start.mjs scripts/container/health.mjs scripts/container/migrate.mjs ./scripts/container/
 RUN mkdir -p /app/ui/apps/ui/.next/cache && chown -R node:node /app/ui/apps/ui/.next/cache
 ARG ASMBLYR_CORE_VERSION

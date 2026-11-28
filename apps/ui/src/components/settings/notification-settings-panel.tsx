@@ -32,6 +32,28 @@ import {
 } from "@/lib/web-push";
 import { categoryMeta } from "@/components/notifications/notification-meta";
 
+const CURRENT_PUSH_ID_KEY = "asmblyr:push-subscription-id";
+
+function readStoredPushId(): string | null {
+  try {
+    return window.localStorage.getItem(CURRENT_PUSH_ID_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredPushId(id: string | null): void {
+  try {
+    if (id) {
+      window.localStorage.setItem(CURRENT_PUSH_ID_KEY, id);
+    } else {
+      window.localStorage.removeItem(CURRENT_PUSH_ID_KEY);
+    }
+  } catch {
+    // Ignore storage restrictions in private browsing modes.
+  }
+}
+
 export function NotificationSettingsPanel() {
   const copy = useUiCopy();
   const { locale } = useTranslations();
@@ -128,7 +150,8 @@ export function NotificationSettingsPanel() {
     setStatusMessage(null);
     try {
       const payload = await subscribeCurrentDevicePush(vapidPublicKey);
-      await asmblyr.notifications.subscribePush(payload);
+      const created = await asmblyr.notifications.subscribePush(payload);
+      writeStoredPushId(created.data.id);
       setCurrentEndpoint(payload.endpoint);
       setPermission(browserNotificationPermission());
       const subs = await asmblyr.notifications.listPushSubscriptions();
@@ -155,15 +178,21 @@ export function NotificationSettingsPanel() {
     setStatusMessage(null);
     try {
       const removedEndpoint = await unsubscribeCurrentDevicePush();
+      const storedId = readStoredPushId();
+      writeStoredPushId(null);
       setCurrentEndpoint(null);
-      if (removedEndpoint) {
-        const origin = new URL(removedEndpoint).origin;
-        const match = subscriptions.find(
-          (sub) => sub.endpointOrigin === origin,
-        );
-        if (match) {
-          await asmblyr.notifications.unsubscribePush(match.id);
-        }
+      const exactMatch = storedId
+        ? subscriptions.find((sub) => sub.id === storedId)
+        : undefined;
+      const originMatch =
+        !exactMatch && removedEndpoint
+          ? subscriptions.find(
+              (sub) => sub.endpointOrigin === new URL(removedEndpoint).origin,
+            )
+          : undefined;
+      const target = exactMatch ?? originMatch;
+      if (target) {
+        await asmblyr.notifications.unsubscribePush(target.id);
       }
       const subs = await asmblyr.notifications.listPushSubscriptions();
       setSubscriptions(subs.data);
@@ -182,6 +211,11 @@ export function NotificationSettingsPanel() {
     setStatusMessage(null);
     try {
       await asmblyr.notifications.unsubscribePush(id);
+      if (readStoredPushId() === id) {
+        await unsubscribeCurrentDevicePush().catch(() => null);
+        writeStoredPushId(null);
+        setCurrentEndpoint(null);
+      }
       const subs = await asmblyr.notifications.listPushSubscriptions();
       setSubscriptions(subs.data);
     } catch {

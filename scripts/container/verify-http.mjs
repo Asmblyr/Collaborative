@@ -70,6 +70,45 @@ export async function verifyHttp({
     /asm_(bs|at|rt)_[A-Za-z0-9_-]{43}/,
     "Server-rendered pages must not expose session credentials",
   );
+  const sw = await request(`${ui}/notification-sw.js`);
+  assert.equal(sw.status, 200, "UI must serve /notification-sw.js");
+  assert.equal(
+    sw.headers.get("service-worker-allowed"),
+    "/",
+    "Service Worker must allow root scope",
+  );
+  assert.match(await sw.text(), /addEventListener\("push"/);
+  const pushConfig = await request(`${ui}/api/notifications/push/config`, {
+    headers: { cookie: sessionCookie },
+  });
+  assert.equal(pushConfig.status, 200);
+  const pushConfigBody = await pushConfig.json();
+  assert.equal(pushConfigBody.supported, true);
+  assert.ok(
+    typeof pushConfigBody.vapidPublicKey === "string" &&
+      pushConfigBody.vapidPublicKey.length > 40,
+    "Push config must expose VAPID public key",
+  );
+  assert.equal(
+    (
+      await request(`${ui}/notifications`, {
+        headers: { cookie: sessionCookie },
+        redirect: "manual",
+      })
+    ).status,
+    200,
+    "Notifications center page must render",
+  );
+  assert.equal(
+    (
+      await request(`${ui}/settings?tab=notifications`, {
+        headers: { cookie: sessionCookie },
+        redirect: "manual",
+      })
+    ).status,
+    200,
+    "Notification settings tab must render",
+  );
   assert.equal(
     (
       await request(`${ui}/api/users/me`, {
