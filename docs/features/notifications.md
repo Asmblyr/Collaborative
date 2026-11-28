@@ -2,44 +2,100 @@
 
 # Discussions and notifications
 
-The notification bell is separate from the assistant. Disabling AI does not disable notifications.
+Notifications open from the header bell and on the dedicated **Notifications
+Center** page (`/notifications`). The assistant remains a separate widget;
+disabling AI does not disable discussions or notifications.
 
 <a id="подписка-на-запись"></a>
 
-## Following a discussion
+## Event sources and addressing
 
-Use Follow in a record's Discussion tab. Posting your first comment automatically follows that discussion. Explicitly unfollowing it prevents later comments of your own from enabling following again.
+- **Record subscriptions.** Use **Follow** in a record's Discussion tab. Posting
+  your first comment automatically follows that discussion; explicitly
+  unfollowing prevents later comments of your own from re-enabling it.
+- **Mentions (`@mentions`).** Plugins with the `notifications` capability may
+  pass up to 20 `mentionUserIds` with `audience` (`subscribers`, `mentions`, or
+  `subscribers_and_mentions`). Core removes the actor, inactive accounts, and
+  users without record read access. A user who is both subscribed and mentioned
+  receives a single notification with category `mention`.
+- **Plugin hooks (`HookContext.notifications`).** Transactional `items.create`
+  and `items.update` hooks for plugins with approved `notifications` capability
+  may call `publish`, `update`, and `remove` in the same PostgreSQL transaction.
+- **Core assignment events (`source = "core"`).** For M2O fields targeting
+  `@users`, set the opt-in field presentation flag `notifyOnAssign: true`. When
+  a new user is assigned, Core publishes an `assignment` notification with an
+  Adaptive Card and record navigation link without exposing private field values.
 
-A new comment notifies other followers who can currently read the record. Your own comments do not notify you. Editing a comment updates its notification excerpt; deleting it removes associated notifications. Email, push, and notifications for ordinary field changes are not implemented.
+Your own actions never notify you. Editing a comment updates both the excerpt
+and Adaptive Card of its notification; deleting a comment removes its
+notifications. External delivery channels (email, push, webhooks) are not
+implemented.
 
 <a id="входящие"></a>
 
-## Inbox behavior
+## Inbox behavior, Realtime, and Adaptive Cards
 
-The bell shows the author, excerpt, collection, record, and time. Clicking a notification opens the record, finds the comment even on an older page, highlights it, and marks the notification as read. If the comment no longer exists, the UI explains this.
+The bell shows the actor, category badge, title, excerpt, collection,
+human-readable record label (`itemLabel`), timestamp, and an **All / Unread**
+toggle. Clicking an unread item marks it read and navigates; already-read items
+navigate immediately. Navigation respects the unsaved-changes guard.
 
-Opening the list alone does not mark notifications as read. Mark all as read uses the list's snapshot time; newer arrivals remain unread. Read state is stored in PostgreSQL and shared across devices.
-
-The UI refreshes every 30 seconds while visible, on window focus, and when opening the bell. Navigation respects the unsaved-changes guard.
-
-The inbox retains the latest 200 notifications per user and initially displays 50, with Load more. The unread count includes accessible notifications within this window. Row permissions are checked again when reading. Disabling the plugin hides its notifications but keeps the data. Deleting a record removes its subscriptions and notifications. Collections are tracked by stable ID, so a new collection with the same name does not inherit them.
+- **Realtime over SSE.** Inbox changes and read state synchronize across tabs
+  immediately through the shared `/realtime/stream` SSE connection
+  (`notifications.changed` via `PostgresRealtimeBus`), replacing 30-second
+  polling. Reconnect and window focus trigger a safety refresh.
+- **Adaptive Cards v1.5.** Notifications may include a validated `card` payload
+  (safe subset: `TextBlock` with safe inline markdown and no HTML/URLs,
+  `FactSet`, `ColumnSet`/`Column`, `Container`, `Badge`, `Image` using a Core
+  `fileId` or allowlisted icon, `Input.Text`, `Input.ChoiceSet`, `Input.Toggle`,
+  `Action.Execute`, `Action.Navigate`; max 16 KB, depth ≤ 6, ≤ 40 elements,
+  ≤ 5 actions). External URLs, raw HTML, and `Action.OpenUrl` are rejected.
+- **Interactive actions (`Action.Execute`).** Card buttons execute through
+  `POST /notifications/:id/actions/:actionId`. Server-side `action_bindings` are
+  never exposed to clients; Core re-checks record access, validates `inputs`,
+  and invokes the plugin's ordinary H3 route handler under the caller's session
+  with no privilege escalation. The comments plugin uses this to support quick
+  replies directly from the Notifications Center.
+- **Retention and permissions.** Core retains the latest 200 notifications per
+  user and re-checks read permissions (including row rules) and `itemLabel` in
+  batches per collection. **Mark all as read** supports `source`/`category`
+  filters and validates `before` against PostgreSQL `NOW()` to eliminate clock
+  skew. Disabling a plugin hides its events while preserving data. Deleting a
+  record removes subscriptions and notifications; collections are tracked by
+  stable ID.
 
 <a id="api-и-sdk"></a>
 
 ## API and SDK
 
-- `GET /notifications?limit=50` returns `{ data, unread, total, readBefore }`.
-- `POST /notifications/:id/read` returns 204; another user's or unavailable notification returns 404.
-- `POST /notifications/read-all` with `{ before: readBefore }` returns 204.
+- `GET /notifications?limit=50&unreadOnly=false&category=&source=` returns
+  `{ data, unread, total, readBefore }`.
+- `POST /notifications/:id/read` returns 204; another user's or unavailable
+  notification returns 404.
+- `POST /notifications/read-all` with `{ before: readBefore, source?, category? }`
+  returns 204.
+- `POST /notifications/:id/actions/:actionId` with `{ inputs? }` returns
+  `{ status: "ok", message?, notification }`.
 
-An active human account is required. Service accounts may comment with the usual grants but have no human inbox or subscriptions. The SDK exposes list, read, and readAll operations. The admin calls Core through `/api` using an HttpOnly session.
+An active human account is required. Service accounts may comment with the usual
+grants but have no personal inbox or subscriptions. The SDK exposes `list`,
+`read`, `readAll`, and `executeAction`.
 
 <a id="контракт-плагина"></a>
 
 ## Plugin contract
 
-The `notifications` capability requires administrator approval. In a normal HTTP handler, `useAsmblyr` provides following, follow, publish, update, and remove operations. Core derives the plugin namespace and author from the caller and selects recipients through its permission checks. Model handlers do not receive privileged notification operations.
+The `notifications` capability requires administrator approval. Normal HTTP
+handlers receive `following`, `follow`, `publish`, `update`, and `remove` via
+`useAsmblyr(event)`; transactional hooks receive `publish`, `update`, and
+`remove` via `HookContext.notifications`. Model handlers do not receive
+privileged notification operations.
 
-Publish inside `withRecord` to use the same transaction as the comment. This capability does not send external messages.
+Core binds `source` to the package namespace, derives the actor from the caller,
+validates `mentionUserIds` against record read permissions, and restricts
+`actionBindings` paths strictly to `/<namespace>/`. Publish inside `withRecord`
+or a transactional hook; external delivery is not performed.
 
-`RecordPanelProps` supports optional `active` and `targetId`. Links use `?panel=plugin:namespace:panel-id&target=entity-id`; the host accepts only a registered panel. The plugin checks access and renders the target. The host remains independent of comment-specific behavior.
+`RecordPanelProps` supports optional `active` and `targetId`. Links use
+`?panel=plugin:namespace:panel-id&target=entity-id` when `panelId` is present,
+or navigate directly to the record when `panelId` is null.

@@ -32,6 +32,11 @@ export interface RealtimePayloads {
   "field.locked": FieldLockPayload;
   "field.unlocked": FieldLockPayload;
   "collection.changed": { collection: string };
+  "notifications.changed": {
+    userId: string;
+    reason: "created" | "updated" | "removed" | "read" | "read_all";
+    notificationId?: string;
+  };
 }
 
 export interface RecordChangePayload {

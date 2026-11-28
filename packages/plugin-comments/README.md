@@ -38,12 +38,13 @@ The root asmblyr.plugins enables the package. Pnpm dev builds Kit/plugins; Core 
 
 The public admin domain adds /api; direct Core also supports unprefixed paths.
 
-| Method | Core path                          | Operation                      |
-| ------ | ---------------------------------- | ------------------------------ |
-| GET    | /comments/:collection/:item?page=1 | Latest first, pages of 30      |
-| POST   | /comments/:collection/:item        | Create with { "body": "text" } |
-| PATCH  | /comments/:collection/:item/:id    | Edit own text                  |
-| DELETE | /comments/:collection/:item/:id    | Delete own comment             |
+| Method | Core path                               | Operation                                               |
+| ------ | --------------------------------------- | ------------------------------------------------------- |
+| GET    | /comments/:collection/:item?page=1      | Latest first, pages of 30                               |
+| POST   | /comments/:collection/:item             | Create with `{ "body": "text", "mentionUserIds"?: [] }` |
+| POST   | /comments/:collection/:item/quick-reply | Quick reply invoked by notification Adaptive Card       |
+| PATCH  | /comments/:collection/:item/:id         | Edit own text                                           |
+| DELETE | /comments/:collection/:item/:id         | Delete own comment                                      |
 
 Every endpoint requires a human/session or service token and target-record read access, including row conditions. Readers need no record-update grant to comment. Only authors edit/delete through these endpoints; separate superuser moderation is unsupported. Every request rechecks access, so policy revocation applies next request. System/plugin collection discussions are unsupported.
 
@@ -53,7 +54,7 @@ Items.get authorizes the target; storage accesses only the plugin's collection w
 
 Comments save immediately, independently of record drafts. Text survives tab switches; closing unsent text requires confirmation. Editing, delete confirmation, retry, and pagination are supported. Load/save errors are separate. Editing another comment protects the current draft; deleting another does not block it. IsOwn is distinct from canEdit/canDelete.
 
-New unsaved records have no discussions. Replies, mentions, attachments, realtime, email, and push are unsupported. Follow and the first submitted comment subscribe to others' comments; explicit unfollow is not automatically reversed. The separate bell opens unread comments and requires approved notifications capability.
+New unsaved records have no discussions. Threaded replies, attachments, email, and push are unsupported. Follow and the first submitted comment subscribe to others' comments; explicit unfollow is not automatically reversed. Optional `mentionUserIds` notify authorized users directly, and comment notifications include an Adaptive Card with a quick-reply action and live SSE delivery when `notifications` capability is approved.
 
 Enabled hooks delete discussions in the same transaction as Core record/collection deletion; failures roll back. Saving holds the target record against concurrent deletion and normalizes UUID from the stored row. Direct SQL, database cascades, and deletions while disabled emit no hooks. There is no background orphan cleanup; clean separately before reusing their addresses. Startup does not silently delete old data.
 

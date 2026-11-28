@@ -8019,7 +8019,7 @@
         ],
         "operationId": "get__notifications",
         "summary": "GET /notifications",
-        "description": "Active human session; own enabled-plugin notifications, with record access rechecked. Source: apps/core/src/notifications/routes.ts",
+        "description": "Active human session; own Core and enabled-plugin notifications with filters, with record access and display labels rechecked in batches. Source: apps/core/src/notifications/routes.ts",
         "security": [
           {
             "bearerAuth": []
@@ -8037,6 +8037,37 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
+            }
+          },
+          {
+            "name": "unreadOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "comment",
+                "mention",
+                "assignment",
+                "workflow",
+                "action",
+                "system"
+              ]
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,62}$"
             }
           }
         ],
@@ -8062,11 +8093,34 @@
                           "source": {
                             "type": "string"
                           },
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "comment",
+                              "mention",
+                              "assignment",
+                              "workflow",
+                              "action",
+                              "system"
+                            ]
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "panelId": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "targetId": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "collection": {
                             "type": "string"
@@ -8080,6 +8134,19 @@
                           "item": {
                             "type": "string"
                           },
+                          "itemLabel": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "actorId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
                           "actorName": {
                             "type": [
                               "string",
@@ -8089,6 +8156,13 @@
                           "preview": {
                             "type": "string",
                             "maxLength": 300
+                          },
+                          "card": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "description": "Safe Adaptive Card v1.5 subset (TextBlock, FactSet, ColumnSet, Container, Badge, Image, Input.*, Action.Execute, Action.Navigate)"
                           },
                           "createdAt": {
                             "type": "string",
@@ -8105,13 +8179,18 @@
                         "required": [
                           "id",
                           "source",
+                          "category",
+                          "title",
                           "panelId",
                           "targetId",
                           "collection",
                           "collectionDisplayName",
                           "item",
+                          "itemLabel",
+                          "actorId",
                           "actorName",
                           "preview",
+                          "card",
                           "createdAt",
                           "readAt"
                         ]
@@ -8143,6 +8222,222 @@
         },
         "x-contract-level": "documented",
         "x-source": "apps/core/src/notifications/routes.ts"
+      }
+    },
+    "/notifications/{id}/actions/{actionId}": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "post__notifications_id_actions_actionId",
+        "summary": "POST /notifications/:id/actions/:actionId",
+        "description": "Active human session; own notification, current record access, and execution of the bound plugin H3 route under the caller's session. Source: apps/core/src/notifications/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Adaptive Card action executed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "notification": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "source": {
+                              "type": "string"
+                            },
+                            "category": {
+                              "type": "string",
+                              "enum": [
+                                "comment",
+                                "mention",
+                                "assignment",
+                                "workflow",
+                                "action",
+                                "system"
+                              ]
+                            },
+                            "title": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "panelId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "targetId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection": {
+                              "type": "string"
+                            },
+                            "collectionDisplayName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "item": {
+                              "type": "string"
+                            },
+                            "itemLabel": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "actorId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "uuid"
+                            },
+                            "actorName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "preview": {
+                              "type": "string",
+                              "maxLength": 300
+                            },
+                            "card": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "description": "Safe Adaptive Card v1.5 subset (TextBlock, FactSet, ColumnSet, Container, Badge, Image, Input.*, Action.Execute, Action.Navigate)"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "readAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "source",
+                            "category",
+                            "title",
+                            "panelId",
+                            "targetId",
+                            "collection",
+                            "collectionDisplayName",
+                            "item",
+                            "itemLabel",
+                            "actorId",
+                            "actorName",
+                            "preview",
+                            "card",
+                            "createdAt",
+                            "readAt"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "notification"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid card action inputs"
+          },
+          "403": {
+            "description": "Insufficient permissions for the target action"
+          },
+          "404": {
+            "description": "Notification or action unavailable"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/notifications/routes.ts",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "inputs": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Values for Input.* controls in the notification Adaptive Card"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        }
       }
     },
     "/notifications/{id}/read": {
@@ -8191,7 +8486,7 @@
         ],
         "operationId": "post__notifications_read_all",
         "summary": "POST /notifications/read-all",
-        "description": "Active human session; own notifications up to the list snapshot boundary. Source: apps/core/src/notifications/routes.ts",
+        "description": "Active human session; own active-source notifications up to the list snapshot boundary validated against PostgreSQL clock. Source: apps/core/src/notifications/routes.ts",
         "security": [
           {
             "bearerAuth": []
@@ -8206,7 +8501,7 @@
             "description": "Marked as read"
           },
           "400": {
-            "description": "Invalid snapshot boundary"
+            "description": "Invalid snapshot boundary or filter"
           }
         },
         "x-contract-level": "documented",
@@ -8222,7 +8517,22 @@
                   "before": {
                     "type": "string",
                     "format": "date-time",
-                    "description": "readBefore from the list response; future dates forbidden"
+                    "description": "readBefore from the list response; validated against PostgreSQL clock"
+                  },
+                  "source": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,62}$"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "comment",
+                      "mention",
+                      "assignment",
+                      "workflow",
+                      "action",
+                      "system"
+                    ]
                   }
                 },
                 "required": [
@@ -9889,6 +10199,7 @@
                               "/",
                               "/admin/collections",
                               "/files",
+                              "/notifications",
                               "/search",
                               "/settings",
                               "/access",

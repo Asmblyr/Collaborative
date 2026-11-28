@@ -84,5 +84,20 @@
   "Generated JSON only. Safe to import from a plugin's browser entry.": "Только сгенерированный JSON. Безопасно импортировать из браузерной точки входа плагина.",
   "A registered plugin page that accepts this action's prepared values.": "Зарегистрированная страница плагина, принимающая подготовленные значения этого действия.",
   "Require a non-empty value in the API, independently of database nullability.": "Требует непустого значения в API независимо от допустимости NULL в БД.",
-  "Whether the physical column permits SQL NULL.": "Допускает ли физический столбец SQL NULL."
+  "Whether the physical column permits SQL NULL.": "Допускает ли физический столбец SQL NULL.",
+  "Transactional subset available in HookContext for plugins with notifications capability.": "Транзакционное подмножество уведомлений в HookContext для плагинов с возможностью notifications.",
+  "Transactional inbox notifications for plugins with the notifications capability.": "Транзакционные inbox-уведомления для плагинов с возможностью notifications.",
+  "Request-bound inbox events. Core chooses recipients from record subscriptions and verified mentions.": "Уведомления текущего запроса. Core выбирает получателей по подпискам на запись и проверенным упоминаниям.",
+  "Relative path within the owning plugin's namespace, e.g. \"/approvals/1/decision\".": "Относительный путь внутри namespace плагина-владельца, например \"/approvals/1/decision\".",
+  "Server-bound data merged into the action payload; never editable by the client.": "Серверные данные, объединяемые с телом действия; клиент не может их изменить.",
+  "Automatically mark the notification as read after a 2xx response. Defaults to true.": "Автоматически отмечает уведомление прочитанным после ответа 2xx. По умолчанию true.",
+  "Plain text excerpt (\\<= 300 chars); always required as fallback.": "Обычный текст выдержки (до 300 символов); всегда обязателен как fallback.",
+  "Optional safe Adaptive Card v1.5 payload validated by Core.": "Необязательная карточка Adaptive Card v1.5, проходящая валидацию Core.",
+  "Server-side action bindings keyed by Action.Execute id.": "Серверные привязки действий по идентификатору Action.Execute.",
+  "Recipient selection mode; defaults to \"subscribers\".": "Режим выбора получателей; по умолчанию \"subscribers\".",
+  "Up to 20 user UUIDs to notify if active and authorized to read the record.": "До 20 UUID пользователей, которым доставляется уведомление при активности и праве чтения записи.",
+  "Refresh plain-text excerpt, title, card, or action bindings without delivering a new event.": "Обновляет текст выдержки, заголовок, карточку или привязки действий без доставки нового события.",
+  "Core file UUID; loaded through /api/files/:id with caller session.": "UUID файла Core; загружается через /api/files/:id с сессией вызывающего.",
+  "Curated built-in icon name. External image URLs are not allowed.": "Встроенное имя иконки из разрешённого списка. Внешние URL изображений запрещены.",
+  "Notify newly assigned users when this @users relation field changes.": "Уведомлять новых назначенных пользователей при изменении этого поля связи с @users."
 }

@@ -32,11 +32,11 @@ See packages/plugin-comments/server/services/cleanup.ts for paginated cleanup. D
 | items.delete       | collection, collectionId, itemId |
 | collections.delete | collection, collectionId         |
 
-`collectionId` identifies the collection instance; the name may later be reused. `itemId` is the saved key as a string. Hidden field values are excluded. Context includes actor, requestId, logger, items reader, approved storage, and package settings. Reads use the original caller; deleted rows cannot be reread.
+`collectionId` identifies the collection instance; the name may later be reused. `itemId` is the saved key as a string. Hidden field values are excluded. Context includes actor, requestId, logger, items reader, approved storage, package settings, and (with approved `notifications` capability) transactional `notifications` (`publish`, `update`, `remove`). Reads use the original caller; deleted rows cannot be reread.
 
-Hooks run after mutation/history but before commit, in the same transaction, including storage operations. Failure rolls back data, history, and earlier hooks. Execution is sequential: configured package order, then filename order by string code units, identical in source/production.
+Hooks run after mutation/history but before commit, in the same transaction, including storage and inbox notification operations. Failure rolls back data, history, notifications, and earlier hooks. Execution is sequential: configured package order, then filename order by string code units, identical in source/production.
 
-External HTTP calls or notifications cannot be rolled back with PostgreSQL. External effects and guaranteed post-commit delivery are unsupported. Await every service call.
+External HTTP calls cannot be rolled back with PostgreSQL. External effects and guaranteed post-commit delivery are unsupported. Await every service call.
 
 HTTP items, Kit, MCP, bulk, relation changes, and draft saves share this boundary. No events fire for unchanged updates, direct SQL, PostgreSQL cascades, or asmblyr*/plugin* writes. Internal-collection exclusion prevents recursive cleanup. Disabled plugins receive no events and retain data.
 

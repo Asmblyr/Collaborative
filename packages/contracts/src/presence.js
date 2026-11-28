@@ -2,6 +2,7 @@ export const presencePages = [
   "/",
   "/admin/collections",
   "/files",
+  "/notifications",
   "/search",
   "/settings",
   "/access",

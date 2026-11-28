@@ -75,7 +75,52 @@ export type {
   UserFormConfiguration,
   UserFormResult,
 } from "./user-form.js";
-export type { NotificationItem, NotificationResult } from "./notifications.js";
+export {
+  adaptiveCardLimits,
+  allowedCardIcons,
+  AdaptiveCardValidationError,
+  validateAdaptiveCard,
+} from "./adaptive-card.js";
+export type {
+  AdaptiveCardTextSize,
+  AdaptiveCardTextWeight,
+  AdaptiveCardColor,
+  AdaptiveCardSpacing,
+  AdaptiveCardContainerStyle,
+  AdaptiveCardBadgeStyle,
+  AdaptiveCardActionStyle,
+  AdaptiveCardIcon,
+  AdaptiveCardTextBlock,
+  AdaptiveCardFact,
+  AdaptiveCardFactSet,
+  AdaptiveCardBadge,
+  AdaptiveCardImage,
+  AdaptiveCardInputText,
+  AdaptiveCardInputChoice,
+  AdaptiveCardInputChoiceSet,
+  AdaptiveCardInputToggle,
+  AdaptiveCardColumn,
+  AdaptiveCardColumnSet,
+  AdaptiveCardContainer,
+  AdaptiveCardElement,
+  AdaptiveCardExecuteAction,
+  AdaptiveCardNavigateAction,
+  AdaptiveCardAction,
+  AdaptiveCard,
+} from "./adaptive-card.js";
+export {
+  notificationCategories,
+  isNotificationCategory,
+} from "./notifications.js";
+export type {
+  NotificationCategory,
+  NotificationItem,
+  NotificationListOptions,
+  NotificationReadAllInput,
+  NotificationResult,
+  NotificationActionRequest,
+  NotificationActionResult,
+} from "./notifications.js";
 export type {
   SchemaValueType,
   SchemaFilterKind,
@@ -240,6 +285,8 @@ export interface FieldPresentation {
   relationFilter?: import("./field-rules.js").RelationChoiceFilter;
   /** Omit values from item history; value reads still follow field grants. */
   sensitive?: boolean;
+  /** Notify newly assigned users when this @users relation field changes. */
+  notifyOnAssign?: boolean;
   width: "full" | "half";
   order: number;
   group: string;

@@ -69,3 +69,13 @@ export {
   monitoringBrowserRoute,
   sanitizeMonitoringEvent,
 } from "./monitoring.js";
+export {
+  adaptiveCardLimits,
+  allowedCardIcons,
+  AdaptiveCardValidationError,
+  validateAdaptiveCard,
+} from "./adaptive-card.js";
+export {
+  notificationCategories,
+  isNotificationCategory,
+} from "./notifications.js";

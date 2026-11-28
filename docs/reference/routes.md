@@ -1,6 +1,6 @@
 # HTTP route matrix
 
-Generated from Core and the reviewed access catalog. 270 declarations.
+Generated from Core and the reviewed access catalog. 271 declarations.
 
 This describes access boundaries; integration tests verify enforcement. Dynamic plugin routes and internal oidc-provider endpoints are not listed individually.
 
@@ -130,9 +130,10 @@ This describes access boundaries; integration tests verify enforcement. Dynamic 
 | `POST /mcp/oauth/revoke` | Owning client ID and access/refresh credential revoke that connection; unknown credentials also succeed. | `apps/core/src/mcp/routes.ts` |
 | `POST /mcp/oauth/token` | One-use code with PKCE or rotating refresh token; exact client/resource and active approving human/session. Purpose-bound MCP credentials only. | `apps/core/src/mcp/routes.ts` |
 | `GET /monitoring/browser` | Active human session; public browser DSN and permitted flags only, never server DSN. Service tokens rejected | `apps/core/src/monitoring/routes.ts` |
-| `GET /notifications` | Active human session; own enabled-plugin notifications, with record access rechecked | `apps/core/src/notifications/routes.ts` |
+| `GET /notifications` | Active human session; own Core and enabled-plugin notifications with filters, with record access and display labels rechecked in batches | `apps/core/src/notifications/routes.ts` |
+| `POST /notifications/:id/actions/:actionId` | Active human session; own notification, current record access, and execution of the bound plugin H3 route under the caller's session | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/read` | Active human session; own notification and current record access | `apps/core/src/notifications/routes.ts` |
-| `POST /notifications/read-all` | Active human session; own notifications up to the list snapshot boundary | `apps/core/src/notifications/routes.ts` |
+| `POST /notifications/read-all` | Active human session; own active-source notifications up to the list snapshot boundary validated against PostgreSQL clock | `apps/core/src/notifications/routes.ts` |
 | `GET /oauth-apps` | Human with oauth/read or update; superuser bypass | `apps/core/src/oauth/routes.ts` |
 | `POST /oauth-apps` | Human with oauth/update; superuser bypass | `apps/core/src/oauth/routes.ts` |
 | `PUT /oauth-apps/:id` | Human with oauth/update; superuser bypass | `apps/core/src/oauth/routes.ts` |
