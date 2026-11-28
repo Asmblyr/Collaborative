@@ -8,7 +8,7 @@ export interface Transport {
     options?: RequestOptions,
   ): Promise<Result>;
   write<Result>(
-    method: "POST" | "PATCH" | "DELETE",
+    method: "POST" | "PUT" | "PATCH" | "DELETE",
     path: string,
     body?: object,
     options?: RequestOptions,
@@ -63,7 +63,7 @@ export function createTransport(options: ClientOptions): Transport {
   const send = customFetch ?? ((input, init) => globalThis.fetch(input, init));
 
   async function request<Result>(
-    method: "GET" | "POST" | "PATCH" | "DELETE",
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     path: string,
     query?: URLSearchParams,
     body?: object,

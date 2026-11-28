@@ -107,3 +107,42 @@ test("notification client supports list filters, scoped readAll, and executeActi
     },
   ]);
 });
+
+test("notification client manages channel preferences and Web Push subscriptions", async () => {
+  const calls = [];
+  const client = createClient({
+    baseUrl: "/api",
+    fetch: async (url, init) => {
+      calls.push({ url, method: init.method, body: init.body });
+      if (init.method === "DELETE") {
+        return new Response(null, { status: 204 });
+      }
+      return Response.json({ ok: true });
+    },
+  });
+
+  await client.notifications.getPreferences();
+  await client.notifications.updatePreferences({ hidePreview: true });
+  await client.notifications.pushConfig();
+  await client.notifications.listPushSubscriptions();
+  await client.notifications.subscribePush({
+    endpoint: "https://fcm.googleapis.com/fcm/send/abc",
+    keys: { p256dh: "k1", auth: "a1" },
+    deviceLabel: "Chrome",
+  });
+  await client.notifications.testPush("sub-1");
+  await client.notifications.unsubscribePush("sub-1");
+
+  assert.deepEqual(
+    calls.map((c) => `${c.method} ${c.url}`),
+    [
+      "GET /api/notifications/preferences",
+      "PUT /api/notifications/preferences",
+      "GET /api/notifications/push/config",
+      "GET /api/notifications/push/subscriptions",
+      "POST /api/notifications/push/subscriptions",
+      "POST /api/notifications/push/test",
+      "DELETE /api/notifications/push/subscriptions/sub-1",
+    ],
+  );
+});

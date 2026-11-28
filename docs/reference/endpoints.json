@@ -59,6 +59,34 @@
     "access": "Активная человеческая сессия; собственное уведомление, текущий доступ к записи и исполнение привязанного H3-маршрута плагина под сессией вызывающего",
     "public": false
   },
+  "GET /notifications/preferences": {
+    "access": "Активная человеческая сессия; личные настройки каналов и категорий уведомлений",
+    "public": false
+  },
+  "PUT /notifications/preferences": {
+    "access": "Активная человеческая сессия; обновление личных настроек каналов, приватности и категорий",
+    "public": false
+  },
+  "GET /notifications/push/config": {
+    "access": "Активная человеческая сессия; публичный VAPID-ключ для подписки браузера",
+    "public": false
+  },
+  "GET /notifications/push/subscriptions": {
+    "access": "Активная человеческая сессия; список собственных подключённых браузерных устройств без ключей шифрования",
+    "public": false
+  },
+  "POST /notifications/push/subscriptions": {
+    "access": "Активная человеческая сессия; регистрация HTTPS Web Push подписки с SSRF-проверкой (до 15 устройств)",
+    "public": false
+  },
+  "DELETE /notifications/push/subscriptions/:id": {
+    "access": "Активная человеческая сессия; удаление собственной Web Push подписки",
+    "public": false
+  },
+  "POST /notifications/push/test": {
+    "access": "Активная человеческая сессия; отправка тестового Web Push на собственные устройства",
+    "public": false
+  },
   "POST /auth/invitations/claim": {
     "access": "Одноразовый invitation/recovery token; создаёт человеческую сессию. Recovery отзывает прежние сеансы и способы входа",
     "public": true

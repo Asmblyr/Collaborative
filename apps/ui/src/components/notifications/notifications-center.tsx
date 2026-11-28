@@ -1,7 +1,14 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight, BellOff, Check, CheckCheck, Search } from "lucide-react";
+import {
+  ArrowUpRight,
+  BellOff,
+  Check,
+  CheckCheck,
+  Search,
+  Settings2,
+} from "lucide-react";
 import {
   notificationCategories,
   type NotificationCategory,
@@ -105,17 +112,33 @@ export function NotificationsCenter({
             )}
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={!unread || inbox.pending}
-          onClick={() => void inbox.read()}
-        >
-          <CheckCheck className="size-4" />
-          {copy("Прочитать все")}
-          {unread > 0 ? ` (${unread})` : ""}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              router.push(
+                workspace?.href("/settings?tab=notifications") ??
+                  "/settings?tab=notifications",
+              )
+            }
+          >
+            <Settings2 className="size-4" />
+            {copy("Каналы и push")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!unread || inbox.pending}
+            onClick={() => void inbox.read()}
+          >
+            <CheckCheck className="size-4" />
+            {copy("Прочитать все")}
+            {unread > 0 ? ` (${unread})` : ""}
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

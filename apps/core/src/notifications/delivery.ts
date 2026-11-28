@@ -22,6 +22,7 @@ import {
   validateNotificationInput,
   validateNotificationUpdate,
 } from "./validation.js";
+import { enqueueNotificationDeliveries } from "./channels/outbox.js";
 
 export async function publishRecordNotification(
   db: Knex,
@@ -147,6 +148,12 @@ export async function publishRecordNotification(
         .returning<{ id: string }[]>("id");
       if (inserted.length) {
         await trimInbox(transaction, userId);
+        await enqueueNotificationDeliveries(
+          transaction,
+          inserted[0].id,
+          userId,
+          category,
+        );
         await notifyUserInbox(transaction, userId, "created", inserted[0].id);
       }
     }

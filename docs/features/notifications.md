@@ -28,8 +28,38 @@ disabling AI does not disable discussions or notifications.
 
 Your own actions never notify you. Editing a comment updates both the excerpt
 and Adaptive Card of its notification; deleting a comment removes its
-notifications. External delivery channels (email, push, webhooks) are not
-implemented.
+notifications.
+
+<a id="каналы-доставки-и-браузерные-push-уведомления"></a>
+
+## Delivery channels and browser push
+
+Under **Settings → Notifications** (`/settings?tab=notifications`), each user
+configures personal delivery channels:
+
+- **Web Push (Service Worker + VAPID + outbox).** Browser subscriptions register
+  through `/notification-sw.js` and deliver system notifications even when tabs
+  are closed (RFC 8291 `aes128gcm` encryption, RFC 8292 ES256 VAPID signing).
+  VAPID keys can be provided via `PUSH_VAPID_PUBLIC_KEY` /
+  `PUSH_VAPID_PRIVATE_KEY` (and optional `PUSH_VAPID_SUBJECT`) or are
+  automatically generated and persisted in `asmblyr_settings`. Up to 15 devices
+  per user; endpoints require HTTPS and pass SSRF validation (blocking
+  private/loopback/link-local/metadata IPs).
+- **Transactional outbox and ACL recheck.** Delivery jobs are enqueued in
+  `asmblyr_notification_deliveries` inside the same transaction as the
+  notification, and the multi-replica worker (`FOR UPDATE SKIP LOCKED`)
+  re-verifies user status and record row permissions right before sending.
+  `404`/`410` responses automatically remove expired subscriptions; `429`/`5xx`
+  failures retry with exponential backoff.
+- **Background-tab fallback.** When Web Push is not active on the current
+  device, an open background tab can display browser `Notification` API alerts
+  driven by SSE (automatically suppressed when Service Worker Web Push is active
+  to prevent duplicate banners).
+- **Privacy and category filters.** `hidePreview` hides excerpts and actor names
+  in system push banners, and each category (`mention`, `assignment`, `action`,
+  `comment`, `workflow`, `system`) can be toggled independently. Email,
+  Telegram, and Webhook adapters are not yet implemented (the outbox is ready
+  for them).
 
 <a id="входящие"></a>
 

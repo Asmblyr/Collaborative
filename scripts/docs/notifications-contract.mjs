@@ -175,4 +175,174 @@ export function notificationsContract(key) {
       },
     };
   }
+  const categoryPrefs = object({
+    comment: { type: "boolean" },
+    mention: { type: "boolean" },
+    assignment: { type: "boolean" },
+    workflow: { type: "boolean" },
+    action: { type: "boolean" },
+    system: { type: "boolean" },
+  });
+  const preferencesSchema = object({
+    webPushEnabled: { type: "boolean" },
+    browserAlertsEnabled: { type: "boolean" },
+    hidePreview: { type: "boolean" },
+    categories: categoryPrefs,
+  });
+  const pushSummary = object({
+    id: uuid,
+    deviceLabel: nullableString,
+    endpointOrigin: string,
+    createdAt: timestamp,
+    lastUsedAt: { type: ["string", "null"], format: "date-time" },
+    lastError: nullableString,
+  });
+  if (key === "GET /notifications/preferences") {
+    return {
+      responses: {
+        200: {
+          description: "Личные настройки каналов и категорий уведомлений",
+          content: { "application/json": { schema: preferencesSchema } },
+        },
+      },
+    };
+  }
+  if (key === "PUT /notifications/preferences") {
+    return {
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: object(
+              {
+                webPushEnabled: { type: "boolean" },
+                browserAlertsEnabled: { type: "boolean" },
+                hidePreview: { type: "boolean" },
+                categories: object(
+                  {
+                    comment: { type: "boolean" },
+                    mention: { type: "boolean" },
+                    assignment: { type: "boolean" },
+                    workflow: { type: "boolean" },
+                    action: { type: "boolean" },
+                    system: { type: "boolean" },
+                  },
+                  [],
+                ),
+              },
+              [],
+            ),
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: "Обновлённые настройки каналов уведомлений",
+          content: { "application/json": { schema: preferencesSchema } },
+        },
+        400: { description: "Некорректные параметры настроек уведомлений" },
+      },
+    };
+  }
+  if (key === "GET /notifications/push/config") {
+    return {
+      responses: {
+        200: {
+          description: "Публичный VAPID-ключ для подписки браузера",
+          content: {
+            "application/json": {
+              schema: object({
+                supported: { type: "boolean" },
+                vapidPublicKey: string,
+              }),
+            },
+          },
+        },
+      },
+    };
+  }
+  if (key === "GET /notifications/push/subscriptions") {
+    return {
+      responses: {
+        200: {
+          description: "Список подключённых браузерных устройств",
+          content: {
+            "application/json": {
+              schema: object({
+                data: { type: "array", items: pushSummary },
+              }),
+            },
+          },
+        },
+      },
+    };
+  }
+  if (key === "POST /notifications/push/subscriptions") {
+    return {
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: object(
+              {
+                endpoint: string,
+                keys: object({ p256dh: string, auth: string }),
+                deviceLabel: { type: "string", maxLength: 120 },
+              },
+              ["endpoint", "keys"],
+            ),
+          },
+        },
+      },
+      responses: {
+        201: {
+          description: "Подписка браузера сохранена",
+          content: {
+            "application/json": {
+              schema: object({ data: pushSummary }),
+            },
+          },
+        },
+        400: { description: "Некорректный URL или ключи Web Push" },
+      },
+    };
+  }
+  if (key === "DELETE /notifications/push/subscriptions/:id") {
+    return {
+      parameters: [{ name: "id", in: "path", required: true, schema: uuid }],
+      responses: {
+        204: { description: "Подписка удалена" },
+        404: {
+          description:
+            "Подписка отсутствует или принадлежит другому пользователю",
+        },
+      },
+    };
+  }
+  if (key === "POST /notifications/push/test") {
+    return {
+      requestBody: {
+        required: false,
+        content: {
+          "application/json": {
+            schema: object({ subscriptionId: uuid }, []),
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: "Результат отправки тестового Web Push",
+          content: {
+            "application/json": {
+              schema: object({
+                sent: { type: "integer", minimum: 0 },
+                failed: { type: "integer", minimum: 0 },
+                removed: { type: "integer", minimum: 0 },
+              }),
+            },
+          },
+        },
+      },
+    };
+  }
 }

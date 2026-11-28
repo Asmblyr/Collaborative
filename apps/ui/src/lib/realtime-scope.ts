@@ -10,7 +10,11 @@ type Listener = (
   event: RealtimeEvent | null,
   state: RealtimeConnectionState,
 ) => void;
-type NotificationListener = () => void;
+export type NotificationRealtimeSignal = {
+  reason: "created" | "updated" | "removed" | "read" | "read_all" | "reconnect";
+  notificationId?: string;
+};
+type NotificationListener = (signal: NotificationRealtimeSignal) => void;
 
 const scopes = new Map<
   string,
@@ -27,9 +31,9 @@ const notificationListeners = new Set<NotificationListener>();
 let fallbackUnsubscribe: (() => void) | null = null;
 const fallbackScope: PresenceScope = { kind: "page", page: "/" };
 
-function emitNotificationChange(): void {
+function emitNotificationChange(signal: NotificationRealtimeSignal): void {
   for (const listener of notificationListeners) {
-    listener();
+    listener(signal);
   }
 }
 
@@ -94,7 +98,10 @@ export function subscribeRealtime(
     const entry = active;
     const unsubscribe = connection.subscribe(scope, (event) => {
       if (event.type === "notifications.changed") {
-        emitNotificationChange();
+        emitNotificationChange({
+          reason: event.payload.reason,
+          notificationId: event.payload.notificationId,
+        });
         return;
       }
       if (event.type === "presence.changed") {
@@ -106,7 +113,7 @@ export function subscribeRealtime(
       entry.state = state;
       if (state === "connected") {
         if (wasConnected) {
-          emitNotificationChange();
+          emitNotificationChange({ reason: "reconnect" });
         }
         wasConnected = true;
       } else {
