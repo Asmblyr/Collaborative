@@ -117,11 +117,21 @@ export async function subscribeCurrentDevicePush(
   });
   await navigator.serviceWorker.ready;
 
+  const expectedKey = urlBase64ToUint8Array(vapidPublicKey);
   let subscription = await registration.pushManager.getSubscription();
+  if (subscription?.options?.applicationServerKey) {
+    const existingKey = bufferToBase64Url(
+      subscription.options.applicationServerKey,
+    );
+    if (existingKey !== vapidPublicKey) {
+      await subscription.unsubscribe();
+      subscription = null;
+    }
+  }
   if (!subscription) {
     subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+      applicationServerKey: expectedKey,
     });
   }
 

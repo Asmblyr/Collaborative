@@ -153,7 +153,10 @@ export class WebPushChannelAdapter implements NotificationChannelAdapter {
     }
 
     const preferences = await getNotificationPreferences(db, job.user_id);
-    if (!preferences.webPushEnabled) {
+    if (
+      !preferences.webPushEnabled ||
+      preferences.categories[notification.category] === false
+    ) {
       return { status: "skipped" };
     }
 
