@@ -11,14 +11,24 @@ import { createApp } from "../../src/app.js";
 import { issueUserTokens } from "../../src/auth/tokens.js";
 import type { LoadedPlugin } from "../../src/plugins/definition.js";
 import type { PermissionAction } from "../../src/permissions/validation.js";
+import type { PushHttpTransport } from "../../src/notifications/channels/types.js";
 
 export async function pluginItemsFixture(
-  options: { collection?: string; plugins?: LoadedPlugin[] } = {},
+  options: {
+    collection?: string;
+    plugins?: LoadedPlugin[];
+    pushTransport?: PushHttpTransport;
+    notificationWorkerIntervalMs?: number;
+  } = {},
 ) {
   const db = knex({ client: "pg", connection: process.env.DATABASE_URL });
   const app = createApp({
     databaseUrl: process.env.DATABASE_URL,
     logger: false,
+    ...(options.pushTransport ? { pushTransport: options.pushTransport } : {}),
+    ...(options.notificationWorkerIntervalMs !== undefined
+      ? { notificationWorkerIntervalMs: options.notificationWorkerIntervalMs }
+      : {}),
     plugins: [
       ...(options.plugins ?? []),
       {

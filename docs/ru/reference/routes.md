@@ -1,6 +1,6 @@
 # Матрица HTTP-маршрутов
 
-Сгенерировано из Core и проверенного каталога доступа. 271 деклараций.
+Сгенерировано из Core и проверенного каталога доступа. 278 деклараций.
 
 Это описание границ; их исполнение проверяют интеграционные тесты. Динамические маршруты плагинов и внутренние endpoints oidc-provider не перечисляются отдельно.
 
@@ -133,6 +133,13 @@
 | `GET /notifications` | Активная человеческая сессия; собственные уведомления Core и включённых плагинов с фильтрами, доступ и отображаемые имена записей проверяются заново батчем | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/actions/:actionId` | Активная человеческая сессия; собственное уведомление, текущий доступ к записи и исполнение привязанного H3-маршрута плагина под сессией вызывающего | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/read` | Активная человеческая сессия; собственное уведомление и текущий доступ к записи | `apps/core/src/notifications/routes.ts` |
+| `GET /notifications/preferences` | Активная человеческая сессия; личные настройки каналов и категорий уведомлений | `apps/core/src/notifications/channels/routes.ts` |
+| `PUT /notifications/preferences` | Активная человеческая сессия; обновление личных настроек каналов, приватности и категорий | `apps/core/src/notifications/channels/routes.ts` |
+| `GET /notifications/push/config` | Активная человеческая сессия; публичный VAPID-ключ для подписки браузера | `apps/core/src/notifications/channels/routes.ts` |
+| `GET /notifications/push/subscriptions` | Активная человеческая сессия; список собственных подключённых браузерных устройств без ключей шифрования | `apps/core/src/notifications/channels/routes.ts` |
+| `POST /notifications/push/subscriptions` | Активная человеческая сессия; регистрация HTTPS Web Push подписки с SSRF-проверкой (до 15 устройств) | `apps/core/src/notifications/channels/routes.ts` |
+| `DELETE /notifications/push/subscriptions/:id` | Активная человеческая сессия; удаление собственной Web Push подписки | `apps/core/src/notifications/channels/routes.ts` |
+| `POST /notifications/push/test` | Активная человеческая сессия; отправка тестового Web Push на собственные устройства | `apps/core/src/notifications/channels/routes.ts` |
 | `POST /notifications/read-all` | Активная человеческая сессия; собственные уведомления активных источников до границы снимка списка по часам PostgreSQL | `apps/core/src/notifications/routes.ts` |
 | `GET /oauth-apps` | Человек: oauth/read ИЛИ update; superuser bypass | `apps/core/src/oauth/routes.ts` |
 | `POST /oauth-apps` | Человек: oauth/update; superuser bypass | `apps/core/src/oauth/routes.ts` |

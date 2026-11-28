@@ -8479,6 +8479,587 @@
         "x-source": "apps/core/src/notifications/routes.ts"
       }
     },
+    "/notifications/preferences": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "get__notifications_preferences",
+        "summary": "GET /notifications/preferences",
+        "description": "Active human session; personal notification channel and category preferences. Source: apps/core/src/notifications/channels/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Personal notification channel and category preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "webPushEnabled": {
+                      "type": "boolean"
+                    },
+                    "browserAlertsEnabled": {
+                      "type": "boolean"
+                    },
+                    "hidePreview": {
+                      "type": "boolean"
+                    },
+                    "categories": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "comment": {
+                          "type": "boolean"
+                        },
+                        "mention": {
+                          "type": "boolean"
+                        },
+                        "assignment": {
+                          "type": "boolean"
+                        },
+                        "workflow": {
+                          "type": "boolean"
+                        },
+                        "action": {
+                          "type": "boolean"
+                        },
+                        "system": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "comment",
+                        "mention",
+                        "assignment",
+                        "workflow",
+                        "action",
+                        "system"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "webPushEnabled",
+                    "browserAlertsEnabled",
+                    "hidePreview",
+                    "categories"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/notifications/channels/routes.ts"
+      },
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "put__notifications_preferences",
+        "summary": "PUT /notifications/preferences",
+        "description": "Active human session; update personal channel, privacy, and category notification preferences. Source: apps/core/src/notifications/channels/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Updated notification channel preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "webPushEnabled": {
+                      "type": "boolean"
+                    },
+                    "browserAlertsEnabled": {
+                      "type": "boolean"
+                    },
+                    "hidePreview": {
+                      "type": "boolean"
+                    },
+                    "categories": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "comment": {
+                          "type": "boolean"
+                        },
+                        "mention": {
+                          "type": "boolean"
+                        },
+                        "assignment": {
+                          "type": "boolean"
+                        },
+                        "workflow": {
+                          "type": "boolean"
+                        },
+                        "action": {
+                          "type": "boolean"
+                        },
+                        "system": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "comment",
+                        "mention",
+                        "assignment",
+                        "workflow",
+                        "action",
+                        "system"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "webPushEnabled",
+                    "browserAlertsEnabled",
+                    "hidePreview",
+                    "categories"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid notification preference settings"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/notifications/channels/routes.ts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "webPushEnabled": {
+                    "type": "boolean"
+                  },
+                  "browserAlertsEnabled": {
+                    "type": "boolean"
+                  },
+                  "hidePreview": {
+                    "type": "boolean"
+                  },
+                  "categories": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "comment": {
+                        "type": "boolean"
+                      },
+                      "mention": {
+                        "type": "boolean"
+                      },
+                      "assignment": {
+                        "type": "boolean"
+                      },
+                      "workflow": {
+                        "type": "boolean"
+                      },
+                      "action": {
+                        "type": "boolean"
+                      },
+                      "system": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/push/config": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "get__notifications_push_config",
+        "summary": "GET /notifications/push/config",
+        "description": "Active human session; public VAPID key for browser push subscription. Source: apps/core/src/notifications/channels/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Public VAPID key for browser push subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "supported": {
+                      "type": "boolean"
+                    },
+                    "vapidPublicKey": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "supported",
+                    "vapidPublicKey"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/notifications/channels/routes.ts"
+      }
+    },
+    "/notifications/push/subscriptions": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "get__notifications_push_subscriptions",
+        "summary": "GET /notifications/push/subscriptions",
+        "description": "Active human session; list own connected browser push devices without encryption keys. Source: apps/core/src/notifications/channels/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of connected browser devices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "deviceLabel": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "endpointOrigin": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "lastUsedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "lastError": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "deviceLabel",
+                          "endpointOrigin",
+                          "createdAt",
+                          "lastUsedAt",
+                          "lastError"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/notifications/channels/routes.ts"
+      },
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "post__notifications_push_subscriptions",
+        "summary": "POST /notifications/push/subscriptions",
+        "description": "Active human session; register an HTTPS Web Push subscription with SSRF checks (up to 15 devices). Source: apps/core/src/notifications/channels/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Browser push subscription saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "deviceLabel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "endpointOrigin": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "lastUsedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "lastError": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "deviceLabel",
+                        "endpointOrigin",
+                        "createdAt",
+                        "lastUsedAt",
+                        "lastError"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Web Push URL or encryption keys"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/notifications/channels/routes.ts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "keys": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "p256dh": {
+                        "type": "string"
+                      },
+                      "auth": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "p256dh",
+                      "auth"
+                    ]
+                  },
+                  "deviceLabel": {
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "keys"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/push/subscriptions/{id}": {
+      "delete": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "delete__notifications_push_subscriptions_id",
+        "summary": "DELETE /notifications/push/subscriptions/:id",
+        "description": "Active human session; remove own Web Push subscription. Source: apps/core/src/notifications/channels/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Push subscription removed"
+          },
+          "404": {
+            "description": "Push subscription missing or belongs to another user"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/notifications/channels/routes.ts"
+      }
+    },
+    "/notifications/push/test": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "post__notifications_push_test",
+        "summary": "POST /notifications/push/test",
+        "description": "Active human session; send a test Web Push to own subscribed devices. Source: apps/core/src/notifications/channels/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Test Web Push delivery result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "sent": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "failed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "removed": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "sent",
+                    "failed",
+                    "removed"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/notifications/channels/routes.ts",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subscriptionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        }
+      }
+    },
     "/notifications/read-all": {
       "post": {
         "tags": [

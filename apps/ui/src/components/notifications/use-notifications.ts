@@ -6,12 +6,22 @@ import type {
   NotificationResult,
 } from "@asmblyr-collaborative/contracts";
 import { asmblyr } from "@/lib/asmblyr";
-import { subscribeNotificationEvents } from "@/lib/realtime-scope";
+import {
+  subscribeNotificationEvents,
+  type NotificationRealtimeSignal,
+} from "@/lib/realtime-scope";
+import {
+  getCurrentPushSubscription,
+  isBrowserNotificationSupported,
+  showBackgroundBrowserNotification,
+} from "@/lib/web-push";
+import { notificationHref } from "./location";
 
 export interface NotificationFilters {
   unreadOnly?: boolean;
   category?: NotificationCategory;
   source?: string;
+  enableBackgroundFallback?: boolean;
 }
 
 export type ExecuteActionOutcome =
@@ -19,7 +29,12 @@ export type ExecuteActionOutcome =
   | { ok: false; error: string };
 
 export function useNotifications(filters: NotificationFilters = {}) {
-  const { unreadOnly = false, category, source } = filters;
+  const {
+    unreadOnly = false,
+    category,
+    source,
+    enableBackgroundFallback = false,
+  } = filters;
   const [result, setResult] = useState<NotificationResult | null>(null);
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
@@ -61,7 +76,50 @@ export function useNotifications(filters: NotificationFilters = {}) {
 
   useEffect(() => {
     disposed.current = false;
-    const scheduleRefresh = () => {
+    const handleBackgroundAlert = async (
+      signal: NotificationRealtimeSignal,
+    ) => {
+      if (
+        !enableBackgroundFallback ||
+        signal.reason !== "created" ||
+        document.visibilityState === "visible" ||
+        !isBrowserNotificationSupported() ||
+        Notification.permission !== "granted"
+      ) {
+        return;
+      }
+      try {
+        const existingSwPush = await getCurrentPushSubscription();
+        if (existingSwPush) {
+          // Service Worker Web Push already delivers OS alerts for this device.
+          return;
+        }
+        const [prefs, latest] = await Promise.all([
+          asmblyr.notifications.getPreferences(),
+          asmblyr.notifications.list({ limit: 5, unreadOnly: true }),
+        ]);
+        if (!prefs.browserAlertsEnabled) {
+          return;
+        }
+        const matched =
+          (signal.notificationId
+            ? latest.data.find((entry) => entry.id === signal.notificationId)
+            : latest.data[0]) ?? latest.data[0];
+        if (!matched || prefs.categories[matched.category] === false) {
+          return;
+        }
+        showBackgroundBrowserNotification(matched, prefs.hidePreview, () => {
+          window.location.assign(notificationHref(matched));
+        });
+      } catch {
+        // Best-effort background fallback; ignore transient network failures.
+      }
+    };
+    const scheduleRefresh = (signal: NotificationRealtimeSignal) => {
+      if (document.visibilityState !== "visible") {
+        void handleBackgroundAlert(signal);
+        return;
+      }
       if (debounceTimer.current !== null) {
         window.clearTimeout(debounceTimer.current);
       }
@@ -87,7 +145,7 @@ export function useNotifications(filters: NotificationFilters = {}) {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, [refresh]);
+  }, [refresh, enableBackgroundFallback]);
 
   async function read(id?: string): Promise<boolean> {
     if (mutating.current || (!id && !result)) {

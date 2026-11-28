@@ -1,7 +1,14 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Bell, BellOff, CheckCheck, Layers } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bell,
+  BellOff,
+  CheckCheck,
+  Layers,
+  Settings2,
+} from "lucide-react";
 import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
 import type { NotificationItem } from "@asmblyr-collaborative/contracts";
 import { Button } from "@asmblyr-collaborative/kit/ui/button";
@@ -32,7 +39,10 @@ export function NotificationBell({
   const copy = useUiCopy();
   const { locale } = useTranslations();
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const inbox = useNotifications({ unreadOnly });
+  const inbox = useNotifications({
+    unreadOnly,
+    enableBackgroundFallback: true,
+  });
   const router = useRouter();
   const workspace = useWorkspace();
   const [open, setOpen] = useState(false);
@@ -292,16 +302,31 @@ export function NotificationBell({
           </div>
         )}
 
-        <div className="flex items-center justify-between border-t px-3 py-2">
+        <div className="flex items-center justify-between gap-1 border-t px-3 py-2">
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 w-full justify-between px-2 text-xs text-muted-foreground hover:text-foreground"
+            className="h-7 flex-1 justify-between px-2 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => openCenter()}
           >
             <span>{copy("Центр уведомлений")}</span>
             <ArrowUpRight className="size-3.5" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+            title={copy("Каналы уведомлений")}
+            aria-label={copy("Каналы уведомлений")}
+            onClick={() =>
+              navigateWithEditorGuard(() =>
+                pushHref("/settings?tab=notifications"),
+              )
+            }
+          >
+            <Settings2 className="size-3.5" />
           </Button>
         </div>
       </PopoverContent>

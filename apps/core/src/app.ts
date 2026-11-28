@@ -6,6 +6,10 @@ import { PostgresRealtimeBus, InMemoryRealtimeBus } from "./realtime/bus.js";
 import { registerRealtimeRoutes } from "./realtime/routes.js";
 import { expireLocks } from "./realtime/locks.js";
 import { registerNotificationRoutes } from "./notifications/routes.js";
+import { registerNotificationChannelRoutes } from "./notifications/channels/routes.js";
+import { WebPushChannelAdapter } from "./notifications/channels/web-push-adapter.js";
+import { NotificationDeliveryWorker } from "./notifications/channels/worker.js";
+import type { PushHttpTransport } from "./notifications/channels/types.js";
 import { registerErrorHandler } from "./http/error-handler.js";
 import Fastify from "fastify";
 import knex from "knex";
@@ -102,6 +106,8 @@ interface AppOptions {
   monitoringSink?: MonitoringSinkFactory;
   operationLimits?: OperationLimits;
   passkeys?: PasskeyConfig;
+  pushTransport?: PushHttpTransport;
+  notificationWorkerIntervalMs?: number;
   databaseUrl?: string;
   logger?: boolean;
   setupToken?: string;
@@ -146,6 +152,8 @@ export function createApp({
     origin: "http://localhost:3000",
     rpName: "Asmblyr",
   },
+  pushTransport,
+  notificationWorkerIntervalMs,
 }: AppOptions = {}) {
   const app = Fastify({
     trustProxy: trustProxy ?? false,
@@ -290,6 +298,22 @@ export function createApp({
     : null;
   lockCleanup?.unref();
   registerNotificationRoutes(app, database, plugins);
+  const webPushAdapter = new WebPushChannelAdapter({
+    browserOrigin: browser.origin,
+    transport: pushTransport,
+  });
+  registerNotificationChannelRoutes(app, database, webPushAdapter, {
+    browserOrigin: browser.origin,
+  });
+  const notificationWorker = database
+    ? new NotificationDeliveryWorker(database, [webPushAdapter], (error) =>
+        app.log.error({ err: error }, "Notification channel delivery failed"),
+      )
+    : null;
+  const workerInterval = notificationWorkerIntervalMs ?? 2_000;
+  if (workerInterval > 0) {
+    notificationWorker?.start(workerInterval);
+  }
   registerServiceRoutes(app, database);
   registerFederationRoutes(app, database);
   registerPreferenceRoutes(app, database);
@@ -360,6 +384,7 @@ export function createApp({
 
   app.addHook("onClose", async () => {
     if (lockCleanup) clearInterval(lockCleanup);
+    notificationWorker?.stop();
     await realtime.close();
     integrationRuntime?.close();
     fileStorage?.close?.();

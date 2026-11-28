@@ -1,6 +1,6 @@
 # HTTP route matrix
 
-Generated from Core and the reviewed access catalog. 271 declarations.
+Generated from Core and the reviewed access catalog. 278 declarations.
 
 This describes access boundaries; integration tests verify enforcement. Dynamic plugin routes and internal oidc-provider endpoints are not listed individually.
 
@@ -133,6 +133,13 @@ This describes access boundaries; integration tests verify enforcement. Dynamic 
 | `GET /notifications` | Active human session; own Core and enabled-plugin notifications with filters, with record access and display labels rechecked in batches | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/actions/:actionId` | Active human session; own notification, current record access, and execution of the bound plugin H3 route under the caller's session | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/read` | Active human session; own notification and current record access | `apps/core/src/notifications/routes.ts` |
+| `GET /notifications/preferences` | Active human session; personal notification channel and category preferences | `apps/core/src/notifications/channels/routes.ts` |
+| `PUT /notifications/preferences` | Active human session; update personal channel, privacy, and category notification preferences | `apps/core/src/notifications/channels/routes.ts` |
+| `GET /notifications/push/config` | Active human session; public VAPID key for browser push subscription | `apps/core/src/notifications/channels/routes.ts` |
+| `GET /notifications/push/subscriptions` | Active human session; list own connected browser push devices without encryption keys | `apps/core/src/notifications/channels/routes.ts` |
+| `POST /notifications/push/subscriptions` | Active human session; register an HTTPS Web Push subscription with SSRF checks (up to 15 devices) | `apps/core/src/notifications/channels/routes.ts` |
+| `DELETE /notifications/push/subscriptions/:id` | Active human session; remove own Web Push subscription | `apps/core/src/notifications/channels/routes.ts` |
+| `POST /notifications/push/test` | Active human session; send a test Web Push to own subscribed devices | `apps/core/src/notifications/channels/routes.ts` |
 | `POST /notifications/read-all` | Active human session; own active-source notifications up to the list snapshot boundary validated against PostgreSQL clock | `apps/core/src/notifications/routes.ts` |
 | `GET /oauth-apps` | Human with oauth/read or update; superuser bypass | `apps/core/src/oauth/routes.ts` |
 | `POST /oauth-apps` | Human with oauth/update; superuser bypass | `apps/core/src/oauth/routes.ts` |
