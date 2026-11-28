@@ -1,6 +1,6 @@
 # Матрица HTTP-маршрутов
 
-Сгенерировано из Core и проверенного каталога доступа. 270 деклараций.
+Сгенерировано из Core и проверенного каталога доступа. 271 деклараций.
 
 Это описание границ; их исполнение проверяют интеграционные тесты. Динамические маршруты плагинов и внутренние endpoints oidc-provider не перечисляются отдельно.
 
@@ -130,9 +130,10 @@
 | `POST /mcp/oauth/revoke` | Owning client ID and access/refresh credential revoke that connection; unknown credentials also succeed. | `apps/core/src/mcp/routes.ts` |
 | `POST /mcp/oauth/token` | One-use code with PKCE or rotating refresh token; exact client/resource and active approving human/session. Purpose-bound MCP credentials only. | `apps/core/src/mcp/routes.ts` |
 | `GET /monitoring/browser` | Активная человеческая сессия; только публичный браузерный DSN и разрешённые флаги, без серверного DSN. Сервисные токены не допускаются | `apps/core/src/monitoring/routes.ts` |
-| `GET /notifications` | Активная человеческая сессия; собственные уведомления включённых плагинов, доступ к каждой записи проверяется заново | `apps/core/src/notifications/routes.ts` |
+| `GET /notifications` | Активная человеческая сессия; собственные уведомления Core и включённых плагинов с фильтрами, доступ и отображаемые имена записей проверяются заново батчем | `apps/core/src/notifications/routes.ts` |
+| `POST /notifications/:id/actions/:actionId` | Активная человеческая сессия; собственное уведомление, текущий доступ к записи и исполнение привязанного H3-маршрута плагина под сессией вызывающего | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/read` | Активная человеческая сессия; собственное уведомление и текущий доступ к записи | `apps/core/src/notifications/routes.ts` |
-| `POST /notifications/read-all` | Активная человеческая сессия; только собственные уведомления до границы снимка списка | `apps/core/src/notifications/routes.ts` |
+| `POST /notifications/read-all` | Активная человеческая сессия; собственные уведомления активных источников до границы снимка списка по часам PostgreSQL | `apps/core/src/notifications/routes.ts` |
 | `GET /oauth-apps` | Человек: oauth/read ИЛИ update; superuser bypass | `apps/core/src/oauth/routes.ts` |
 | `POST /oauth-apps` | Человек: oauth/update; superuser bypass | `apps/core/src/oauth/routes.ts` |
 | `PUT /oauth-apps/:id` | Человек: oauth/update; superuser bypass | `apps/core/src/oauth/routes.ts` |

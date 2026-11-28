@@ -1,9 +1,14 @@
 import type { Knex } from "knex";
 import type { NotificationRecord } from "@asmblyr-collaborative/kit";
-import type { Access } from "../permissions/access.js";
-import { loadPrincipalAccess } from "../permissions/access.js";
+import {
+  grantFor,
+  loadPrincipalAccess,
+  type Access,
+} from "../permissions/access.js";
 import { createItemsService } from "../plugins/items.js";
-import { ItemError } from "../items/validation.js";
+import { ItemError, parseItemId } from "../items/validation.js";
+import { listCollections } from "../collections/catalog-repository.js";
+import { resolveRecordLabels } from "../items/record-labels.js";
 
 export async function notificationTarget(
   db: Knex,
@@ -48,6 +53,78 @@ export async function canReadNotification(
     }
     throw error;
   }
+}
+
+/**
+ * Batch-checks read access (including row rules) and resolves display labels
+ * per collection, eliminating the N+1 query pattern on GET /notifications.
+ */
+export async function resolveAccessibleRecordLabels(
+  db: Knex,
+  access: Access,
+  records: readonly NotificationRecord[],
+): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  if (!records.length) {
+    return result;
+  }
+  const byCollection = new Map<string, Set<string>>();
+  for (const record of records) {
+    if (
+      !/^[a-z][a-z0-9_]{0,62}$/.test(record.collection) ||
+      /^(asmblyr_|plugin_)/i.test(record.collection) ||
+      !record.item
+    ) {
+      continue;
+    }
+    let ids = byCollection.get(record.collection);
+    if (!ids) {
+      ids = new Set<string>();
+      byCollection.set(record.collection, ids);
+    }
+    ids.add(record.item);
+  }
+  if (!byCollection.size) {
+    return result;
+  }
+  const catalog = await listCollections(db);
+  const catalogByName = new Map(catalog.map((entry) => [entry.name, entry]));
+  for (const [collectionName, rawIds] of byCollection) {
+    const collection = catalogByName.get(collectionName);
+    if (!collection || !grantFor(access, collectionName, "read")) {
+      continue;
+    }
+    const validIds: string[] = [];
+    const canonicalToRaw = new Map<string, string[]>();
+    for (const rawId of rawIds) {
+      try {
+        const parsed = String(parseItemId(rawId, collection.primaryKey.type));
+        validIds.push(parsed);
+        const list = canonicalToRaw.get(parsed) ?? [];
+        list.push(rawId);
+        canonicalToRaw.set(parsed, list);
+      } catch {
+        // Stale or malformed item key for the collection PK type is treated as unreadable.
+      }
+    }
+    if (!validIds.length) {
+      continue;
+    }
+    const labels = await resolveRecordLabels(
+      db,
+      collectionName,
+      [...new Set(validIds)],
+      access,
+      catalog,
+    );
+    for (const [canonicalId, label] of Object.entries(labels)) {
+      const matched = canonicalToRaw.get(canonicalId) ?? [canonicalId];
+      for (const rawId of matched) {
+        result.set(JSON.stringify([collectionName, rawId]), label);
+      }
+    }
+  }
+  return result;
 }
 
 /** Compile the recipient's current row/field rules without impersonating a request. */

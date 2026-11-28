@@ -165,16 +165,20 @@ export function registerRealtimeStream(
           }),
         );
       }
-      const unsubscribe = bus.subscribe(scope, (event) => {
-        if (closed || pending >= 32) {
-          if (pending >= 32) stop();
-          return;
-        }
-        pending += 1;
-        void deliver(event).finally(() => {
-          pending -= 1;
-        });
-      });
+      const unsubscribe = bus.subscribe(
+        scope,
+        (event) => {
+          if (closed || pending >= 32) {
+            if (pending >= 32) stop();
+            return;
+          }
+          pending += 1;
+          void deliver(event).finally(() => {
+            pending -= 1;
+          });
+        },
+        principal.id,
+      );
       async function deliver(event: RealtimeEvent): Promise<void> {
         try {
           access = await loadAccess(db(), authorization);
@@ -183,6 +187,12 @@ export function registerRealtimeStream(
             access.principal.sessionId !== principal.sessionId
           ) {
             stop();
+            return;
+          }
+          if (event.type === "notifications.changed") {
+            if (event.payload.userId === principal.id) {
+              send(event);
+            }
             return;
           }
           if (event.type === "presence.changed") {

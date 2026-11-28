@@ -61,10 +61,34 @@ export type {
 export type { ItemsReader, ItemsService } from "./items.js";
 export type { PluginStorage } from "./storage.js";
 export type {
+  HookNotifications,
+  NotificationActionBinding,
+  NotificationAudience,
   NotificationRecord,
   RecordNotificationInput,
+  RecordNotificationUpdate,
   RecordNotifications,
 } from "./notifications.js";
+export type {
+  AdaptiveCard,
+  AdaptiveCardAction,
+  AdaptiveCardBadge,
+  AdaptiveCardColumn,
+  AdaptiveCardColumnSet,
+  AdaptiveCardContainer,
+  AdaptiveCardElement,
+  AdaptiveCardExecuteAction,
+  AdaptiveCardFact,
+  AdaptiveCardFactSet,
+  AdaptiveCardImage,
+  AdaptiveCardInputChoice,
+  AdaptiveCardInputChoiceSet,
+  AdaptiveCardInputText,
+  AdaptiveCardInputToggle,
+  AdaptiveCardNavigateAction,
+  AdaptiveCardTextBlock,
+  NotificationCategory,
+} from "@asmblyr-collaborative/contracts";
 export type {
   ItemFilterCondition,
   ItemFilterGroup,

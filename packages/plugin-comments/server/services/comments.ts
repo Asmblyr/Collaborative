@@ -2,8 +2,10 @@ import {
   EndpointError,
   useStorage,
   useSettings,
+  type AdaptiveCard,
   type AsmblyrContext,
   type CollectionStorage,
+  type NotificationActionBinding,
 } from "@asmblyr-collaborative/kit";
 import {
   COMMENTS_PAGE_SIZE,
@@ -15,6 +17,61 @@ import {
 import entries from "../collections/entries.js";
 import { presentComment } from "../presenters/comment.js";
 import settings from "../settings.js";
+
+function commentNotificationCard(
+  body: string,
+  canonical: CommentTarget,
+): {
+  card: AdaptiveCard;
+  actionBindings: Record<string, NotificationActionBinding>;
+} {
+  const excerpt = body.trim().slice(0, 1000);
+  const replyPath = `/comments/${encodeURIComponent(canonical.collection)}/${encodeURIComponent(canonical.item)}/quick-reply`;
+  return {
+    card: {
+      type: "AdaptiveCard",
+      version: "1.5",
+      body: [
+        {
+          type: "TextBlock",
+          text: excerpt,
+          wrap: true,
+        },
+        {
+          type: "Input.Text",
+          id: "reply",
+          placeholder: "Быстрый ответ в обсуждение…",
+          isMultiline: false,
+          maxLength: 1000,
+          isRequired: true,
+          spacing: "small",
+        },
+      ],
+      actions: [
+        {
+          type: "Action.Execute",
+          id: "quick_reply",
+          title: "Ответить",
+          verb: "reply",
+          style: "positive",
+          associatedInputs: "auto",
+        },
+        {
+          type: "Action.Navigate",
+          title: "Открыть обсуждение",
+          target: "panel",
+        },
+      ],
+    },
+    actionBindings: {
+      quick_reply: {
+        method: "POST",
+        path: replyPath,
+        markReadOnSuccess: true,
+      },
+    },
+  };
+}
 
 /** One instance per authenticated request. The target's reader may participate in its discussion. */
 export class CommentsService {
@@ -66,12 +123,21 @@ export class CommentsService {
         author_kind: actor.kind,
         author_name: actor.displayName ?? null,
       });
+      const { card, actionBindings } = commentNotificationCard(
+        input.body,
+        canonical,
+      );
+      const hasMentions = Boolean(input.mentionUserIds?.length);
       await service.notifications().publish({
         ...canonical,
         eventId: row.id,
         panelId: "discussion",
         targetId: row.id,
         preview: input.body.trim().slice(0, 300),
+        card,
+        actionBindings,
+        audience: hasMentions ? "subscribers_and_mentions" : "subscribers",
+        ...(hasMentions ? { mentionUserIds: input.mentionUserIds } : {}),
       });
       return presentComment(row, actor);
     });
@@ -86,7 +152,15 @@ export class CommentsService {
       service.validateInput(input);
       await service.requireOwnComment(canonical, id);
       const row = await service.entries.update(id, { body: input.body });
-      await service.notifications().update(id, input.body.trim().slice(0, 300));
+      const { card, actionBindings } = commentNotificationCard(
+        input.body,
+        canonical,
+      );
+      await service.notifications().update(id, {
+        preview: input.body.trim().slice(0, 300),
+        card,
+        actionBindings,
+      });
       return presentComment(row, service.context.actor);
     });
   }

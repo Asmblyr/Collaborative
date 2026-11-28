@@ -6,6 +6,7 @@ import type { HookEvents } from "@asmblyr-collaborative/kit";
 import { findCollectionSettings } from "../collections/settings-repository.js";
 import { ItemError, parseCollectionName, parseItemId } from "./validation.js";
 import { publishRealtime, realtimeEvent } from "../realtime/publish.js";
+import { notifyFieldAssignments } from "../notifications/system-assignment.js";
 
 type JsonRow = Record<string, unknown>;
 type EventAction = "create" | "update" | "delete";
@@ -97,6 +98,17 @@ export async function recordItemEvent(
     liveEvent.payload.changedFields = [];
   }
   await publishRealtime(transaction, liveEvent);
+  if (action === "create" || action === "update") {
+    await notifyFieldAssignments(
+      transaction,
+      context.access,
+      collection.name,
+      collection.itemId,
+      String(recorded.id),
+      before,
+      after,
+    );
+  }
   await context.onItemEvent?.(transaction, `items.${action}`, {
     collection: collection.name,
     collectionId: collection.id,

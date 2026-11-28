@@ -2,6 +2,7 @@ import type { PluginSettingsValues } from "@asmblyr-collaborative/contracts";
 import type { EndpointActor, EndpointLogger } from "./endpoint.js";
 import type { ItemsReader } from "./items.js";
 import type { PluginStorage } from "./storage.js";
+import type { HookNotifications } from "./notifications.js";
 
 export interface HookEvents {
   "items.create": { collection: string; collectionId: string; itemId: string };
@@ -21,6 +22,8 @@ export interface HookContext {
   /** Trusted lifecycle cleanup is limited to this package's collections. */
   readonly storage?: PluginStorage;
   readonly settings?: Readonly<PluginSettingsValues>;
+  /** Transactional inbox notifications for plugins with the notifications capability. */
+  readonly notifications?: HookNotifications;
 }
 
 export type HookDefinition<E extends HookEventName = HookEventName> = {

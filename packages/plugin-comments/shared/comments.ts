@@ -8,6 +8,7 @@ export interface CommentTarget {
 
 export interface CommentInput {
   body: string;
+  mentionUserIds?: string[];
 }
 
 export interface Comment {

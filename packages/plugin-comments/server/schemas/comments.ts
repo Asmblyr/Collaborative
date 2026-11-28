@@ -7,6 +7,9 @@ import {
   type CommentTarget,
 } from "../../shared/comments.js";
 
+const uuidPattern =
+  /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+
 export function readCommentTarget(event: H3Event): CommentTarget {
   const collection = getRouterParam(event, "collection", { decode: true });
   const item = getRouterParam(event, "item", { decode: true });
@@ -37,6 +40,31 @@ export function readCommentPage(event: H3Event): number {
   return Number(page);
 }
 
+function parseMentionUserIds(raw: unknown): string[] | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(raw) || raw.length > 20) {
+    throw new EndpointError(
+      400,
+      "INVALID_COMMENT",
+      "Упоминания должны содержать до 20 идентификаторов пользователей",
+    );
+  }
+  const ids: string[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== "string" || !uuidPattern.test(entry)) {
+      throw new EndpointError(
+        400,
+        "INVALID_COMMENT",
+        "Некорректный идентификатор упомянутого пользователя",
+      );
+    }
+    ids.push(entry.toLowerCase());
+  }
+  return ids;
+}
+
 function parseCommentInput(value: unknown): CommentInput {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new EndpointError(
@@ -46,7 +74,16 @@ function parseCommentInput(value: unknown): CommentInput {
     );
 
   const input = value as Record<string, unknown>;
-  if (Object.keys(input).length !== 1 || typeof input.body !== "string")
+  for (const key of Object.keys(input)) {
+    if (key !== "body" && key !== "mentionUserIds") {
+      throw new EndpointError(
+        400,
+        "INVALID_COMMENT",
+        "Ожидается только поле body с текстом",
+      );
+    }
+  }
+  if (typeof input.body !== "string")
     throw new EndpointError(
       400,
       "INVALID_COMMENT",
@@ -60,7 +97,8 @@ function parseCommentInput(value: unknown): CommentInput {
       "INVALID_COMMENT",
       "Комментарий должен содержать от 1 до 10 000 символов",
     );
-  return { body };
+  const mentionUserIds = parseMentionUserIds(input.mentionUserIds);
+  return mentionUserIds ? { body, mentionUserIds } : { body };
 }
 
 export async function readCommentInput(event: H3Event): Promise<CommentInput> {
@@ -75,4 +113,28 @@ export async function readCommentInput(event: H3Event): Promise<CommentInput> {
     );
   }
   return parseCommentInput(input);
+}
+
+export async function readQuickReplyInput(
+  event: H3Event,
+): Promise<CommentInput> {
+  let raw: unknown;
+  try {
+    raw = await event.req.json();
+  } catch {
+    throw new EndpointError(
+      400,
+      "INVALID_JSON",
+      "Ожидается JSON с текстом ответа",
+    );
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new EndpointError(400, "INVALID_COMMENT", "Ожидается текст ответа");
+  }
+  const payload = raw as { inputs?: Record<string, unknown> };
+  const reply = payload.inputs?.reply;
+  if (typeof reply !== "string") {
+    throw new EndpointError(400, "INVALID_COMMENT", "Введите текст ответа");
+  }
+  return parseCommentInput({ body: reply });
 }

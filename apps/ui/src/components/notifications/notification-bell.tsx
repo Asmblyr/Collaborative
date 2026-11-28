@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, BellOff, CheckCheck } from "lucide-react";
+import { ArrowUpRight, Bell, BellOff, CheckCheck, Layers } from "lucide-react";
 import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
 import type { NotificationItem } from "@asmblyr-collaborative/contracts";
 import { Button } from "@asmblyr-collaborative/kit/ui/button";
@@ -12,9 +12,17 @@ import {
 } from "@/components/ui/popover";
 import { navigateWithEditorGuard } from "@/components/ui/use-editor-navigation-guard";
 import { useUiCopy } from "@/lib/ui-copy";
-import { useNotifications } from "./use-notifications";
-import { notificationHref } from "./location";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
+import { AdaptiveCardRenderer } from "./adaptive-card-renderer";
+import { notificationHref } from "./location";
+import {
+  cardHasExecuteActions,
+  cardHasInputs,
+  categoryMeta,
+  collectionLabel,
+  formatRecordRef,
+} from "./notification-meta";
+import { useNotifications } from "./use-notifications";
 
 export function NotificationBell({
   collections,
@@ -23,7 +31,8 @@ export function NotificationBell({
 }) {
   const copy = useUiCopy();
   const { locale } = useTranslations();
-  const inbox = useNotifications();
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const inbox = useNotifications({ unreadOnly });
   const router = useRouter();
   const workspace = useWorkspace();
   const [open, setOpen] = useState(false);
@@ -34,16 +43,38 @@ export function NotificationBell({
     hour: "2-digit",
     minute: "2-digit",
   });
-  function select(item: NotificationItem) {
+
+  function pushHref(href: string) {
+    setOpen(false);
+    router.push(workspace?.href(href) ?? href, { scroll: false });
+  }
+
+  function select(
+    item: NotificationItem,
+    target: "record" | "panel" = "panel",
+  ) {
     navigateWithEditorGuard(() => {
+      const href = notificationHref(item, target);
+      if (item.readAt) {
+        pushHref(href);
+        return;
+      }
       void inbox.read(item.id).then((success) => {
         if (!success) return;
-        setOpen(false);
-        const href = notificationHref(item);
-        router.push(workspace?.href(href) ?? href, { scroll: false });
+        pushHref(href);
       });
     });
   }
+
+  function openCenter(notificationId?: string) {
+    navigateWithEditorGuard(() => {
+      const href = notificationId
+        ? `/notifications?id=${encodeURIComponent(notificationId)}`
+        : "/notifications";
+      pushHref(href);
+    });
+  }
+
   return (
     <Popover
       open={open}
@@ -73,10 +104,29 @@ export function NotificationBell({
       </PopoverTrigger>
       <PopoverContent
         aria-label={copy("Уведомления")}
-        className="w-[min(24rem,calc(100vw-2rem))] p-0"
+        className="w-[min(26rem,calc(100vw-2rem))] p-0"
       >
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-          <h2 className="text-sm font-semibold">{copy("Уведомления")}</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold">{copy("Уведомления")}</h2>
+            <div className="inline-flex rounded-md border bg-muted/40 p-0.5 text-[11px]">
+              <button
+                type="button"
+                className={`rounded px-2 py-0.5 transition-colors ${!unreadOnly ? "bg-background font-medium text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+                onClick={() => setUnreadOnly(false)}
+              >
+                {copy("Все")}
+              </button>
+              <button
+                type="button"
+                className={`rounded px-2 py-0.5 transition-colors ${unreadOnly ? "bg-background font-medium text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+                onClick={() => setUnreadOnly(true)}
+              >
+                {copy("Новые")}
+                {unread > 0 ? ` (${unread})` : ""}
+              </button>
+            </div>
+          </div>
           <Button
             type="button"
             variant="ghost"
@@ -89,6 +139,7 @@ export function NotificationBell({
             {copy("Прочитать все")}
           </Button>
         </div>
+
         {inbox.error && (
           <div
             role="alert"
@@ -105,6 +156,7 @@ export function NotificationBell({
             </Button>
           </div>
         )}
+
         {!inbox.result && !inbox.error && (
           <p
             role="status"
@@ -113,72 +165,119 @@ export function NotificationBell({
             {copy("Загрузка уведомлений…")}
           </p>
         )}
+
         {inbox.result?.total === 0 && (
           <div className="space-y-2 px-6 py-10 text-center">
             <BellOff className="mx-auto mb-3 size-6 text-muted-foreground/70" />
             <p className="text-sm font-medium">
-              {copy("Пока нет уведомлений")}
+              {unreadOnly
+                ? copy("Нет непрочитанных уведомлений")
+                : copy("Пока нет уведомлений")}
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {copy(
-                "Следите за обсуждением записи — новые комментарии появятся здесь.",
+                "Здесь появляются упоминания, назначения, интерактивные карточки и ответы в отслеживаемых обсуждениях.",
               )}
             </p>
           </div>
         )}
+
         {inbox.result && inbox.result.total > 0 && (
-          <div className="max-h-[min(28rem,65dvh)] overflow-y-auto overscroll-contain p-1">
-            <ul className="space-y-0.5">
-              {inbox.result.data.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={`flex w-full gap-3 rounded-lg px-3 py-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${item.readAt ? "" : "bg-primary/5"}`}
-                    disabled={inbox.pending}
-                    onClick={() => select(item)}
+          <div className="max-h-[min(28rem,62dvh)] overflow-y-auto overscroll-contain p-1">
+            <ul className="space-y-1">
+              {inbox.result.data.map((item) => {
+                const meta = categoryMeta(item.category);
+                const interactiveInputs = cardHasInputs(item.card);
+                const hasQuickActions =
+                  cardHasExecuteActions(item.card) && !interactiveInputs;
+                return (
+                  <li
+                    key={item.id}
+                    className={`rounded-lg transition-colors ${item.readAt ? "hover:bg-accent/50" : "bg-primary/5 hover:bg-primary/10"}`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`mt-1 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${item.readAt ? "bg-muted text-muted-foreground" : "bg-primary/15 text-primary"}`}
+                    <button
+                      type="button"
+                      className="flex w-full gap-3 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      disabled={inbox.pending}
+                      onClick={() => select(item)}
                     >
-                      {(item.actorName || copy("Участник")).slice(0, 1)}
-                    </span>
-                    <span className="min-w-0 flex-1 space-y-1">
-                      <span className="flex items-center gap-2 text-xs font-medium">
-                        {item.actorName || copy("Участник")}
-                        {!item.readAt && (
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${item.readAt ? "bg-muted text-muted-foreground" : "bg-primary/15 text-primary"}`}
+                      >
+                        {(item.actorName || copy("Участник")).slice(0, 1)}
+                      </span>
+                      <span className="min-w-0 flex-1 space-y-1">
+                        <span className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+                          <span className="truncate">
+                            {item.actorName || copy("Система")}
+                          </span>
                           <span
-                            className="size-1.5 shrink-0 rounded-full bg-primary"
-                            aria-label={copy("Непрочитанное")}
-                          />
-                        )}
-                      </span>
-                      <span className="line-clamp-2 block break-words text-sm leading-snug">
-                        {item.preview}
-                      </span>
-                      <span className="flex flex-wrap gap-x-2 text-[11px] text-muted-foreground">
-                        <span
-                          className="truncate"
-                          title={item.item}
-                        >
-                          {collections.find(
-                            (collection) => collection.name === item.collection,
-                          )?.displayName ||
-                            item.collectionDisplayName ||
-                            item.collection}{" "}
-                          · #
-                          {item.item.length > 16
-                            ? `${item.item.slice(0, 12)}…`
-                            : item.item}
+                            className={`inline-flex items-center rounded-full px-1.5 py-0.25 text-[10px] font-medium ${meta.badgeClass}`}
+                          >
+                            {copy(meta.label)}
+                          </span>
+                          {!item.readAt && (
+                            <span
+                              className="size-1.5 shrink-0 rounded-full bg-primary"
+                              aria-label={copy("Непрочитанное")}
+                            />
+                          )}
                         </span>
-                        <time dateTime={item.createdAt}>
-                          {date.format(new Date(item.createdAt))}
-                        </time>
+                        {item.title && (
+                          <span className="block truncate text-xs font-semibold text-foreground">
+                            {item.title}
+                          </span>
+                        )}
+                        <span className="line-clamp-2 block break-words text-sm leading-snug">
+                          {item.preview}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
+                          <span
+                            className="truncate"
+                            title={item.item}
+                          >
+                            {collectionLabel(item, collections)} ·{" "}
+                            {formatRecordRef(item)}
+                          </span>
+                          <time dateTime={item.createdAt}>
+                            {date.format(new Date(item.createdAt))}
+                          </time>
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+                    </button>
+
+                    {hasQuickActions && item.card && (
+                      <div className="px-3 pb-2.5 pl-13">
+                        <AdaptiveCardRenderer
+                          card={{ ...item.card, body: [] }}
+                          compact
+                          disabled={inbox.pending}
+                          onExecute={(actionId, inputs) =>
+                            inbox.executeAction(item.id, actionId, inputs)
+                          }
+                          onNavigate={(target) => select(item, target)}
+                        />
+                      </div>
+                    )}
+
+                    {interactiveInputs && (
+                      <div className="flex justify-end px-3 pb-2">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 px-2 text-[11px]"
+                          onClick={() => openCenter(item.id)}
+                        >
+                          <Layers className="size-3" />
+                          {copy("Открыть карточку")}
+                        </Button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             {inbox.result.data.length < inbox.result.total && (
               <Button
@@ -192,6 +291,19 @@ export function NotificationBell({
             )}
           </div>
         )}
+
+        <div className="flex items-center justify-between border-t px-3 py-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 w-full justify-between px-2 text-xs text-muted-foreground hover:text-foreground"
+            onClick={() => openCenter()}
+          >
+            <span>{copy("Центр уведомлений")}</span>
+            <ArrowUpRight className="size-3.5" />
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   );

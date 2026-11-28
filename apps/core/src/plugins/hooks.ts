@@ -15,6 +15,7 @@ import { capabilityItems, validatePluginCapabilities } from "./capabilities.js";
 import { pluginSettingsValues } from "./settings-repository.js";
 import { pluginActor } from "./actor.js";
 import { clearRecordNotifications } from "../notifications/repository.js";
+import { hookNotifications } from "../notifications/plugin-context.js";
 
 /** Per-app registry. No global emitter or cross-request mutable context. */
 export class PluginHooks {
@@ -68,6 +69,7 @@ export class PluginHooks {
       const actor = plugin.capabilities?.includes("identity.profile")
         ? await pluginActor(transaction, access.principal)
         : { id: access.principal.id, kind: access.principal.kind };
+      const notifications = hookNotifications(transaction, access, plugin);
       const context: HookContext = Object.freeze({
         actor: Object.freeze(actor),
         requestId,
@@ -77,6 +79,7 @@ export class PluginHooks {
           ? createPluginStorage(transaction, access, plugin, requestId)
           : undefined,
         settings: await pluginSettingsValues(transaction, plugin),
+        ...(notifications ? { notifications } : {}),
       });
       for (const hook of hooks) {
         try {

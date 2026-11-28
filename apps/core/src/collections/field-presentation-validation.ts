@@ -35,6 +35,7 @@ export function parseFieldPresentation(
     "rules",
     "relationFilter",
     "sensitive",
+    "notifyOnAssign",
     "translations",
   ];
   if (Object.keys(value).some((key) => !allowed.includes(key))) {
@@ -101,6 +102,13 @@ export function parseFieldPresentation(
     throw new CollectionInputError(
       "Sensitive history requires a text or email field",
     );
+  if (
+    value.notifyOnAssign !== undefined &&
+    (typeof value.notifyOnAssign !== "boolean" || type !== "relation")
+  )
+    throw new CollectionInputError(
+      "Assignment notifications require a relation field",
+    );
   const width = value.width ?? "full";
   if (width !== "full" && width !== "half")
     throw new CollectionInputError("Invalid field width");
@@ -135,6 +143,9 @@ export function parseFieldPresentation(
       ? {}
       : { relationFilter: parseRelationChoiceFilter(value.relationFilter) }),
     ...(value.sensitive === undefined ? {} : { sensitive: value.sensitive }),
+    ...(value.notifyOnAssign === undefined
+      ? {}
+      : { notifyOnAssign: value.notifyOnAssign }),
     label: text("label", 120),
     description: text("description", 1000),
     placeholder: text("placeholder", 255),

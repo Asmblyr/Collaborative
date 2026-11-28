@@ -35,7 +35,7 @@ await client.users.saveExtension("user_profiles", { bio: "Hello" });
 
 ## Connect a client
 
-Personal notifications use client.notifications.list(), .read(id), and .readAll(result.readBefore). They require a human session; service keys cannot access an inbox. Core retains the latest 200 events per user.
+Personal notifications use `client.notifications.list(options)`, `.read(id)`, `.readAll(input)`, and `.executeAction(id, actionId, inputs?)`. They require a human session; service keys cannot access an inbox. Core retains the latest 200 events per user.
 
 Install prereleases with the beta tag:
 

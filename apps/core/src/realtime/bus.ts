@@ -11,20 +11,36 @@ export type RealtimeListener = (event: RealtimeEvent) => void;
 
 export interface RealtimeBus {
   publish(event: RealtimeEvent): Promise<void>;
-  subscribe(scope: PresenceScope, listener: RealtimeListener): () => void;
+  subscribe(
+    scope: PresenceScope,
+    listener: RealtimeListener,
+    userId?: string,
+  ): () => void;
   close(): Promise<void>;
 }
 
-function scopeKeys(scope: PresenceScope): string[] {
-  const presence = `presence:${JSON.stringify(scope)}`;
-  if (scope.kind === "page") return [presence];
-  if (scope.kind === "collection") {
-    return [presence, `collection:${scope.collection}`];
+function scopeKeys(scope: PresenceScope, userId?: string): string[] {
+  const keys: string[] = [];
+  if (userId) {
+    keys.push(`user:${userId}`);
   }
-  return [presence, `record:${JSON.stringify([scope.collection, scope.id])}`];
+  const presence = `presence:${JSON.stringify(scope)}`;
+  if (scope.kind === "page") {
+    keys.push(presence);
+    return keys;
+  }
+  if (scope.kind === "collection") {
+    keys.push(presence, `collection:${scope.collection}`);
+    return keys;
+  }
+  keys.push(presence, `record:${JSON.stringify([scope.collection, scope.id])}`);
+  return keys;
 }
 
 function eventKeys(event: RealtimeEvent): string[] | null {
+  if (event.type === "notifications.changed") {
+    return [`user:${event.payload.userId}`];
+  }
   if (event.type === "presence.changed") {
     return [`presence:${JSON.stringify(event.payload.scope)}`];
   }
@@ -62,8 +78,12 @@ export class InMemoryRealtimeBus implements RealtimeBus {
     for (const listener of recipients) listener(event);
   }
 
-  subscribe(scope: PresenceScope, listener: RealtimeListener): () => void {
-    const keys = scopeKeys(scope);
+  subscribe(
+    scope: PresenceScope,
+    listener: RealtimeListener,
+    userId?: string,
+  ): () => void {
+    const keys = scopeKeys(scope, userId);
     for (const key of keys) {
       const group = this.listeners.get(key) ?? new Set<RealtimeListener>();
       group.add(listener);
@@ -174,8 +194,12 @@ export class PostgresRealtimeBus implements RealtimeBus {
     this.retry.unref();
   }
 
-  subscribe(scope: PresenceScope, listener: RealtimeListener): () => void {
-    return this.local.subscribe(scope, listener);
+  subscribe(
+    scope: PresenceScope,
+    listener: RealtimeListener,
+    userId?: string,
+  ): () => void {
+    return this.local.subscribe(scope, listener, userId);
   }
 
   async publish(event: RealtimeEvent): Promise<void> {

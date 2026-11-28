@@ -52,9 +52,10 @@ await client.users.saveExtension("user_profiles", { bio: "Hello" });
 
 ## Подключение клиента
 
-Личные уведомления доступны через `client.notifications.list()`, `.read(id)` и
-`.readAll(result.readBefore)`. Они требуют человеческой сессии; сервисные ключи
-не дают доступ к личным входящим. Core хранит последние 200 событий пользователя.
+Личные уведомления доступны через `client.notifications.list(options)`,
+`.read(id)`, `.readAll(input)` и `.executeAction(id, actionId, inputs?)`. Они
+требуют человеческой сессии; сервисные ключи не дают доступ к личным входящим.
+Core хранит последние 200 событий пользователя.
 
 Предварительная версия устанавливается с тегом `beta`:
 
