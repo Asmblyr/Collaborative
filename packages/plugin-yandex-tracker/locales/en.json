@@ -1,0 +1,20 @@
+{
+  "settings.title": "Yandex Tracker",
+  "settings.description": "Yandex Tracker organization connection, Yandex Cloud Service Account JSON key (IAM) or OAuth token, and queue access matrix.",
+  "settings.orgType.label": "Organization type",
+  "settings.orgType.description": "Choose Yandex Cloud (X-Cloud-Org-ID) or Yandex 360 (X-Org-ID).",
+  "settings.orgType.options.cloud": "Yandex Cloud (X-Cloud-Org-ID)",
+  "settings.orgType.options.yandex360": "Yandex 360 (X-Org-ID)",
+  "settings.orgId.label": "Organization ID",
+  "settings.orgId.description": "Organization identifier from Yandex Tracker settings.",
+  "settings.authMode.label": "Authentication mode",
+  "settings.authMode.description": "Yandex Cloud Service Account JSON key (exchanged for IAM token) or OAuth token.",
+  "settings.authMode.options.yc_service_account": "Yandex Cloud JSON key (IAM)",
+  "settings.authMode.options.oauth": "OAuth token",
+  "settings.credentials.label": "Access credential (secret)",
+  "settings.credentials.description": "Yandex Cloud Service Account JSON key or OAuth token. Stored encrypted and never returned to the browser.",
+  "settings.defaultTag.label": "Default issue tag",
+  "settings.defaultTag.description": "Automatically added to issues created from Collaborative.",
+  "settings.queueRules.label": "Queue rules (JSON)",
+  "settings.queueRules.description": "Allowed queues, read scopes, and policy grants. Use the Yandex Tracker extension page for visual editing."
+}

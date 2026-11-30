@@ -2502,5 +2502,11 @@
   "copy.07f3b2ed": "Hide text in system push notifications",
   "copy.842e3bd1": "Show only \"New notification\" without excerpts, names, or record details.",
   "copy.74e713ad": "Categories for push delivery",
-  "copy.44134a25": "Choose which event types trigger push notifications."
+  "copy.44134a25": "Choose which event types trigger push notifications.",
+  "copy.94eeddbc": "Will be removed on save",
+  "copy.4004dc21": "Secret configured",
+  "copy.ae637561": "Not set",
+  "copy.bb1c62c2": "Keep existing",
+  "copy.81408249": "Enter a new value to replace",
+  "copy.10e11f5a": "Enter secret value"
 }

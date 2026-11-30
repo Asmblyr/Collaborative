@@ -1,0 +1,20 @@
+{
+  "settings.title": "Яндекс Трекер",
+  "settings.description": "Подключение организации Яндекс Трекера, сервисный ключ Yandex Cloud (IAM) или OAuth и матрица прав доступа к очередям.",
+  "settings.orgType.label": "Тип организации",
+  "settings.orgType.description": "Выберите Yandex Cloud (X-Cloud-Org-ID) или Яндекс 360 (X-Org-ID).",
+  "settings.orgType.options.cloud": "Yandex Cloud (X-Cloud-Org-ID)",
+  "settings.orgType.options.yandex360": "Яндекс 360 (X-Org-ID)",
+  "settings.orgId.label": "ID организации",
+  "settings.orgId.description": "Идентификатор организации из настроек Яндекс Трекера.",
+  "settings.authMode.label": "Способ авторизации",
+  "settings.authMode.description": "JSON-ключ сервисного аккаунта Yandex Cloud (обмен на IAM-токен) или OAuth-токен.",
+  "settings.authMode.options.yc_service_account": "Yandex Cloud JSON-ключ (IAM)",
+  "settings.authMode.options.oauth": "OAuth-токен",
+  "settings.credentials.label": "Ключ доступа (секрет)",
+  "settings.credentials.description": "JSON-ключ сервисного аккаунта Yandex Cloud или OAuth-токен. Хранится в зашифрованном виде и не возвращается в интерфейс.",
+  "settings.defaultTag.label": "Системный тег задач",
+  "settings.defaultTag.description": "Автоматически добавляется к задачам, созданным из Collaborative.",
+  "settings.queueRules.label": "Правила очередей (JSON)",
+  "settings.queueRules.description": "Allowlist прокинутых очередей, режимы видимости и права политик. Удобнее редактировать на странице «Яндекс Трекер»."
+}

@@ -17,6 +17,9 @@ importers:
       '@asmblyr-collaborative/plugin-google-workspace':
         specifier: workspace:*
         version: link:packages/plugin-google-workspace
+      '@asmblyr-collaborative/plugin-yandex-tracker':
+        specifier: workspace:*
+        version: link:packages/plugin-yandex-tracker
     devDependencies:
       '@asmblyr-collaborative/cli':
         specifier: workspace:*
@@ -376,6 +379,31 @@ importers:
         specifier: 2.0.1-rc.32
         version: 2.0.1-rc.32
     devDependencies:
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  packages/plugin-yandex-tracker:
+    dependencies:
+      '@asmblyr-collaborative/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@asmblyr-collaborative/kit':
+        specifier: workspace:*
+        version: link:../kit
+      h3:
+        specifier: 2.0.1-rc.32
+        version: 2.0.1-rc.32
+      react:
+        specifier: ^19
+        version: 19.2.8
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.3
+        version: 22.20.7
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -2921,6 +2949,9 @@ packages:
   '@types/node@20.19.43':
     resolution: {integrity: sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA==}
 
+  '@types/node@22.20.7':
+    resolution: {integrity: sha512-F/Mcc4pD3YwXQCG50hb8BjB5RmrOere6hge7n2XHf0V8tpkZOVEjwYv9Ql7n0MpMn8Bv7+q12P9w6UHsBm0Sfw==}
+
   '@types/node@24.19.0':
     resolution: {integrity: sha512-zY+5tKxXdhGh1PYI0ac+7juvEu4OI6vWtVVoj5i2m42jxAY1U+zHGt6QCyOFwykdP62sM3MJ9stoYYUw5aCWew==}
 
@@ -3312,6 +3343,7 @@ packages:
   argon2@0.45.1:
     resolution: {integrity: sha512-skm+/WCjkGqCQxF7FG1LuZXM5yvbFjgbfiCGsud2oLgaDhh6b6dbH0b1EkghbM+xx4Bj8Ape+KKgixoIlWZicQ==}
     engines: {node: '>=16.17.0'}
+    deprecated: This version has a bug in hash encoding and generates invalid hashes, please update to v0.45.2 or later
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
@@ -9057,6 +9089,10 @@ snapshots:
   '@types/ms@2.1.0': {}
 
   '@types/node@20.19.43':
+    dependencies:
+      undici-types: 6.21.0
+
+  '@types/node@22.20.7':
     dependencies:
       undici-types: 6.21.0
 

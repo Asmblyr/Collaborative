@@ -65,6 +65,7 @@ import { PluginHooks } from "./plugins/hooks.js";
 import { endpointLogger } from "./plugins/logger.js";
 import { capabilityItems } from "./plugins/capabilities.js";
 import { pluginSettingsValues } from "./plugins/settings-repository.js";
+import { createPluginSecretsReader } from "./plugins/secrets-repository.js";
 import { registerPluginSettingsRoutes } from "./plugins/settings-routes.js";
 import { registerPluginBoundary } from "./plugins/routing.js";
 import { registerPluginRoutes } from "./plugins/routes.js";
@@ -226,17 +227,23 @@ export function createApp({
           statusCode: 503,
         });
       }
+      const secrets = createPluginSecretsReader(
+        database,
+        integrationSettings,
+        plugin,
+      );
       return {
-        actor: Object.freeze(
-          plugin.capabilities?.includes("identity.profile")
-            ? await pluginActor(database, access.principal)
-            : { id: access.principal.id, kind: access.principal.kind },
+        actor: await pluginActor(
+          database,
+          access.principal,
+          plugin.capabilities ?? [],
         ),
         items: capabilityItems(
           plugin,
           createActionItems(database, access, scope, hooks.mutation),
         ),
         settings: await pluginSettingsValues(database, plugin),
+        ...(secrets ? { secrets } : {}),
         ...(google &&
         access.principal.kind === "user" &&
         plugin.capabilities?.includes("connections.google")
@@ -339,7 +346,7 @@ export function createApp({
   );
   registerMonitoringRoutes(app, database, monitoring);
   registerConnectionRoutes(app, database, google);
-  registerPluginSettingsRoutes(app, database, plugins);
+  registerPluginSettingsRoutes(app, database, plugins, integrationSettings);
   registerExtensionRegistryRoutes(
     app,
     database,
@@ -376,6 +383,11 @@ export function createApp({
           plugin,
           runtime,
           hooks.mutation,
+          {
+            integrationSettings,
+            plugins,
+            actions,
+          },
         )),
       };
     },

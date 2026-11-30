@@ -5,6 +5,7 @@ import {
   requireSettingsSection,
   requireSettingsRead,
 } from "../settings/access.js";
+import type { IntegrationService } from "../integrations/service.js";
 import type { LoadedPlugin } from "./definition.js";
 import {
   pluginSettingsSnapshot,
@@ -15,6 +16,7 @@ export function registerPluginSettingsRoutes(
   app: FastifyInstance,
   database: Knex | null,
   plugins: readonly LoadedPlugin[],
+  integrationSettings: IntegrationService | null = null,
 ) {
   function db(): Knex {
     if (!database) {
@@ -81,7 +83,7 @@ export function registerPluginSettingsRoutes(
   );
   app.put<{ Params: { namespace: string } }>(
     "/settings/plugins/:namespace",
-    { bodyLimit: 64_000 },
+    { bodyLimit: 128_000 },
     async (request, reply) => {
       reply.header("Cache-Control", "no-store");
       const actorId = await authorize(request.headers.authorization);
@@ -91,6 +93,7 @@ export function registerPluginSettingsRoutes(
           find(request.params.namespace),
           actorId,
           request.body,
+          integrationSettings,
         ),
       };
     },

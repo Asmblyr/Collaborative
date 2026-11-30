@@ -4,6 +4,8 @@ export type {
   EndpointDefinition,
   EndpointHandler,
   EndpointLogger,
+  PluginInvoker,
+  PluginSecrets,
 } from "./endpoint.js";
 export { defineHandler } from "h3";
 export { useAsmblyr } from "./context.js";

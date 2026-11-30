@@ -24,6 +24,17 @@ const field = z.discriminatedUnion("type", [
   }),
   z.strictObject({
     ...label,
+    type: z.literal("json"),
+    default: z.string(),
+    maxLength: z.number().int().min(2).max(32000),
+  }),
+  z.strictObject({
+    ...label,
+    type: z.literal("secret"),
+    maxLength: z.number().int().min(1).max(65536),
+  }),
+  z.strictObject({
+    ...label,
     type: z.literal("number"),
     default: z.number(),
     min: z.number(),
@@ -59,12 +70,28 @@ const definitionSchema = z.strictObject({
   ),
 });
 
+function validJsonString(value: unknown, maxLength: number): boolean {
+  if (typeof value !== "string" || value.length > maxLength) {
+    return false;
+  }
+  try {
+    JSON.parse(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function validValue(field: PluginSettingField, value: unknown): boolean {
   switch (field.type) {
     case "boolean":
       return typeof value === "boolean";
     case "string":
       return typeof value === "string" && value.length <= field.maxLength;
+    case "json":
+      return validJsonString(value, field.maxLength);
+    case "secret":
+      return false;
     case "number":
       return (
         typeof value === "number" &&
@@ -90,6 +117,9 @@ export function parseSettingsDefinition(
     throw new Error("Declare 1–40 plugin settings");
   }
   for (const field of fields) {
+    if (field.type === "secret") {
+      continue;
+    }
     if (!validValue(field, field.default)) {
       throw new Error(`Invalid default: ${field.label}`);
     }
@@ -116,9 +146,11 @@ export function validateSettingsValues(
     );
   }
   const values = input as Record<string, unknown>;
-  if (
-    Object.keys(values).some((key) => !Object.hasOwn(definition.fields, key))
-  ) {
+  const nonSecretEntries = Object.entries(definition.fields).filter(
+    ([, entry]) => entry.type !== "secret",
+  );
+  const allowedKeys = new Set(nonSecretEntries.map(([key]) => key));
+  if (Object.keys(values).some((key) => !allowedKeys.has(key))) {
     throw new EndpointError(
       400,
       "PLUGIN_SETTINGS_INVALID",
@@ -126,7 +158,7 @@ export function validateSettingsValues(
     );
   }
   const result: PluginSettingsValues = {};
-  for (const [key, field] of Object.entries(definition.fields)) {
+  for (const [key, field] of nonSecretEntries) {
     const value = values[key];
     if (!Object.hasOwn(values, key) || !validValue(field, value)) {
       throw new EndpointError(
@@ -137,7 +169,7 @@ export function validateSettingsValues(
     }
     result[key] = value as PluginSettingsValues[string];
   }
-  if (JSON.stringify(result).length > 32_000) {
+  if (JSON.stringify(result).length > 64_000) {
     throw new EndpointError(
       400,
       "PLUGIN_SETTINGS_INVALID",
@@ -152,10 +184,14 @@ export function resolveSettingsValues(
   saved: PluginSettingsValues = {},
 ): PluginSettingsValues {
   const values = Object.fromEntries(
-    Object.entries(definition.fields).map(([key, field]) => [
-      key,
-      Object.hasOwn(saved, key) ? saved[key] : field.default,
-    ]),
+    Object.entries(definition.fields)
+      .filter(([, field]) => field.type !== "secret")
+      .map(([key, field]) => [
+        key,
+        Object.hasOwn(saved, key)
+          ? saved[key]
+          : (field as Exclude<PluginSettingField, { type: "secret" }>).default,
+      ]),
   );
   return validateSettingsValues(definition, values);
 }

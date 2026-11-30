@@ -27,7 +27,15 @@ type LoadContext = (
 ) => Promise<
   Pick<
     AsmblyrContext,
-    "actor" | "items" | "storage" | "settings" | "withRecord" | "notifications"
+    | "actor"
+    | "items"
+    | "storage"
+    | "settings"
+    | "secrets"
+    | "plugins"
+    | "callerPlugin"
+    | "withRecord"
+    | "notifications"
   > & { access?: Access }
 >;
 
@@ -85,6 +93,9 @@ export function registerPluginRoutes(
             items,
             storage,
             settings,
+            secrets,
+            plugins: invoker,
+            callerPlugin,
             withRecord,
             notifications,
             access,
@@ -101,9 +112,19 @@ export function registerPluginRoutes(
                 ...(actor.displayName
                   ? { displayName: actor.displayName }
                   : {}),
+                ...(actor.policyIds !== undefined
+                  ? { policyIds: actor.policyIds }
+                  : {}),
+                ...(actor.superuser !== undefined
+                  ? { superuser: actor.superuser }
+                  : {}),
+                ...(actor.email ? { email: actor.email } : {}),
               }),
               items,
               settings,
+              ...(secrets ? { secrets } : {}),
+              ...(invoker ? { plugins: invoker } : {}),
+              callerPlugin: callerPlugin ?? null,
               withRecord,
               notifications,
               ...(storage ? { storage } : {}),

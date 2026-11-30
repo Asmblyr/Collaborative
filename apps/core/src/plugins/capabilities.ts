@@ -59,6 +59,13 @@ export function validatePluginCapabilities(plugin: LoadedPlugin): void {
   }
   if (plugin.settings) {
     requireCapability(plugin, "settings");
+    if (
+      Object.values(plugin.settings.fields).some(
+        (field) => field.type === "secret",
+      )
+    ) {
+      requireCapability(plugin, "secrets.own");
+    }
   }
   for (const hook of plugin.hooks ?? []) {
     requireCapability(

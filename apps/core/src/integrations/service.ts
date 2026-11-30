@@ -24,6 +24,10 @@ import {
   assertConnectionEncryption,
   rotateConnectionSecrets,
 } from "../connections/vault.js";
+import {
+  countPluginSecrets,
+  rotatePluginSecrets,
+} from "../plugins/secrets-repository.js";
 import { validateMonitoringDsns } from "../monitoring/config.js";
 import {
   monitoringDsnsFromEnv,
@@ -127,7 +131,8 @@ export class IntegrationService {
               .count("id as count")
               .first()
           )?.count ?? 0,
-        ),
+        ) +
+        (await countPluginSecrets(this.database)),
     };
   }
   context(slot: string, row: IntegrationRow) {
@@ -281,6 +286,7 @@ export class IntegrationService {
       const next = await this.apply(row, section, input, deadline, trx);
       if (section === "encryption") {
         await rotateConnectionSecrets(trx, this, row, next, deadline);
+        await rotatePluginSecrets(trx, this, row, next, deadline);
       }
       if (Date.now() > deadline) {
         throw integrationError("integration_connection_failed", 503);
