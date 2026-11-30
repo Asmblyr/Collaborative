@@ -36,7 +36,10 @@ type ContextFactory = (
   scope: ActionScope,
   plugin: LoadedPlugin,
 ) => Promise<
-  Pick<ActionContext, "actor" | "items" | "settings" | "connections">
+  Pick<
+    ActionContext,
+    "actor" | "items" | "settings" | "secrets" | "connections"
+  >
 >;
 
 export class PluginActions {
@@ -166,6 +169,7 @@ export class PluginActions {
     input: unknown,
     signal = AbortSignal.timeout(10_000),
     mcp = false,
+    callerPlugin: string | null = null,
   ): Promise<PluginActionResult> {
     const { action, endpoint, plugin } = this.find(access, namespace, id);
     if (
@@ -195,6 +199,11 @@ export class PluginActions {
         items: context.items,
         ...(context.connections ? { connections: context.connections } : {}),
         ...(context.settings ? { settings: context.settings } : {}),
+        ...(context.secrets ? { secrets: context.secrets } : {}),
+        ...(callerPlugin ? { callerPlugin } : {}),
+        ...(mcp && plugin.capabilities?.includes("identity.policies")
+          ? { mcp: true }
+          : {}),
       });
     });
     bounded.throwIfAborted();

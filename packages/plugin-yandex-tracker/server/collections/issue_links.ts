@@ -1,0 +1,103 @@
+import { defineCollection } from "@asmblyr-collaborative/kit";
+
+export default defineCollection({
+  name: "issue_links",
+  mode: "multiple",
+  primaryKey: { name: "id", type: "uuid" },
+  timestamps: { createdAt: true, updatedAt: true },
+  presentation: {
+    displayName: "Связи с Яндекс Трекером",
+    hidden: true,
+  },
+  fields: {
+    issue_key: {
+      type: "text",
+      required: true,
+      nullable: false,
+      searchable: true,
+      presentation: { label: "Ключ задачи", width: "half" },
+    },
+    issue_id: {
+      type: "text",
+      required: true,
+      nullable: false,
+      searchable: false,
+      presentation: { label: "ID задачи в Трекере", width: "half" },
+    },
+    queue_key: {
+      type: "text",
+      required: true,
+      nullable: false,
+      searchable: true,
+      presentation: { label: "Очередь", width: "half" },
+    },
+    issue_url: {
+      type: "text",
+      required: true,
+      nullable: false,
+      searchable: false,
+      presentation: { label: "Ссылка на задачу", width: "full" },
+    },
+    summary: {
+      type: "text",
+      required: true,
+      nullable: false,
+      searchable: true,
+      presentation: { label: "Заголовок", width: "full" },
+    },
+    created_by_id: {
+      type: "uuid",
+      required: false,
+      nullable: true,
+      presentation: { label: "Создатель (ID)", width: "half" },
+    },
+    created_by_kind: {
+      type: "text",
+      required: false,
+      nullable: true,
+      searchable: false,
+      presentation: { label: "Тип создателя", width: "half" },
+    },
+    created_by_name: {
+      type: "text",
+      required: false,
+      nullable: true,
+      searchable: false,
+      presentation: { label: "Автор", width: "half" },
+    },
+    source_plugin: {
+      type: "text",
+      required: true,
+      nullable: false,
+      searchable: true,
+      presentation: { label: "Плагин-источник", width: "half" },
+    },
+    source_collection: {
+      type: "text",
+      required: false,
+      nullable: true,
+      searchable: true,
+      presentation: { label: "Коллекция", width: "half" },
+    },
+    source_item_id: {
+      type: "text",
+      required: false,
+      nullable: true,
+      searchable: true,
+      presentation: { label: "ID записи", width: "half" },
+    },
+    unique_key: {
+      type: "text",
+      required: false,
+      nullable: true,
+      searchable: true,
+      presentation: { label: "Ключ идемпотентности", width: "half" },
+    },
+    metadata: {
+      type: "json",
+      required: false,
+      nullable: true,
+      presentation: { label: "Метаданные", width: "full" },
+    },
+  },
+});

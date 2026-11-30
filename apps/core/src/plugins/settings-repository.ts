@@ -6,7 +6,13 @@ import type {
 } from "@asmblyr-collaborative/contracts";
 import { EndpointError } from "@asmblyr-collaborative/kit";
 import { securityEvent } from "../auth/security-events.js";
+import type { IntegrationService } from "../integrations/service.js";
 import type { LoadedPlugin } from "./definition.js";
+import {
+  pluginSecretsConfigured,
+  savePluginSecrets,
+  validatePluginSecretInputs,
+} from "./secrets-repository.js";
 import {
   resolveSettingsValues,
   validateSettingsValues,
@@ -25,18 +31,29 @@ export async function pluginSettingsSnapshot(
   if (!plugin.namespace || !plugin.settings) {
     throw new Error("Plugin has no settings");
   }
-  const row = await database<SettingsRow>("asmblyr_settings")
-    .withSchema("public")
-    .where({ key: `plugin:${plugin.namespace}` })
-    // Preserve PostgreSQL microseconds for consecutive changes within one millisecond.
-    .first("value", database.raw("updated_at::text as updated_at"));
+  const [row, secrets] = await Promise.all([
+    database<SettingsRow>("asmblyr_settings")
+      .withSchema("public")
+      .where({ key: `plugin:${plugin.namespace}` })
+      // Preserve PostgreSQL microseconds for consecutive changes within one millisecond.
+      .first<SettingsRow>(
+        "value",
+        database.raw("updated_at::text as updated_at"),
+      ),
+    pluginSecretsConfigured(database, plugin),
+  ]);
+  const revisionPayload =
+    row || (secrets && Object.values(secrets).some(Boolean))
+      ? JSON.stringify({ row: row ?? null, secrets: secrets ?? null })
+      : null;
   return {
     namespace: plugin.namespace,
     packageName: plugin.name,
     definition: plugin.settings,
     values: resolveSettingsValues(plugin.settings, row?.value),
-    revision: row
-      ? createHash("sha256").update(JSON.stringify(row)).digest("hex")
+    ...(secrets ? { secrets } : {}),
+    revision: revisionPayload
+      ? createHash("sha256").update(revisionPayload).digest("hex")
       : null,
   };
 }
@@ -56,12 +73,15 @@ export async function savePluginSettings(
   plugin: LoadedPlugin,
   actorId: string,
   input: unknown,
+  integrationSettings: IntegrationService | null = null,
 ): Promise<PluginSettingsSnapshot> {
   if (
     !input ||
     typeof input !== "object" ||
     Array.isArray(input) ||
-    Object.keys(input).some((key) => !["values", "revision"].includes(key))
+    Object.keys(input).some(
+      (key) => !["values", "secrets", "revision"].includes(key),
+    )
   ) {
     throw new EndpointError(
       400,
@@ -69,7 +89,7 @@ export async function savePluginSettings(
       "Ожидаются значения настроек и их версия",
     );
   }
-  const { values, revision } = input as Record<string, unknown>;
+  const { values, secrets, revision } = input as Record<string, unknown>;
   if (
     revision !== null &&
     (typeof revision !== "string" || !/^[a-f0-9]{64}$/.test(revision))
@@ -81,6 +101,7 @@ export async function savePluginSettings(
     );
   }
   const checked = validateSettingsValues(plugin.settings!, values);
+  const checkedSecrets = validatePluginSecretInputs(plugin.settings!, secrets);
   return database.transaction(async (transaction) => {
     const key = `plugin:${plugin.namespace}`;
     await transaction.raw(
@@ -95,6 +116,13 @@ export async function savePluginSettings(
         "Настройки уже изменились. Обновите форму перед сохранением.",
       );
     }
+    const changedSecrets = await savePluginSecrets(
+      transaction,
+      integrationSettings,
+      plugin,
+      checkedSecrets,
+      actorId,
+    );
     await transaction("asmblyr_settings")
       .withSchema("public")
       .insert({ key, value: JSON.stringify(checked) })
@@ -111,8 +139,9 @@ export async function savePluginSettings(
       {
         namespace: plugin.namespace,
         fields: Object.keys(checked).filter(
-          (key) => checked[key] !== current.values[key],
+          (fieldKey) => checked[fieldKey] !== current.values[fieldKey],
         ),
+        ...(changedSecrets.length ? { secretFields: changedSecrets } : {}),
       },
     );
     return pluginSettingsSnapshot(transaction, plugin);

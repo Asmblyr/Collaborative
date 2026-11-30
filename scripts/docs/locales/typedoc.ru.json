@@ -99,5 +99,13 @@
   "Refresh plain-text excerpt, title, card, or action bindings without delivering a new event.": "Обновляет текст выдержки, заголовок, карточку или привязки действий без доставки нового события.",
   "Core file UUID; loaded through /api/files/:id with caller session.": "UUID файла Core; загружается через /api/files/:id с сессией вызывающего.",
   "Curated built-in icon name. External image URLs are not allowed.": "Встроенное имя иконки из разрешённого списка. Внешние URL изображений запрещены.",
-  "Notify newly assigned users when this @users relation field changes.": "Уведомлять новых назначенных пользователей при изменении этого поля связи с @users."
+  "Notify newly assigned users when this @users relation field changes.": "Уведомлять новых назначенных пользователей при изменении этого поля связи с @users.",
+  "Verified namespace of the calling plugin when invoked via context.plugins.invoke, or null for direct HTTP.": "Проверенный namespace вызывающего плагина при вызове через context.plugins.invoke или null для прямого HTTP-запроса.",
+  "In-process invocation of other plugins under caller Access; requires plugins.invoke.": "Внутрипроцессный вызов других плагинов под правами вызывающего (Access); требует plugins.invoke.",
+  "Encrypted secrets declared in server/settings.ts; requires secrets.own.": "Зашифрованные секреты, объявленные в server/settings.ts; требует secrets.own.",
+  "Populated when the plugin has the identity.policies capability.": "Заполняется, когда у плагина есть возможность identity.policies.",
+  "Populated for human users when the plugin has the identity.email capability.": "Заполняется для пользователей-людей, когда у плагина есть возможность identity.email.",
+  "Reads an encrypted secret declared in this plugin's settings. Requires secrets.own.": "Читает зашифрованный секрет, объявленный в настройках этого плагина. Требует secrets.own.",
+  "Invokes a POST endpoint of another plugin under the current caller's Access. Requires plugins.invoke.": "Вызывает POST-маршрут другого плагина под правами текущего вызывающего (Access). Требует plugins.invoke.",
+  "Write-only secret flags (true when a non-empty encrypted value is stored). Never contains secret values.": "Флаги настройки write-only секретов (true, если сохранён непустой шифротекст). Никогда не содержат значения секретов."
 }

@@ -1,6 +1,8 @@
 export const pluginCapabilities = [
   "connections.google",
   "identity.profile",
+  "identity.policies",
+  "identity.email",
   "items.read",
   "items.write",
   "collections.manage",
@@ -8,7 +10,9 @@ export const pluginCapabilities = [
   "hooks.items",
   "hooks.collections",
   "settings",
+  "secrets.own",
   "notifications",
+  "plugins.invoke",
 ] as const;
 
 export type PluginCapability = (typeof pluginCapabilities)[number];

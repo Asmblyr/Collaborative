@@ -32,7 +32,12 @@ export async function assertConnectionEncryption(
   if (
     changed &&
     (hasCiphertext ||
-      (await db("asmblyr_connection_secrets").withSchema("public").first("id")))
+      (await db("asmblyr_connection_secrets")
+        .withSchema("public")
+        .first("id")) ||
+      (await db("asmblyr_plugin_setting_secrets")
+        .withSchema("public")
+        .first("plugin_name")))
   ) {
     throw integrationError("integration_encryption_migration_required", 503);
   }

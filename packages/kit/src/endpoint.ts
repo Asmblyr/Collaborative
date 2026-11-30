@@ -8,6 +8,26 @@ export interface EndpointActor {
   readonly id: string;
   readonly kind: "user" | "service";
   readonly displayName?: string;
+  /** Populated when the plugin has the identity.policies capability. */
+  readonly policyIds?: readonly string[];
+  /** Populated when the plugin has the identity.policies capability. */
+  readonly superuser?: boolean;
+  /** Populated for human users when the plugin has the identity.email capability. */
+  readonly email?: string;
+}
+
+export interface PluginSecrets {
+  /** Reads an encrypted secret declared in this plugin's settings. Requires secrets.own. */
+  get(key: string): Promise<string | null>;
+}
+
+export interface PluginInvoker {
+  /** Invokes a POST endpoint of another plugin under the current caller's Access. Requires plugins.invoke. */
+  invoke<T = unknown>(
+    namespace: string,
+    path: string,
+    input?: unknown,
+  ): Promise<T>;
 }
 
 export interface EndpointLogger {
@@ -24,8 +44,14 @@ export interface AsmblyrContext {
   /** Requires storage.own and a namespace. Domain authorization belongs to the endpoint. */
   readonly storage?: PluginStorage;
   readonly settings?: Readonly<PluginSettingsValues>;
+  /** Encrypted secrets declared in server/settings.ts; requires secrets.own. */
+  readonly secrets?: PluginSecrets;
   /** Record subscriptions and inbox publication; requires notifications. */
   readonly notifications?: RecordNotifications;
+  /** In-process invocation of other plugins under caller Access; requires plugins.invoke. */
+  readonly plugins?: PluginInvoker;
+  /** Verified namespace of the calling plugin when invoked via context.plugins.invoke, or null for direct HTTP. */
+  readonly callerPlugin?: string | null;
   /** Holds a readable target row while updating related plugin data atomically. */
   readonly withRecord?: <T>(
     collection: string,

@@ -5,7 +5,7 @@ import {
   type ActionInputSchema,
 } from "./action-contract.js";
 import type { PluginSettingsValues } from "@asmblyr-collaborative/contracts";
-import type { EndpointActor } from "./endpoint.js";
+import type { EndpointActor, PluginSecrets } from "./endpoint.js";
 import type { ItemsService } from "./items.js";
 import type { H3Event } from "h3";
 import type { PersonalConnections } from "./connections.js";
@@ -17,6 +17,9 @@ export interface ActionContext {
   readonly superuser: boolean;
   readonly items: ItemsService;
   readonly settings?: Readonly<PluginSettingsValues>;
+  readonly secrets?: PluginSecrets;
+  readonly callerPlugin?: string | null;
+  readonly mcp?: boolean;
 }
 
 /** Host-resolved contract for a JSON model handler. */
