@@ -230,6 +230,14 @@ export function extractStaticPluginPages(source, packageName, namespace) {
       iconRaw && ICON_NAME_PATTERN.test(iconRaw) ? iconRaw : undefined;
     const group = readStringProp(body, "group")?.trim() || undefined;
     const workspace = readStringProp(body, "workspace")?.trim() || undefined;
+    const placementRaw = readStringProp(body, "placement")?.trim();
+    const placement =
+      placementRaw &&
+      ["auto", "switcher", "topbar", "launcher", "sidebar", "hidden"].includes(
+        placementRaw,
+      )
+        ? placementRaw
+        : undefined;
     const order = readNumberProp(body, "order");
     const description =
       readStringProp(body, "description")?.trim() || undefined;
@@ -244,6 +252,7 @@ export function extractStaticPluginPages(source, packageName, namespace) {
       ...(icon ? { icon } : {}),
       ...(group ? { group } : {}),
       ...(workspace ? { workspace } : {}),
+      ...(placement ? { placement } : {}),
       ...(order !== undefined ? { order } : {}),
       ...(description ? { description } : {}),
       ...(badge ? { badge } : {}),

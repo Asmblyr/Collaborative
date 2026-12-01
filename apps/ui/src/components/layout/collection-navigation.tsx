@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
-import { ChevronRight, Folder, Search, Table2, X } from "lucide-react";
+import { ChevronRight, Folder, Search, X } from "lucide-react";
 import { Collapsible } from "radix-ui";
 import { isCollectionPath } from "@/lib/item-location";
 import {
@@ -30,6 +30,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { CollectionIcon } from "./lucide-icon";
+import { useNavigationSettings } from "./navigation-settings-provider";
 import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
 import { useUiCopy } from "@/lib/ui-copy";
 import { cn } from "@/lib/utils";
@@ -45,21 +46,39 @@ function NavigationDropdown({
   name,
   nodes,
   folder,
+  leadCollection,
   pathname,
   onNavigate,
 }: NavigationProps & {
   name: string;
   nodes: CollectionNode[];
   folder?: boolean;
+  leadCollection?: NavigableCollection;
 }) {
   const copy = useUiCopy();
+  const { settings } = useNavigationSettings();
 
   const navigating = useRef(false);
   const entries = flattenCollections(nodes);
   const active = entries.some(({ collection }) =>
     isCollectionPath(pathname, collection.name),
   );
-  const Icon = folder ? Folder : Table2;
+  const triggerIcon =
+    !folder && leadCollection ? (
+      <CollectionIcon
+        collection={leadCollection}
+        customIcons={settings.collectionIcons}
+        iconStyle={settings.iconStyle}
+        aria-hidden="true"
+        className="size-4 shrink-0"
+      />
+    ) : (
+      <Folder
+        aria-hidden="true"
+        className="size-4 shrink-0 text-muted-foreground"
+      />
+    );
+
   return (
     <SidebarMenuItem>
       <DropdownMenu>
@@ -69,14 +88,14 @@ function NavigationDropdown({
             isActive={active}
             aria-label={copy("Открыть группу {{value0}}", { value0: name })}
           >
-            <Icon aria-hidden="true" />
+            {triggerIcon}
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           side="right"
           align="start"
           sideOffset={8}
-          className="max-h-[70dvh] w-64 overflow-y-auto"
+          className="max-h-[70dvh] w-64 overflow-y-auto rounded-xl p-1.5"
           onCloseAutoFocus={(event) => {
             if (navigating.current) {
               event.preventDefault();
@@ -85,7 +104,7 @@ function NavigationDropdown({
           }}
         >
           <div className="flex items-center gap-2 px-2 py-2 text-sm font-medium">
-            <Icon className="size-4 shrink-0" />
+            {triggerIcon}
             <span className="truncate">{name}</span>
           </div>
           <DropdownMenuSeparator />
@@ -110,6 +129,8 @@ function NavigationDropdown({
                 >
                   <CollectionIcon
                     collection={collection}
+                    customIcons={settings.collectionIcons}
+                    iconStyle={settings.iconStyle}
                     className="size-4 shrink-0 text-muted-foreground"
                   />
                   <span className="truncate">
@@ -137,6 +158,7 @@ function CollectionNavItem({
   defaultExpanded?: boolean;
 }) {
   const copy = useUiCopy();
+  const { settings } = useNavigationSettings();
 
   const { collection, children } = node;
   const name = collection.displayName || collection.name;
@@ -156,10 +178,13 @@ function CollectionNavItem({
     >
       <CollectionIcon
         collection={collection}
+        customIcons={settings.collectionIcons}
+        iconStyle={settings.iconStyle}
         aria-hidden="true"
         className={cn(
           "size-4 shrink-0 transition-colors",
-          active ? "text-primary" : "text-muted-foreground",
+          settings.iconStyle === "mono" &&
+            (active ? "text-foreground" : "text-muted-foreground"),
         )}
       />
       <span>{name}</span>
@@ -264,7 +289,7 @@ function FolderNavItem({
               aria-hidden="true"
               className={cn(
                 "size-4 shrink-0 transition-colors",
-                containsActive ? "text-primary" : "text-muted-foreground",
+                containsActive ? "text-foreground" : "text-muted-foreground",
               )}
             />
             <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
@@ -310,6 +335,7 @@ export function CollectionNavigation({
   const copy = useUiCopy();
   const { locale } = useTranslations();
   const { isMobile, state } = useSidebar();
+  const { settings } = useNavigationSettings();
   const [filter, setFilter] = useState("");
   const trimmedFilter = filter.trim().toLocaleLowerCase();
 
@@ -330,17 +356,80 @@ export function CollectionNavigation({
   );
   const defaultExpanded = collections.length <= COMPACT_FOLDER_THRESHOLD;
 
-  // Safeguard if ever rendered inside an icon-collapsed sidebar:
-  // collapse all collections into a single Data dropdown instead of 25 duplicate icons.
+  const rootNodes = useMemo(
+    () =>
+      tree.filter(
+        ({ collection }) =>
+          !collection.folderId ||
+          !folders.some((folder) => folder.id === collection.folderId),
+      ),
+    [tree, folders],
+  );
+
+  // In icon-collapsed floating sidebar (`collapsible="icon"`), render distinct semantic icons
+  // directly for each top-level folder and collection so the collapsed dock is scannable.
   if (!isMobile && state === "collapsed") {
     return (
       <SidebarMenu>
-        <NavigationDropdown
-          name={copy("Данные")}
-          nodes={tree}
-          pathname={pathname}
-          onNavigate={onNavigate}
-        />
+        {folders.map((folder) => {
+          const nodes = tree.filter(
+            ({ collection }) => collection.folderId === folder.id,
+          );
+          return nodes.length ? (
+            <NavigationDropdown
+              key={folder.id}
+              name={folder.name}
+              nodes={nodes}
+              folder
+              pathname={pathname}
+              onNavigate={onNavigate}
+            />
+          ) : null;
+        })}
+        {rootNodes.map((node) => {
+          const name = node.collection.displayName || node.collection.name;
+          if (node.children.length > 0) {
+            return (
+              <NavigationDropdown
+                key={node.collection.name}
+                name={name}
+                nodes={[node]}
+                leadCollection={node.collection}
+                pathname={pathname}
+                onNavigate={onNavigate}
+              />
+            );
+          }
+          const active = isCollectionPath(pathname, node.collection.name);
+          return (
+            <SidebarMenuItem key={node.collection.name}>
+              <SidebarMenuButton
+                asChild
+                isActive={active}
+                tooltip={name}
+              >
+                <Link
+                  href={`/items/${encodeURIComponent(node.collection.name)}`}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <CollectionIcon
+                    collection={node.collection}
+                    customIcons={settings.collectionIcons}
+                    iconStyle={settings.iconStyle}
+                    aria-hidden="true"
+                    className={cn(
+                      "size-4 shrink-0 transition-colors",
+                      settings.iconStyle === "mono" &&
+                        (active ? "text-foreground" : "text-muted-foreground"),
+                    )}
+                  />
+                  <span>{name}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          );
+        })}
       </SidebarMenu>
     );
   }
@@ -361,7 +450,7 @@ export function CollectionNavigation({
             placeholder={
               locale === "ru" ? "Фильтр таблиц…" : "Filter collections…"
             }
-            className="h-7 w-full rounded-md border border-sidebar-border bg-background/70 pl-7 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            className="h-7 w-full rounded-lg border border-sidebar-border bg-background/70 pl-7 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           />
           {filter && (
             <button
@@ -401,21 +490,15 @@ export function CollectionNavigation({
               />
             ) : null;
           })}
-          {tree
-            .filter(
-              ({ collection }) =>
-                !collection.folderId ||
-                !folders.some((folder) => folder.id === collection.folderId),
-            )
-            .map((node) => (
-              <CollectionNavItem
-                key={node.collection.name}
-                node={node}
-                defaultExpanded={defaultExpanded || Boolean(trimmedFilter)}
-                pathname={pathname}
-                onNavigate={onNavigate}
-              />
-            ))}
+          {rootNodes.map((node) => (
+            <CollectionNavItem
+              key={node.collection.name}
+              node={node}
+              defaultExpanded={defaultExpanded || Boolean(trimmedFilter)}
+              pathname={pathname}
+              onNavigate={onNavigate}
+            />
+          ))}
         </SidebarMenu>
       )}
     </div>

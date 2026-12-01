@@ -14,9 +14,10 @@ import { UserMenu } from "@/components/auth/user-menu";
 import { settingsPages } from "@/components/admin/settings/sections";
 import { PluginNavigation } from "@/components/plugins/navigation";
 import type { PluginPageBadgeResponse } from "@/components/plugins/plugin-nav-types";
+import type { ConfiguredPluginPage } from "@/components/plugins/plugin-nav-model";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
 import { WorkspaceSwitcher } from "@/components/workspaces/workspace-switcher";
-import { MobileWorkspaceStrip } from "./workspace-rail";
+import { useNavigationSettings } from "./navigation-settings-provider";
 import { CollectionNavigation } from "./collection-navigation";
 import { useLocalizedNavigation } from "./use-localized-navigation";
 import { useUiCopy } from "@/lib/ui-copy";
@@ -55,12 +56,18 @@ export function AdminNavigation({
   user,
   settingsSections,
   badges = {},
+  switcherApps = [],
+  sidebarApps = [],
+  activeApp = null,
 }: {
   collections: NavCollection[];
   folders: CollectionFolder[];
   user: SessionUser | null;
   settingsSections: SettingsSection[];
   badges?: Record<string, PluginPageBadgeResponse>;
+  switcherApps?: readonly ConfiguredPluginPage[];
+  sidebarApps?: readonly ConfiguredPluginPage[];
+  activeApp?: ConfiguredPluginPage | null;
 }) {
   const copy = useUiCopy();
 
@@ -69,8 +76,12 @@ export function AdminNavigation({
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
   const workspace = useWorkspace();
+  const { settings: navSettings } = useNavigationSettings();
   const visible = collections.filter(
     (c) => !c.hidden && (!workspace || workspace.includes(c.name)),
+  );
+  const canConfigureNavigation = Boolean(
+    user?.superuser || settingsSections.includes("plugins"),
   );
   const closeMobile = () => {
     if (isMobile) {
@@ -80,18 +91,18 @@ export function AdminNavigation({
 
   return (
     <Sidebar
-      variant="sidebar"
-      collapsible="offcanvas"
+      variant="floating"
+      collapsible="icon"
     >
-      <SidebarHeader className="gap-1.5 border-b border-sidebar-border/70 pb-2">
-        <MobileWorkspaceStrip
-          collections={collections}
-          superuser={Boolean(user?.superuser)}
-          onSelectComplete={closeMobile}
-        />
+      <SidebarHeader className="p-2 pb-1.5">
         <WorkspaceSwitcher
           collections={collections}
           superuser={Boolean(user?.superuser)}
+          switcherApps={switcherApps}
+          activeApp={activeApp}
+          badges={badges}
+          iconStyle={navSettings.iconStyle}
+          canConfigureNavigation={canConfigureNavigation}
         />
       </SidebarHeader>
       <SidebarContent>
@@ -176,27 +187,38 @@ export function AdminNavigation({
             )}
           </SidebarMenu>
         </SidebarGroup>
-        <PluginNavigation
-          pathname={pathname}
-          onNavigate={closeMobile}
-          badges={badges}
-        />
-        <SidebarSeparator />
-        {visible.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel className="mb-1 text-[11px] font-medium uppercase tracking-wider">
-              {copy("Данные")}
-            </SidebarGroupLabel>
-            <CollectionNavigation
-              collections={visible}
-              folders={folders}
+
+        {sidebarApps.length > 0 && (
+          <>
+            <SidebarSeparator />
+            <PluginNavigation
+              pages={sidebarApps}
               pathname={pathname}
               onNavigate={closeMobile}
+              badges={badges}
+              iconStyle={navSettings.iconStyle}
             />
-          </SidebarGroup>
+          </>
+        )}
+
+        {visible.length > 0 && (
+          <>
+            <SidebarSeparator />
+            <SidebarGroup>
+              <SidebarGroupLabel className="mb-1 text-[11px] font-medium uppercase tracking-wider">
+                {copy("Данные")}
+              </SidebarGroupLabel>
+              <CollectionNavigation
+                collections={visible}
+                folders={folders}
+                pathname={pathname}
+                onNavigate={closeMobile}
+              />
+            </SidebarGroup>
+          </>
         )}
       </SidebarContent>
-      <SidebarFooter className="md:hidden">
+      <SidebarFooter className="border-t border-sidebar-border/60 p-2">
         <UserMenu user={user} />
       </SidebarFooter>
     </Sidebar>

@@ -21,6 +21,25 @@
   --status-info-fg: #0c4a6e;
   --status-info-bg: #e0f2fe;
   --status-info-border: #8ccbee;
+  /* Soft semantic icon tints (low-saturation, high clarity on neutral surfaces). */
+  --tint-emerald-bg: #ecfdf5;
+  --tint-emerald-fg: #059669;
+  --tint-emerald-border: #d1fae5;
+  --tint-violet-bg: #f5f3ff;
+  --tint-violet-fg: #7c3aed;
+  --tint-violet-border: #ede9fe;
+  --tint-sky-bg: #f0f9ff;
+  --tint-sky-fg: #0284c7;
+  --tint-sky-border: #e0f2fe;
+  --tint-amber-bg: #fffbeb;
+  --tint-amber-fg: #d97706;
+  --tint-amber-border: #fef3c7;
+  --tint-rose-bg: #fff1f2;
+  --tint-rose-fg: #e11d48;
+  --tint-rose-border: #ffe4e6;
+  --tint-zinc-bg: #f4f4f5;
+  --tint-zinc-fg: #52525b;
+  --tint-zinc-border: #e4e4e7;
 }
 
 .dark {
@@ -40,6 +59,24 @@
   --status-info-fg: #7dd3fc;
   --status-info-bg: #0e2634;
   --status-info-border: #1c5a7a;
+  --tint-emerald-bg: rgb(16 163 127 / 0.12);
+  --tint-emerald-fg: #34d399;
+  --tint-emerald-border: rgb(16 163 127 / 0.24);
+  --tint-violet-bg: rgb(167 139 250 / 0.12);
+  --tint-violet-fg: #c4b5fd;
+  --tint-violet-border: rgb(167 139 250 / 0.24);
+  --tint-sky-bg: rgb(56 189 248 / 0.11);
+  --tint-sky-fg: #7dd3fc;
+  --tint-sky-border: rgb(56 189 248 / 0.22);
+  --tint-amber-bg: rgb(251 191 36 / 0.11);
+  --tint-amber-fg: #fcd34d;
+  --tint-amber-border: rgb(251 191 36 / 0.22);
+  --tint-rose-bg: rgb(251 113 133 / 0.11);
+  --tint-rose-fg: #fda4af;
+  --tint-rose-border: rgb(251 113 133 / 0.22);
+  --tint-zinc-bg: rgb(255 255 255 / 0.06);
+  --tint-zinc-fg: #d4d4d8;
+  --tint-zinc-border: rgb(255 255 255 / 0.11);
 }
 
 /* Style preset "cobalt": crisp cobalt primary, blue-tinted surfaces. */
@@ -213,6 +250,7 @@
 :root[data-style="ocean"],
 :root[data-style="coral"],
 :root[data-style="cobalt"] {
+  --shell-backdrop: color-mix(in srgb, var(--background) 88%, var(--border));
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -245,6 +283,26 @@ html:not([data-style="neutral"])
       color 150ms ease,
       box-shadow 150ms ease;
   }
+}
+
+/* Neutral floating panels: subtle tactile elevation without color wash. */
+:root[data-style="neutral"] [data-slot="sidebar-inner"],
+:root:not([data-style]) [data-slot="sidebar-inner"] {
+  box-shadow:
+    0 4px 20px rgb(0 0 0 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.03);
+}
+
+.dark[data-style="neutral"] [data-slot="sidebar-inner"],
+.dark:not([data-style]) [data-slot="sidebar-inner"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+.dark[data-style="neutral"] [data-slot="card"],
+.dark:not([data-style]) [data-slot="card"] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
 }
 
 /* Cobalt: layered elevation, clear focus and hover accents. */

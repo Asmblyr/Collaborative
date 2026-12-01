@@ -4,7 +4,13 @@ import { ChevronRight, Puzzle } from "lucide-react";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
 import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
-import { DynamicLucideIcon } from "./lucide-icon";
+import {
+  CollectionIcon,
+  DynamicLucideIcon,
+  resolveAppTint,
+  tintIconStyle,
+} from "./lucide-icon";
+import { useNavigationSettings } from "./navigation-settings-provider";
 import { pageTitle } from "./page-title";
 import { workspaceAccent } from "@/lib/workspace-accent";
 import type { ResolvedPluginPage } from "@/components/plugins/plugin-nav-types";
@@ -31,6 +37,7 @@ export function HeaderBreadcrumbs({
   const copy = useUiCopy();
   const { t } = useTranslations();
   const workspace = useWorkspace();
+  const { settings: navSettings } = useNavigationSettings();
   const activeWorkspace = workspace?.active ?? null;
   const activeAccent = activeWorkspace
     ? workspaceAccent(activeWorkspace)
@@ -131,7 +138,20 @@ export function HeaderBreadcrumbs({
               name={pluginPage.icon}
               fallback={Puzzle}
               aria-hidden="true"
-              className="size-4 shrink-0 text-primary"
+              style={tintIconStyle(
+                resolveAppTint(pluginPage),
+                navSettings.iconStyle,
+              )}
+              className="size-4 shrink-0 text-foreground"
+            />
+          )}
+          {!pluginPage && currentCollection && (
+            <CollectionIcon
+              collection={currentCollection}
+              customIcons={navSettings.collectionIcons}
+              iconStyle={navSettings.iconStyle}
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground"
             />
           )}
           <span

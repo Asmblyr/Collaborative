@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronRight, Puzzle } from "lucide-react";
-import { Collapsible } from "radix-ui";
+import { Puzzle } from "lucide-react";
+import type { CollectionIconStyle } from "@asmblyr-collaborative/contracts";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
 import {
   SidebarGroup,
@@ -11,15 +10,14 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { useWorkspace } from "@/components/workspaces/workspace-provider";
-import { DynamicLucideIcon } from "@/components/layout/lucide-icon";
-import { usePluginPages } from "./registry";
-import { partitionPluginPages } from "./plugin-nav-model";
+import {
+  DynamicLucideIcon,
+  resolveAppTint,
+  tintIconStyle,
+} from "@/components/layout/lucide-icon";
 import { badgeToneClasses } from "./use-plugin-badges";
-import type {
-  PluginPageBadgeResponse,
-  ResolvedPluginPage,
-} from "./plugin-nav-types";
+import type { PluginPageBadgeResponse } from "./plugin-nav-types";
+import type { ConfiguredPluginPage } from "./plugin-nav-model";
 import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
 import { cn } from "@/lib/utils";
 
@@ -27,11 +25,13 @@ function PluginNavRow({
   page,
   active,
   badge,
+  iconStyle,
   onNavigate,
 }: {
-  page: ResolvedPluginPage;
+  page: ConfiguredPluginPage;
   active: boolean;
   badge?: PluginPageBadgeResponse;
+  iconStyle: CollectionIconStyle;
   onNavigate(): void;
 }) {
   const badgeText =
@@ -45,6 +45,7 @@ function PluginNavRow({
   const tooltip = page.description
     ? `${page.title} — ${page.description}`
     : page.title;
+  const tint = resolveAppTint(page);
 
   return (
     <SidebarMenuItem>
@@ -63,9 +64,11 @@ function PluginNavRow({
             name={page.icon}
             fallback={Puzzle}
             aria-hidden="true"
+            style={tintIconStyle(tint, iconStyle)}
             className={cn(
               "size-4 shrink-0 transition-colors",
-              active ? "text-primary" : "text-muted-foreground",
+              iconStyle === "mono" &&
+                (active ? "text-foreground" : "text-muted-foreground"),
             )}
           />
           <span className="min-w-0 flex-1 truncate">{page.title}</span>
@@ -86,106 +89,48 @@ function PluginNavRow({
   );
 }
 
+/**
+ * Renders extension pages assigned to `sidebar` placement.
+ * When extensions are routed to Switcher, Top Tabs, Launcher, or Hidden, renders nothing.
+ */
 export function PluginNavigation({
+  pages,
   pathname,
   onNavigate,
   badges = {},
+  iconStyle = "tinted",
 }: {
+  pages: readonly ConfiguredPluginPage[];
   pathname: string;
   onNavigate(): void;
   badges?: Record<string, PluginPageBadgeResponse>;
+  iconStyle?: CollectionIconStyle;
 }) {
-  const { t, locale } = useTranslations();
-  const workspace = useWorkspace();
-  const pages = usePluginPages();
-  const [otherOpen, setOtherOpen] = useState(false);
+  const { t } = useTranslations();
 
   if (pages.length === 0) {
     return null;
   }
-
-  const { primary, secondary } = partitionPluginPages(pages, workspace?.active);
-  const secondaryContainsActive = secondary.some(
-    (page) => pathname === page.href || pathname.startsWith(`${page.href}/`),
-  );
-  const showOtherOpen = otherOpen || secondaryContainsActive;
 
   return (
     <SidebarGroup>
       <SidebarGroupLabel className="mb-1 text-[11px] font-medium uppercase tracking-wider">
         {t("nav.apps")}
       </SidebarGroupLabel>
-
-      {primary.map((group) => (
-        <div
-          key={group.key}
-          className="mb-1.5 last:mb-0"
-        >
-          {group.label && (
-            <p className="px-2 pb-1 pt-1 text-[11px] font-medium text-muted-foreground/80">
-              {group.label}
-            </p>
-          )}
-          <SidebarMenu>
-            {group.pages.map((page) => (
-              <PluginNavRow
-                key={page.href}
-                page={page}
-                active={
-                  pathname === page.href || pathname.startsWith(`${page.href}/`)
-                }
-                badge={badges[page.href]}
-                onNavigate={onNavigate}
-              />
-            ))}
-          </SidebarMenu>
-        </div>
-      ))}
-
-      {secondary.length > 0 && (
-        <Collapsible.Root
-          open={showOtherOpen}
-          onOpenChange={setOtherOpen}
-          className={primary.length > 0 ? "mt-1.5" : undefined}
-        >
-          <Collapsible.Trigger asChild>
-            <button
-              type="button"
-              className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-            >
-              <ChevronRight
-                aria-hidden="true"
-                className={cn(
-                  "size-3.5 shrink-0 transition-transform",
-                  showOtherOpen && "rotate-90",
-                )}
-              />
-              <span className="truncate">
-                {locale === "ru" ? "Другие приложения" : "Other apps"}
-              </span>
-              <span className="ml-auto text-[11px] tabular-nums opacity-75">
-                {secondary.length}
-              </span>
-            </button>
-          </Collapsible.Trigger>
-          <Collapsible.Content className="pt-0.5">
-            <SidebarMenu>
-              {secondary.map((page) => (
-                <PluginNavRow
-                  key={page.href}
-                  page={page}
-                  active={
-                    pathname === page.href ||
-                    pathname.startsWith(`${page.href}/`)
-                  }
-                  badge={badges[page.href]}
-                  onNavigate={onNavigate}
-                />
-              ))}
-            </SidebarMenu>
-          </Collapsible.Content>
-        </Collapsible.Root>
-      )}
+      <SidebarMenu>
+        {pages.map((page) => (
+          <PluginNavRow
+            key={page.href}
+            page={page}
+            active={
+              pathname === page.href || pathname.startsWith(`${page.href}/`)
+            }
+            badge={badges[page.href]}
+            iconStyle={iconStyle}
+            onNavigate={onNavigate}
+          />
+        ))}
+      </SidebarMenu>
     </SidebarGroup>
   );
 }

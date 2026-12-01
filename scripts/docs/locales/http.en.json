@@ -259,5 +259,7 @@
   "Человек: skills/read ИЛИ update; superuser bypass": "Human with skills/read or update; superuser bypass",
   "Человек: skills/update; superuser bypass": "Human with skills/update; superuser bypass",
   "Человек: superuser ИЛИ policies/update с чтением users; атомарная замена политик пользователя в разрешённом наборе без изменения себя и superuser": "Human superuser OR policies/update with users read; atomically replaces a user's policies within the allowed set without changing self or superusers",
-  "Человек: superuser ИЛИ users/update; активация или отключение другого пользователя без изменения себя и superuser, с отзывом сессий при отключении": "Human superuser OR users/update; activates or disables another user without changing self or superusers, revoking active sessions on deactivation"
+  "Человек: superuser ИЛИ users/update; активация или отключение другого пользователя без изменения себя и superuser, с отзывом сессий при отключении": "Human superuser OR users/update; activates or disables another user without changing self or superusers, revoking active sessions on deactivation",
+  "Активный principal; настройки навигации и отображения расширений": "Active principal; instance navigation and extension placement settings",
+  "Человек: plugins/update; superuser bypass": "Human with plugins/update; superuser bypass"
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment } from "react";
-import { ChevronRight, GripVertical, Table2 } from "lucide-react";
+import { ChevronRight, GripVertical } from "lucide-react";
+import { CollectionIcon } from "@/components/layout/lucide-icon";
+import { useNavigationSettings } from "@/components/layout/navigation-settings-provider";
 import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
 import { Button } from "@asmblyr-collaborative/kit/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -48,6 +50,7 @@ export function CollectionTableRow({
   actions: CollectionRowActions;
 }) {
   const copy = useUiCopy();
+  const { settings: navSettings } = useNavigationSettings();
 
   const {
     dragged,
@@ -157,7 +160,12 @@ export function CollectionTableRow({
               }
               onClick={onToggleExpanded}
             >
-              <Table2 aria-hidden="true" />
+              <CollectionIcon
+                collection={collection}
+                customIcons={navSettings.collectionIcons}
+                iconStyle={navSettings.iconStyle}
+                aria-hidden="true"
+              />
               <span className="truncate">
                 {collection.displayName || collection.name}
               </span>

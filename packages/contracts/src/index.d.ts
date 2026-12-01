@@ -431,3 +431,16 @@ export type {
   SystemCollectionRecord,
   SystemRecordPage,
 } from "./system-collections.js";
+export {
+  extensionNavModes,
+  extensionPagePlacements,
+  collectionIconStyles,
+  initialNavigationSettings,
+} from "./navigation.js";
+export type {
+  ExtensionNavMode,
+  ExtensionPagePlacement,
+  CollectionIconStyle,
+  ExtensionPageNavOverride,
+  NavigationSettings,
+} from "./navigation.js";

@@ -1,6 +1,6 @@
 # Матрица HTTP-маршрутов
 
-Сгенерировано из Core и проверенного каталога доступа. 278 деклараций.
+Сгенерировано из Core и проверенного каталога доступа. 281 деклараций.
 
 Это описание границ; их исполнение проверяют интеграционные тесты. Динамические маршруты плагинов и внутренние endpoints oidc-provider не перечисляются отдельно.
 
@@ -130,6 +130,7 @@
 | `POST /mcp/oauth/revoke` | Owning client ID and access/refresh credential revoke that connection; unknown credentials also succeed. | `apps/core/src/mcp/routes.ts` |
 | `POST /mcp/oauth/token` | One-use code with PKCE or rotating refresh token; exact client/resource and active approving human/session. Purpose-bound MCP credentials only. | `apps/core/src/mcp/routes.ts` |
 | `GET /monitoring/browser` | Активная человеческая сессия; только публичный браузерный DSN и разрешённые флаги, без серверного DSN. Сервисные токены не допускаются | `apps/core/src/monitoring/routes.ts` |
+| `GET /navigation` | Активный principal; настройки навигации и отображения расширений | `apps/core/src/settings/navigation-routes.ts` |
 | `GET /notifications` | Активная человеческая сессия; собственные уведомления Core и включённых плагинов с фильтрами, доступ и отображаемые имена записей проверяются заново батчем | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/actions/:actionId` | Активная человеческая сессия; собственное уведомление, текущий доступ к записи и исполнение привязанного H3-маршрута плагина под сессией вызывающего | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/read` | Активная человеческая сессия; собственное уведомление и текущий доступ к записи | `apps/core/src/notifications/routes.ts` |
@@ -201,6 +202,8 @@
 | `PUT /settings/integrations/:section` | Только superuser; полный запрет изменения env-группы, revision, атомарное перешифрование при смене защиты | `apps/core/src/integrations/routes.ts` |
 | `POST /settings/integrations/:section/test` | Только superuser; credential rate limit, проверка соединения без сохранения настроек | `apps/core/src/integrations/routes.ts` |
 | `GET /settings/monitoring` | Только human superuser; локальные метрики текущего экземпляра Core, без DSN и пользовательских данных | `apps/core/src/monitoring/routes.ts` |
+| `GET /settings/navigation` | Человек: plugins/read ИЛИ update; superuser bypass | `apps/core/src/settings/navigation-routes.ts` |
+| `PUT /settings/navigation` | Человек: plugins/update; superuser bypass | `apps/core/src/settings/navigation-routes.ts` |
 | `GET /settings/options/collections` | Человек: policies; только проекция схемы без записей; read ИЛИ update соответствующего раздела | `apps/core/src/settings/access-routes.ts` |
 | `GET /settings/options/policies` | Человек: users ИЛИ policies ИЛИ services; только ID/названия; read ИЛИ update соответствующего раздела | `apps/core/src/settings/access-routes.ts` |
 | `GET /settings/options/users` | Человек: oauth; только ID/email; read ИЛИ update соответствующего раздела | `apps/core/src/settings/access-routes.ts` |
