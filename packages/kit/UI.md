@@ -73,10 +73,96 @@ Radix portals must stay inside the dialog to appear above its backdrop. Pass con
 
 SelectContent uses an explicit container or inherited context. Admin popovers share it. No container is needed outside dialogs.
 
+<a id="инструменты-страницы-плагина"></a>
+
+## Plugin page toolkit
+
+Pages, overlays and feedback share the host look and semantic status tokens:
+
+```tsx
+import { StatusBadge } from "@asmblyr-collaborative/kit/ui/badge";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetBody,
+} from "@asmblyr-collaborative/kit/ui/sheet";
+import {
+  Dialog,
+  AlertDialog,
+  useConfirm,
+} from "@asmblyr-collaborative/kit/ui/dialog";
+import { useToast } from "@asmblyr-collaborative/kit/ui/toast";
+import { Tooltip } from "@asmblyr-collaborative/kit/ui/tooltip";
+import { Skeleton } from "@asmblyr-collaborative/kit/ui/skeleton";
+import { CopyButton } from "@asmblyr-collaborative/kit/ui/copy-button";
+import { EmptyState } from "@asmblyr-collaborative/kit/ui/empty-state";
+import {
+  usePluginRouter,
+  PluginLink,
+} from "@asmblyr-collaborative/kit/ui/router";
+
+function Incidents() {
+  const router = usePluginRouter();
+  const confirm = useConfirm();
+  const { toast } = useToast();
+  const tab = router.searchParams.get("tab") ?? "open";
+  async function pause() {
+    const { confirmed, reason } = await confirm.withReason({
+      title: "Pause route?",
+      tone: "danger",
+      reason: { required: true },
+    });
+    if (confirmed)
+      toast({ title: "Route paused", description: reason, tone: "ok" });
+  }
+  return (
+    <>
+      <StatusBadge tone="warn">Degraded</StatusBadge>
+      <button onClick={pause}>Pause</button>
+      <button onClick={() => router.setSearchParams({ tab: "closed" })}>
+        {tab}
+      </button>
+      <PluginLink href={router.linkToCollection("orders", "42")}>
+        Order 42
+      </PluginLink>
+    </>
+  );
+}
+```
+
+- `StatusBadge` tones are `neutral`, `ok`, `warn`, `crit` and `info`. They read host `--status-*` tokens (`-fg`, `-bg`, `-border`) and fall back to built-in colors.
+- `Sheet` (alias `Drawer`) traps focus, closes on Escape or backdrop click, locks body scroll and uses the portal container context. `SheetHeader` is sticky.
+- `useConfirm()` returns a promise; `confirm.withReason()` also collects a reason. `useToast()` shows non-blocking notifications.
+- `usePluginRouter()` reads and patches the query string, navigates without reloads and builds links to collections (`/items/<collection>/<id>`) and plugin pages (`/extensions/<namespace>/<page>`) that keep `?workspace`.
+
+The host mounts `PluginRouterProvider`, `ToastProvider` and `ConfirmProvider` around plugin pages. Outside them the hooks degrade gracefully: history API navigation, a cancellable `asmblyr:plugin-toast` window event and native `confirm`/`prompt`.
+
+Page definitions accept optional navigation metadata; existing plugins need no changes:
+
+```ts
+defineUiPlugin({
+  pages: [
+    {
+      id: "health",
+      title: "Health",
+      component: HealthPage,
+      icon: "Activity", // Lucide icon name
+      group: "monitoring",
+      workspace: "operations",
+      order: 10,
+      description: "Live service health",
+      badge: { endpoint: "/alerts/count", pollIntervalMs: 30_000 }, // GET → { count, tone?, label? }
+    },
+  ],
+});
+```
+
 <a id="изменение-и-добавление-компонентов"></a>
 
 ## Changing or adding components
 
-Change shared Button, Input, Textarea, Select, Checkbox, Switch, Label, Badge, Card, and Tabs in Kit. Keep "use client" on interactive modules and check native-dialog behavior. Button/buttonVariants, Badge/badgeVariants, and Card remain usable from server components.
+Change shared Button, Input, Textarea, Select, Checkbox, Switch, Label, Badge, Card, Tabs, Sheet, Dialog, Tooltip, Toast, Skeleton, CopyButton, EmptyState, and the plugin router in Kit. Keep "use client" on interactive modules and check native-dialog behavior. Button/buttonVariants, Badge/badgeVariants, and Card remain usable from server components.
 
 Apps/ui/components.json still manages other local components. Do not run shadcn add --overwrite for components already moved to Kit: it creates duplicates. When moving another component, add an explicit Kit export, move dependencies, and replace consumer imports. Kit imports must not depend on @/ aliases or admin files.
