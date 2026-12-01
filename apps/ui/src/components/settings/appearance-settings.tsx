@@ -24,6 +24,7 @@ const swatches = {
   neutral: ["#64748b", "#e2e8f0", "#f8fafc"],
   ocean: ["#007c91", "#b1e8e6", "#ecf8fa"],
   coral: ["#b94b32", "#ffd2ba", "#fff5eb"],
+  cobalt: ["#2447f9", "#dfe7ff", "#0d0e12"],
 };
 
 export function AppearanceSettings() {
@@ -78,7 +79,7 @@ export function AppearanceSettings() {
         <div
           role="group"
           aria-label={t("appearance.style")}
-          className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
         >
           {themeStyles.map((id) => (
             <Button

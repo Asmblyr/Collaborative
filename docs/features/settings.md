@@ -52,6 +52,6 @@ Migration `20261003010000_settings_permissions.cjs` preserves collection grants 
 
 ## Appearance and language
 
-The Appearance tab at `/settings` separates mode (`light`, `dark`, `system`) from style (`neutral`, `ocean`, `coral`). Every color style supports light and dark modes. Preferences use `GET/PATCH /users/me/preferences`; a partial PATCH preserves other values. An empty profile returns `theme: null`, `style: "neutral"`, and `locale: "ru"`.
+The Appearance tab at `/settings` separates mode (`light`, `dark`, `system`) from style (`neutral`, `ocean`, `coral`, `cobalt`). Every color style supports light and dark modes. Preferences use `GET/PATCH /users/me/preferences`; a partial PATCH preserves other values. An empty profile returns `theme: null`, the installation default style, and `locale: "ru"`. The default style is `neutral` unless the Core and UI processes set `ASMBLYR_DEFAULT_STYLE` (for example `cobalt`); unknown values are ignored.
 
 The interface supports RU/EN; see [translations and their API](./localization.md). Old `/system-settings/...` URLs redirect to `/admin/settings/...`. Personal settings, collections, files, and plugin pages keep their addresses.

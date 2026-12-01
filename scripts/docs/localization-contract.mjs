@@ -11,7 +11,7 @@ const labels = {
 };
 const preferenceProperties = {
   theme: { enum: ["light", "dark", "system"] },
-  style: { enum: ["neutral", "ocean", "coral"] },
+  style: { enum: ["neutral", "ocean", "coral", "cobalt"] },
   locale: { enum: ["ru", "en"] },
   timezone: {
     anyOf: [

@@ -22529,7 +22529,8 @@
                           "enum": [
                             "neutral",
                             "ocean",
-                            "coral"
+                            "coral",
+                            "cobalt"
                           ]
                         },
                         "locale": {
@@ -22628,7 +22629,8 @@
                           "enum": [
                             "neutral",
                             "ocean",
-                            "coral"
+                            "coral",
+                            "cobalt"
                           ]
                         },
                         "locale": {
@@ -22691,7 +22693,8 @@
                     "enum": [
                       "neutral",
                       "ocean",
-                      "coral"
+                      "coral",
+                      "cobalt"
                     ]
                   },
                   "locale": {

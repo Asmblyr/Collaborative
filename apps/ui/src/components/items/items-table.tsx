@@ -126,7 +126,7 @@ export function ItemsTable({
         aria-label={copy("Записи коллекции {{value0}}", {
           value0: collection.name,
         })}
-        className="table-fixed"
+        className="table-fixed tabular-nums"
         style={{
           minWidth:
             48 +

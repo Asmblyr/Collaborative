@@ -1,5 +1,5 @@
 export const uiLocales: readonly ["ru", "en"];
-export const themeStyles: readonly ["neutral", "ocean", "coral"];
+export const themeStyles: readonly ["neutral", "ocean", "coral", "cobalt"];
 export type UiLocale = (typeof uiLocales)[number];
 export type ThemeStyle = (typeof themeStyles)[number];
 export type ThemeMode = "light" | "dark" | "system";

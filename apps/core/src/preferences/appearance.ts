@@ -6,6 +6,7 @@ import {
 import type { Knex } from "knex";
 import { objectInput } from "../shared/input.js";
 import { AuthInputError } from "../auth/validation.js";
+import { defaultThemeStyle } from "./default-style.js";
 
 const table = "asmblyr_user_preferences";
 export async function readAppearance(
@@ -17,7 +18,7 @@ export async function readAppearance(
     .first("theme", "style", "locale", "timezone");
   return {
     theme: saved?.theme ?? null,
-    style: saved?.style ?? "neutral",
+    style: saved?.style ?? defaultThemeStyle(),
     locale: saved?.locale ?? "ru",
     timezone: saved?.timezone ?? null,
   };

@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { themeStyles, type ThemeStyle } from "@asmblyr-collaborative/contracts";
 import { AppearanceProvider } from "@/components/settings/appearance-provider";
 import { Toaster } from "@/components/ui/toast";
+import { defaultThemeStyle } from "@/lib/default-style";
 
 export const metadata: Metadata = {
   title: "Asmblyr",
@@ -20,7 +21,7 @@ export default async function RootLayout({
   const savedStyle = jar.get("asmblyr-style")?.value;
   const style: ThemeStyle = themeStyles.includes(savedStyle as ThemeStyle)
     ? (savedStyle as ThemeStyle)
-    : "neutral";
+    : defaultThemeStyle();
   const savedTheme = jar.get("asmblyr-theme")?.value;
   const defaultTheme =
     savedTheme === "light" || savedTheme === "dark" || savedTheme === "system"

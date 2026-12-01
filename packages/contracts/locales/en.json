@@ -40,6 +40,7 @@
   "appearance.neutral": "Neutral",
   "appearance.ocean": "Ocean",
   "appearance.coral": "Coral",
+  "appearance.cobalt": "Cobalt",
   "appearance.locale": "Interface language",
   "appearance.profileHint": "Appearance and language are saved to your profile and available in other browsers.",
   "appearance.loadError": "Could not load your appearance preferences",
