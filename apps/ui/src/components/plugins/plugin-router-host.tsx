@@ -6,51 +6,30 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   type ReactNode,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { showToast } from "@/components/ui/toast";
+import { ConfirmProvider } from "@asmblyr-collaborative/kit/ui/dialog";
+import {
+  PluginRouterProvider,
+  type PluginRouterContext,
+  type PluginRouterNavigateOptions,
+  type PluginSearchParamsInit,
+} from "@asmblyr-collaborative/kit/ui/router";
+import {
+  ToastProvider,
+  type ToastBridge,
+  type ToastRecord,
+} from "@asmblyr-collaborative/kit/ui/toast";
+import { dismissToast, showToast } from "@/components/ui/toast";
 import { workspaceHref } from "@/lib/workspace-location";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
 import type { PluginStatusTone } from "./plugin-nav-types";
 
-/**
- * Local host adapter matching `@asmblyr-collaborative/kit/ui/router` (0.1.0-beta.2).
- *
- * Integration note for `@collab-integrator`: once `feat/collab-sdk-kit` is merged,
- * wrap `{children}` here with `PluginRouterProvider` from `@asmblyr-collaborative/kit/ui/router`,
- * `ToastProvider` from `@asmblyr-collaborative/kit/ui/toast` (bridged to `showToast`/`dismissToast`),
- * and `ConfirmProvider` from `@asmblyr-collaborative/kit/ui/dialog`.
- */
+export type { PluginRouterNavigateOptions, PluginSearchParamsInit };
 
-export interface PluginRouterNavigateOptions {
-  replace?: boolean;
-  scroll?: boolean;
-}
-
-export type PluginSearchParamsInit =
-  | URLSearchParams
-  | Record<
-      string,
-      string | number | boolean | null | undefined | readonly string[]
-    >;
-
-export interface HostPluginRouterContext {
-  readonly searchParams: URLSearchParams;
-  setSearchParams(
-    next:
-      | PluginSearchParamsInit
-      | ((current: URLSearchParams) => PluginSearchParamsInit),
-    options?: PluginRouterNavigateOptions,
-  ): void;
-  navigate(href: string, options?: PluginRouterNavigateOptions): void;
-  linkToCollection(collection: string, itemId?: string | number): string;
-  linkToPlugin(
-    pluginId: string,
-    pageId?: string,
-    params?: PluginSearchParamsInit,
-  ): string;
-}
+export type HostPluginRouterContext = PluginRouterContext;
 
 const DEFAULT_PRESERVE_PARAMS = ["workspace"] as const;
 
@@ -150,9 +129,68 @@ export function useHostPluginRouter(): HostPluginRouterContext | null {
   return useContext(HostPluginRouter);
 }
 
+function toastNodeText(value: unknown): string {
+  return typeof value === "string" || typeof value === "number"
+    ? String(value).trim()
+    : "";
+}
+
+function useHostToastBridge(): ToastBridge {
+  const idMapRef = useRef(new Map<string, string>());
+  return useMemo<ToastBridge>(
+    () => ({
+      show(record: ToastRecord) {
+        const message = [
+          toastNodeText(record.title),
+          toastNodeText(record.description),
+        ]
+          .filter(Boolean)
+          .join(" — ");
+        if (!message) return;
+        const variant =
+          record.tone === "crit"
+            ? "error"
+            : record.tone === "ok"
+              ? "success"
+              : "info";
+        const hostId = showToast(message, variant, record.durationMs);
+        if (hostId) {
+          idMapRef.current.set(record.id, hostId);
+        }
+      },
+      dismiss(id?: string) {
+        if (id === undefined) {
+          for (const hostId of idMapRef.current.values()) {
+            dismissToast(hostId);
+          }
+          idMapRef.current.clear();
+          return;
+        }
+        const hostId = idMapRef.current.get(id) ?? id;
+        idMapRef.current.delete(id);
+        dismissToast(hostId);
+      },
+    }),
+    [],
+  );
+}
+
+/**
+ * Provides `@asmblyr-collaborative/kit` toast (bridged to host Toaster) and
+ * modal confirm dialogs to all plugin surfaces (pages, record panels, fields).
+ */
+export function PluginFeedbackProviders({ children }: { children: ReactNode }) {
+  const toastBridge = useHostToastBridge();
+  return (
+    <ToastProvider bridge={toastBridge}>
+      <ConfirmProvider>{children}</ConfirmProvider>
+    </ToastProvider>
+  );
+}
+
 /**
  * Listens for `"asmblyr:plugin-toast"` events dispatched by kit `useToast()`
- * and forwards them to the host `Toaster` notification surface.
+ * outside a provider and forwards them to the host `Toaster` notification surface.
  */
 export function PluginToastEventBridge() {
   useEffect(() => {
@@ -165,7 +203,12 @@ export function PluginToastEventBridge() {
       }>;
       const detail = custom.detail;
       if (!detail || typeof detail !== "object") return;
-      const message = String(detail.title ?? detail.description ?? "").trim();
+      const message = [
+        toastNodeText(detail.title),
+        toastNodeText(detail.description),
+      ]
+        .filter(Boolean)
+        .join(" — ");
       if (!message) return;
       event.preventDefault();
       const variant =
@@ -262,9 +305,18 @@ export function PluginHostRouterProvider({
   );
 
   return (
-    <HostPluginRouter.Provider value={value}>
-      <PluginToastEventBridge />
-      {children}
-    </HostPluginRouter.Provider>
+    <PluginRouterProvider
+      searchParams={searchParams}
+      pathname={pathname}
+      navigate={navigate}
+      linkToCollection={linkToCollection}
+      linkToPlugin={linkToPlugin}
+    >
+      <PluginFeedbackProviders>
+        <HostPluginRouter.Provider value={value}>
+          {children}
+        </HostPluginRouter.Provider>
+      </PluginFeedbackProviders>
+    </PluginRouterProvider>
   );
 }

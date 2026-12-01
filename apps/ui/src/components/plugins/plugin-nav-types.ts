@@ -1,40 +1,28 @@
 import type { ComponentType } from "react";
 import type {
+  PluginPageBadgeDefinition,
+  PluginPageBadgeResponse,
   PluginPageDefinition,
   PluginPageProps,
+  PluginStatusTone,
 } from "@asmblyr-collaborative/kit/ui";
 
-/** Matches `@asmblyr-collaborative/kit/ui` status tone contract. */
-export type PluginStatusTone = "neutral" | "ok" | "warn" | "crit" | "info";
-
-/** Matches `@asmblyr-collaborative/kit/ui` badge definition contract. */
-export interface PluginPageBadgeDefinition {
-  readonly endpoint: string;
-  readonly pollIntervalMs?: number;
-}
-
-/** Matches `@asmblyr-collaborative/kit/ui` badge response contract. */
-export interface PluginPageBadgeResponse {
-  readonly count?: number;
-  readonly tone?: PluginStatusTone;
-  readonly label?: string;
-}
+export type {
+  PluginStatusTone,
+  PluginPageBadgeDefinition,
+  PluginPageBadgeResponse,
+};
 
 /**
- * Extended page metadata compatible with both kit 0.1.0-beta.1 and 0.1.0-beta.2+.
- * All new navigation fields are optional and backwards-compatible.
+ * Navigation metadata fields supported on {@link PluginPageDefinition}.
+ * All fields are optional and backwards-compatible with kit 0.1.0-beta.1+.
  */
-export interface PluginPageNavMetadata {
-  readonly icon?: string;
-  readonly group?: string;
-  readonly workspace?: string;
-  readonly order?: number;
-  readonly description?: string;
-  readonly badge?: PluginPageBadgeDefinition;
-}
+export type PluginPageNavMetadata = Pick<
+  PluginPageDefinition,
+  "icon" | "group" | "workspace" | "order" | "description" | "badge"
+>;
 
-export type ExtendedPluginPageDefinition = PluginPageDefinition &
-  PluginPageNavMetadata;
+export type ExtendedPluginPageDefinition = PluginPageDefinition;
 
 /** Build-time extracted serializable metadata for SSR and initial hydration. */
 export interface StaticPluginPageMeta extends PluginPageNavMetadata {

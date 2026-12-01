@@ -23,7 +23,10 @@ import {
   usePluginPages,
 } from "@/components/plugins/registry";
 import { usePluginPageBadges } from "@/components/plugins/use-plugin-badges";
-import { PluginToastEventBridge } from "@/components/plugins/plugin-router-host";
+import {
+  PluginFeedbackProviders,
+  PluginToastEventBridge,
+} from "@/components/plugins/plugin-router-host";
 import { NoAccessLayout } from "./no-access-layout";
 import { HeaderBreadcrumbs } from "./header-breadcrumbs";
 import { SearchControl } from "@/components/layout/search-control";
@@ -208,17 +211,19 @@ function AdminShellContent({
                           : "min-h-0 overflow-y-auto",
                     )}
                   >
-                    {currentCollection ? (
-                      children
-                    ) : isPluginRoute ? (
-                      <div className="@container mx-auto flex min-h-0 w-full max-w-[160rem] flex-1 flex-col px-4 py-5 pb-[var(--host-fab-safe-area,5rem)] sm:px-6 2xl:px-8">
-                        {children}
-                      </div>
-                    ) : (
-                      <div className="mx-auto w-full max-w-[160rem] px-4 py-6 sm:px-6 2xl:px-10">
-                        {children}
-                      </div>
-                    )}
+                    <PluginFeedbackProviders>
+                      {currentCollection ? (
+                        children
+                      ) : isPluginRoute ? (
+                        <div className="@container mx-auto flex min-h-0 w-full max-w-[160rem] flex-1 flex-col px-4 py-5 pb-[var(--host-fab-safe-area,5rem)] sm:px-6 2xl:px-8">
+                          {children}
+                        </div>
+                      ) : (
+                        <div className="mx-auto w-full max-w-[160rem] px-4 py-6 sm:px-6 2xl:px-10">
+                          {children}
+                        </div>
+                      )}
+                    </PluginFeedbackProviders>
                   </main>
                 </SidebarInset>
                 <CommandPalette
