@@ -1,6 +1,6 @@
 {
   "name": "@asmblyr-collaborative/kit",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "type": "module",
   "bin": {
     "asmblyr-plugin": "./bin/plugin.mjs"
@@ -74,6 +74,42 @@
       "types": "./dist/ui/portal-container.d.ts",
       "default": "./dist/ui/portal-container.js"
     },
+    "./ui/sheet": {
+      "types": "./dist/ui/sheet.d.ts",
+      "default": "./dist/ui/sheet.js"
+    },
+    "./ui/dialog": {
+      "types": "./dist/ui/dialog.d.ts",
+      "default": "./dist/ui/dialog.js"
+    },
+    "./ui/tooltip": {
+      "types": "./dist/ui/tooltip.d.ts",
+      "default": "./dist/ui/tooltip.js"
+    },
+    "./ui/toast": {
+      "types": "./dist/ui/toast.d.ts",
+      "default": "./dist/ui/toast.js"
+    },
+    "./ui/skeleton": {
+      "types": "./dist/ui/skeleton.d.ts",
+      "default": "./dist/ui/skeleton.js"
+    },
+    "./ui/copy-button": {
+      "types": "./dist/ui/copy-button.d.ts",
+      "default": "./dist/ui/copy-button.js"
+    },
+    "./ui/empty-state": {
+      "types": "./dist/ui/empty-state.d.ts",
+      "default": "./dist/ui/empty-state.js"
+    },
+    "./ui/router": {
+      "types": "./dist/ui/router.d.ts",
+      "default": "./dist/ui/router.js"
+    },
+    "./router": {
+      "types": "./dist/ui/router.d.ts",
+      "default": "./dist/ui/router.js"
+    },
     "./ui/styles.css": "./styles/ui.css",
     "./node": {
       "types": "./dist/node/scan.d.ts",
@@ -83,6 +119,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.test.json",
     "build": "tsc",
+    "test": "node --test test/*.test.mjs",
+    "test:unit": "node --test test/*.test.mjs",
     "prepack": "pnpm build"
   },
   "dependencies": {

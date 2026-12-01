@@ -45,4 +45,76 @@ function Badge({
   );
 }
 
-export { Badge, badgeVariants };
+export type StatusBadgeTone = "neutral" | "ok" | "warn" | "crit" | "info";
+
+// Semantic host tokens with fallbacks for hosts or previews without them.
+const statusToneClasses: Record<StatusBadgeTone, string> = {
+  neutral: "border-border bg-muted text-muted-foreground",
+  ok: "border-[var(--status-ok-border,color-mix(in_oklch,var(--status-ok,oklch(0.6_0.15_150))_35%,transparent))] bg-[var(--status-ok-bg,color-mix(in_oklch,var(--status-ok,oklch(0.6_0.15_150))_14%,transparent))] text-[var(--status-ok-fg,oklch(0.45_0.12_150))] dark:text-[var(--status-ok-fg,oklch(0.8_0.14_150))]",
+  warn: "border-[var(--status-warn-border,color-mix(in_oklch,var(--status-warn,oklch(0.72_0.16_65))_35%,transparent))] bg-[var(--status-warn-bg,color-mix(in_oklch,var(--status-warn,oklch(0.72_0.16_65))_14%,transparent))] text-[var(--status-warn-fg,oklch(0.48_0.12_55))] dark:text-[var(--status-warn-fg,oklch(0.84_0.13_75))]",
+  crit: "border-[var(--status-crit-border,color-mix(in_oklch,var(--status-crit,oklch(0.6_0.2_25))_35%,transparent))] bg-[var(--status-crit-bg,color-mix(in_oklch,var(--status-crit,oklch(0.6_0.2_25))_14%,transparent))] text-[var(--status-crit-fg,oklch(0.5_0.18_25))] dark:text-[var(--status-crit-fg,oklch(0.8_0.12_20))]",
+  info: "border-[var(--status-info-border,color-mix(in_oklch,var(--status-info,oklch(0.6_0.15_245))_35%,transparent))] bg-[var(--status-info-bg,color-mix(in_oklch,var(--status-info,oklch(0.6_0.15_245))_14%,transparent))] text-[var(--status-info-fg,oklch(0.47_0.13_250))] dark:text-[var(--status-info-fg,oklch(0.82_0.1_240))]",
+};
+
+const statusDotClasses: Record<StatusBadgeTone, string> = {
+  neutral: "bg-muted-foreground",
+  ok: "bg-[var(--status-ok,oklch(0.6_0.15_150))]",
+  warn: "bg-[var(--status-warn,oklch(0.72_0.16_65))]",
+  crit: "bg-[var(--status-crit,oklch(0.6_0.2_25))]",
+  info: "bg-[var(--status-info,oklch(0.6_0.15_245))]",
+};
+
+/** Class names for custom elements that should match a status tone. */
+function statusToneClassName(tone: StatusBadgeTone = "neutral"): string {
+  return statusToneClasses[tone] ?? statusToneClasses.neutral;
+}
+
+/**
+ * Semantic status pill. Tone carries meaning; color comes from host
+ * `--status-{ok,warn,crit,info}` tokens (`-fg`, `-bg`, `-border` variants).
+ */
+function StatusBadge({
+  className,
+  tone = "neutral",
+  dot = true,
+  pulse = false,
+  icon,
+  children,
+  ...props
+}: React.ComponentProps<"span"> & {
+  tone?: StatusBadgeTone;
+  /** Leading status dot. Ignored when an icon is provided. */
+  dot?: boolean;
+  /** Animate the dot for live or in-progress states. */
+  pulse?: boolean;
+  icon?: React.ReactNode;
+}) {
+  return (
+    <span
+      data-slot="status-badge"
+      data-tone={tone}
+      className={cn(
+        "inline-flex h-5 w-fit shrink-0 items-center gap-1.5 overflow-hidden rounded-full border px-2 text-xs font-medium whitespace-nowrap tabular-nums [&>svg]:pointer-events-none [&>svg]:size-3",
+        statusToneClassName(tone),
+        className,
+      )}
+      {...props}
+    >
+      {icon ??
+        (dot ? (
+          <span
+            aria-hidden="true"
+            data-slot="status-badge-dot"
+            className={cn(
+              "size-1.5 shrink-0 rounded-full",
+              statusDotClasses[tone] ?? statusDotClasses.neutral,
+              pulse && "animate-pulse",
+            )}
+          />
+        ) : null)}
+      {children}
+    </span>
+  );
+}
+
+export { Badge, badgeVariants, StatusBadge, statusToneClassName };
