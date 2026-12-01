@@ -265,7 +265,11 @@ export function SearchControl({
           maxLength={100}
           autoComplete="off"
           className={
-            scoped && query ? "pl-9 pr-16" : !value ? "pl-9 sm:pr-16" : "pl-9"
+            scoped && query
+              ? "pl-9 pr-16 text-ellipsis"
+              : !value
+                ? "pl-9 text-ellipsis sm:pr-20"
+                : "pl-9"
           }
         />
         {!value && (

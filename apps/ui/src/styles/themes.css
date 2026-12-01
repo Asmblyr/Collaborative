@@ -1,3 +1,104 @@
+/*
+ * Universal semantic status tokens (all style presets).
+ * Each status ships solid / -fg / -bg / -border. Solid and -fg meet >= 5:1
+ * against their own -bg and against the card surface in both modes.
+ * Status is never the only carrier of meaning: pair with an icon and text.
+ */
+:root {
+  --status-ok: #0f7332;
+  --status-ok-fg: #14532d;
+  --status-ok-bg: #dcfce7;
+  --status-ok-border: #86d9a3;
+  --status-warn: #a64b08;
+  --status-warn-fg: #7c2d12;
+  --status-warn-bg: #fef3c7;
+  --status-warn-border: #f2c36b;
+  --status-crit: #b91c1c;
+  --status-crit-fg: #7f1d1d;
+  --status-crit-bg: #fee2e2;
+  --status-crit-border: #f2a3a3;
+  --status-info: #0369a1;
+  --status-info-fg: #0c4a6e;
+  --status-info-bg: #e0f2fe;
+  --status-info-border: #8ccbee;
+}
+
+.dark {
+  --status-ok: #4ade80;
+  --status-ok-fg: #86efac;
+  --status-ok-bg: #0f2a1c;
+  --status-ok-border: #1f5d3a;
+  --status-warn: #fbbf24;
+  --status-warn-fg: #fcd34d;
+  --status-warn-bg: #2e2410;
+  --status-warn-border: #7a5a12;
+  --status-crit: #f87171;
+  --status-crit-fg: #fca5a5;
+  --status-crit-bg: #341517;
+  --status-crit-border: #8a2c2f;
+  --status-info: #38bdf8;
+  --status-info-fg: #7dd3fc;
+  --status-info-bg: #0e2634;
+  --status-info-border: #1c5a7a;
+}
+
+/* Style preset "cobalt": crisp cobalt primary, blue-tinted surfaces. */
+:root[data-style="cobalt"] {
+  --background: #f5f7fc;
+  --foreground: #0f1424;
+  --card: #ffffff;
+  --card-foreground: #0f1424;
+  --popover: #ffffff;
+  --popover-foreground: #0f1424;
+  --primary: #2447f9;
+  --primary-foreground: #ffffff;
+  --secondary: #eaefff;
+  --secondary-foreground: #1b2f9e;
+  --muted: #eef1f9;
+  --muted-foreground: #4b5470;
+  --accent: #e4eaff;
+  --accent-foreground: #182a8c;
+  --destructive: #c92a2a;
+  --border: #d9dfee;
+  --input: #c3cbe2;
+  --ring: #2447f9;
+  --sidebar: #eff3ff;
+  --sidebar-accent: #dfe7ff;
+  --chart-1: #2447f9;
+  --chart-2: #0e9f6e;
+  --chart-3: #f08c00;
+  --chart-4: #d6336c;
+  --chart-5: #7c3aed;
+}
+
+.dark[data-style="cobalt"] {
+  --background: #0d0e12;
+  --foreground: #eef0f7;
+  --card: #151822;
+  --card-foreground: #eef0f7;
+  --popover: #1d2130;
+  --popover-foreground: #eef0f7;
+  --primary: #5b7cff;
+  --primary-foreground: #0d0e12;
+  --secondary: #1d2130;
+  --secondary-foreground: #dce2ff;
+  --muted: #191c27;
+  --muted-foreground: #a3a9bd;
+  --accent: #222a4d;
+  --accent-foreground: #e4e9ff;
+  --destructive: #ff7b72;
+  --border: #272a34;
+  --input: #343849;
+  --ring: #7c97ff;
+  --sidebar: #10121a;
+  --sidebar-accent: #1f2646;
+  --chart-1: #5b7cff;
+  --chart-2: #34d399;
+  --chart-3: #fbbf24;
+  --chart-4: #f472b6;
+  --chart-5: #a78bfa;
+}
+
 :root[data-style="ocean"] {
   --background: #eff8fa;
   --foreground: #15323b;
@@ -110,7 +211,8 @@
 }
 
 :root[data-style="ocean"],
-:root[data-style="coral"] {
+:root[data-style="coral"],
+:root[data-style="cobalt"] {
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -143,4 +245,40 @@ html:not([data-style="neutral"])
       color 150ms ease,
       box-shadow 150ms ease;
   }
+}
+
+/* Cobalt: layered elevation, clear focus and hover accents. */
+:root[data-style="cobalt"] [data-slot="card"] {
+  box-shadow:
+    0 1px 2px rgb(16 24 64 / 0.05),
+    0 0 0 1px rgb(16 24 64 / 0.03);
+}
+
+.dark[data-style="cobalt"] [data-slot="card"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 10px 28px -14px rgb(0 0 0 / 0.7);
+}
+
+html[data-style="cobalt"] :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+html[data-style="cobalt"] tbody tr:hover > td {
+  background-color: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+
+.dark[data-style="cobalt"] [data-slot="sidebar-inset"] > header {
+  border-bottom-color: var(--border);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--primary) 10%, var(--card)),
+    var(--card) 70%
+  );
+}
+
+html[data-style="cobalt"]
+  [data-slot="sidebar-menu-button"][data-active="true"] {
+  background-color: color-mix(in srgb, var(--primary) 12%, transparent);
 }
