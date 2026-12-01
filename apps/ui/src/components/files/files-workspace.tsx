@@ -290,7 +290,7 @@ export function FilesWorkspace({
         )}
       </section>
       {result.meta.total > 0 && (
-        <div className={assistantAvailable ? "sm:pr-20" : undefined}>
+        <div className={assistantAvailable ? "pr-16 sm:pr-20" : undefined}>
           <ItemPagination
             page={{
               number: result.meta.page,

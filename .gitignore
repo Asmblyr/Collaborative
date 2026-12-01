@@ -14,6 +14,7 @@ docs/.vitepress/*
 !docs/.vitepress/navigation.ts
 apps/ui/src/generated/plugin-ui.ts
 apps/ui/src/generated/plugin-ui.css
+apps/ui/src/generated/plugin-nav-meta.ts
 
 # Local configuration and private credentials; keep empty/example templates
 .env

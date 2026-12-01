@@ -84,11 +84,101 @@ Radix-портал должен находиться в том же диалог
 `SelectContent` использует явно указанный контейнер или унаследованный контекст.
 Popover админки использует этот же контекст. За пределами диалога контейнер не нужен.
 
+<a id="plugin-page-toolkit"></a>
+
+## Инструменты страницы плагина
+
+Страницы, оверлеи и уведомления используют оформление хоста и семантические токены статусов:
+
+```tsx
+import { StatusBadge } from "@asmblyr-collaborative/kit/ui/badge";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetBody,
+} from "@asmblyr-collaborative/kit/ui/sheet";
+import {
+  Dialog,
+  AlertDialog,
+  useConfirm,
+} from "@asmblyr-collaborative/kit/ui/dialog";
+import { useToast } from "@asmblyr-collaborative/kit/ui/toast";
+import { Tooltip } from "@asmblyr-collaborative/kit/ui/tooltip";
+import { Skeleton } from "@asmblyr-collaborative/kit/ui/skeleton";
+import { CopyButton } from "@asmblyr-collaborative/kit/ui/copy-button";
+import { EmptyState } from "@asmblyr-collaborative/kit/ui/empty-state";
+import {
+  usePluginRouter,
+  PluginLink,
+} from "@asmblyr-collaborative/kit/ui/router";
+
+function Incidents() {
+  const router = usePluginRouter();
+  const confirm = useConfirm();
+  const { toast } = useToast();
+  const tab = router.searchParams.get("tab") ?? "open";
+  async function pause() {
+    const { confirmed, reason } = await confirm.withReason({
+      title: "Приостановить маршрут?",
+      tone: "danger",
+      reason: { required: true },
+    });
+    if (confirmed)
+      toast({
+        title: "Маршрут приостановлен",
+        description: reason,
+        tone: "ok",
+      });
+  }
+  return (
+    <>
+      <StatusBadge tone="warn">Деградация</StatusBadge>
+      <button onClick={pause}>Пауза</button>
+      <button onClick={() => router.setSearchParams({ tab: "closed" })}>
+        {tab}
+      </button>
+      <PluginLink href={router.linkToCollection("orders", "42")}>
+        Заказ 42
+      </PluginLink>
+    </>
+  );
+}
+```
+
+- Тона `StatusBadge`: `neutral`, `ok`, `warn`, `crit` и `info`. Цвета берутся из токенов хоста `--status-*` (`-fg`, `-bg`, `-border`), при их отсутствии используются встроенные.
+- `Sheet` (псевдоним `Drawer`) удерживает фокус, закрывается по Escape и клику по фону, блокирует прокрутку страницы и учитывает контекст portal-контейнера. `SheetHeader` закреплён сверху.
+- `useConfirm()` возвращает promise; `confirm.withReason()` дополнительно запрашивает причину. `useToast()` показывает неблокирующие уведомления.
+- `usePluginRouter()` читает и изменяет query-строку, переходит без перезагрузки и строит ссылки на коллекции (`/items/<collection>/<id>`) и страницы плагинов (`/extensions/<namespace>/<page>`) с сохранением `?workspace`.
+
+Хост оборачивает страницы плагинов в `PluginRouterProvider`, `ToastProvider` и `ConfirmProvider`. Без них хуки продолжают работать: переходы через History API, отменяемое событие `asmblyr:plugin-toast` на `window` и нативные `confirm`/`prompt`.
+
+Описание страницы принимает необязательные метаданные навигации; существующим плагинам ничего менять не нужно:
+
+```ts
+defineUiPlugin({
+  pages: [
+    {
+      id: "health",
+      title: "Состояние",
+      component: HealthPage,
+      icon: "Activity", // имя иконки Lucide
+      group: "monitoring",
+      workspace: "operations",
+      order: 10,
+      description: "Состояние сервисов в реальном времени",
+      badge: { endpoint: "/alerts/count", pollIntervalMs: 30_000 }, // GET → { count, tone?, label? }
+    },
+  ],
+});
+```
+
 <a id="changing-or-adding-components"></a>
 
 ## Изменение и добавление компонентов
 
-Общие Button, Input, Textarea, Select, Checkbox, Switch, Label, Badge, Card и Tabs меняются в Kit.
+Общие Button, Input, Textarea, Select, Checkbox, Switch, Label, Badge, Card, Tabs, Sheet, Dialog, Tooltip, Toast, Skeleton, CopyButton, EmptyState и роутер плагинов меняются в Kit.
 Сохраняйте `"use client"` на интерактивных модулях и проверяйте компоненты внутри
 нативного диалога. Button/`buttonVariants`, Badge/`badgeVariants` и Card остаются доступными серверным компонентам.
 

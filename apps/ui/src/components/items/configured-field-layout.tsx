@@ -104,8 +104,8 @@ export function ConfiguredFieldLayout({
             data-variant={tabVariant}
             className={
               tabVariant === "underline"
-                ? "flex h-auto w-full max-w-full flex-wrap justify-start gap-1 rounded-none border-b border-border bg-transparent p-0 text-muted-foreground"
-                : "h-auto max-w-full flex-wrap justify-start gap-1"
+                ? "flex h-auto w-full max-w-full flex-nowrap justify-start gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-none border-b border-border bg-transparent p-0 text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                : "flex h-auto w-full max-w-full flex-nowrap justify-start gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             }
           >
             {form.tabs.map((tab) => (
@@ -114,8 +114,8 @@ export function ConfiguredFieldLayout({
                 value={tab.id}
                 className={
                   tabVariant === "underline"
-                    ? "-mb-px rounded-none rounded-t-md border-b-2 border-transparent bg-transparent px-3 py-2 text-sm font-medium text-muted-foreground shadow-none transition-colors hover:bg-muted/40 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:hover:bg-muted/30"
-                    : undefined
+                    ? "-mb-px shrink-0 rounded-none rounded-t-md border-b-2 border-transparent bg-transparent px-3 py-2 text-sm font-medium text-muted-foreground shadow-none transition-colors hover:bg-muted/40 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:hover:bg-muted/30"
+                    : "shrink-0"
                 }
               >
                 {tab.label}

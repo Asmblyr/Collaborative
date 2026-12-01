@@ -167,7 +167,7 @@ export function ItemsWorkspaceCard({
         <div
           className={cn(
             "shrink-0 border-t px-4 py-3",
-            assistantAvailable && "sm:pr-20",
+            assistantAvailable && "pr-16 sm:pr-20",
           )}
         >
           {page.total === "0" ? (

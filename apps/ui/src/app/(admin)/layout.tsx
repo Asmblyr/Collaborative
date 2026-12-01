@@ -34,8 +34,11 @@ export default async function AdminLayout({
         value: { sections: [] as SettingsSection[] },
       });
   const pluginsPromise = token
-    ? loadPluginExtensions(token).catch(() => [])
-    : Promise.resolve([] as string[]);
+    ? loadPluginExtensions(token).then(
+        (names) => ({ loaded: true, names }),
+        () => ({ loaded: false, names: [] as string[] }),
+      )
+    : Promise.resolve({ loaded: true, names: [] as string[] });
 
   const [user, catalog, rawWorkspaces, settingsResult, rawPlugins] =
     await Promise.all([
@@ -56,7 +59,8 @@ export default async function AdminLayout({
   const workspaces = user
     ? rawWorkspaces
     : { workspaces: [], selectedId: null };
-  const plugins = user ? rawPlugins : [];
+  const plugins = user ? rawPlugins.names : [];
+  const pluginsLoaded = user ? rawPlugins.loaded : true;
 
   const { data: collections, folders, online } = catalog;
   const usableCollections = collectionNavigationEntries(collections);
@@ -77,6 +81,7 @@ export default async function AdminLayout({
       noAccess={noAccess}
       workspaces={workspaces}
       plugins={plugins}
+      pluginsLoaded={pluginsLoaded}
       defaultOpen={jar.get("sidebar_state")?.value !== "false"}
     >
       {user && <BrowserMonitoring key={user.id} />}

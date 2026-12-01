@@ -35,6 +35,29 @@ export function pageTitle(
       ? `${t("admin.title", "Настройки")} / ${t(`admin.${section.id}`, copy(section.title))}`
       : t("admin.title", "Настройки");
   }
+  if (pathname.startsWith("/extensions/")) {
+    const segments = pathname
+      .slice("/extensions/".length)
+      .split("/")
+      .filter(Boolean)
+      .map((segment) => {
+        try {
+          return decodeURIComponent(segment);
+        } catch {
+          return segment;
+        }
+      });
+    const label = segments
+      .map((segment) =>
+        segment
+          .split(/[_-]+/)
+          .filter(Boolean)
+          .map((part) => part.charAt(0).toLocaleUpperCase() + part.slice(1))
+          .join(" "),
+      )
+      .join(" / ");
+    return label || t("nav.apps", "Приложения");
+  }
   return (
     (titles[pathname]
       ? t(
