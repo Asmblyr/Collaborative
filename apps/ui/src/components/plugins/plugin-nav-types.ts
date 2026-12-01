@@ -19,7 +19,13 @@ export type {
  */
 export type PluginPageNavMetadata = Pick<
   PluginPageDefinition,
-  "icon" | "group" | "workspace" | "order" | "description" | "badge"
+  | "icon"
+  | "group"
+  | "workspace"
+  | "placement"
+  | "order"
+  | "description"
+  | "badge"
 >;
 
 export type ExtendedPluginPageDefinition = PluginPageDefinition;

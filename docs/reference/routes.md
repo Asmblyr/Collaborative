@@ -1,6 +1,6 @@
 # HTTP route matrix
 
-Generated from Core and the reviewed access catalog. 278 declarations.
+Generated from Core and the reviewed access catalog. 281 declarations.
 
 This describes access boundaries; integration tests verify enforcement. Dynamic plugin routes and internal oidc-provider endpoints are not listed individually.
 
@@ -130,6 +130,7 @@ This describes access boundaries; integration tests verify enforcement. Dynamic 
 | `POST /mcp/oauth/revoke` | Owning client ID and access/refresh credential revoke that connection; unknown credentials also succeed. | `apps/core/src/mcp/routes.ts` |
 | `POST /mcp/oauth/token` | One-use code with PKCE or rotating refresh token; exact client/resource and active approving human/session. Purpose-bound MCP credentials only. | `apps/core/src/mcp/routes.ts` |
 | `GET /monitoring/browser` | Active human session; public browser DSN and permitted flags only, never server DSN. Service tokens rejected | `apps/core/src/monitoring/routes.ts` |
+| `GET /navigation` | Active principal; instance navigation and extension placement settings | `apps/core/src/settings/navigation-routes.ts` |
 | `GET /notifications` | Active human session; own Core and enabled-plugin notifications with filters, with record access and display labels rechecked in batches | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/actions/:actionId` | Active human session; own notification, current record access, and execution of the bound plugin H3 route under the caller's session | `apps/core/src/notifications/routes.ts` |
 | `POST /notifications/:id/read` | Active human session; own notification and current record access | `apps/core/src/notifications/routes.ts` |
@@ -201,6 +202,8 @@ This describes access boundaries; integration tests verify enforcement. Dynamic 
 | `PUT /settings/integrations/:section` | Superuser only; environment groups cannot change; revision checks and atomic re-encryption on protection changes | `apps/core/src/integrations/routes.ts` |
 | `POST /settings/integrations/:section/test` | Superuser only; credential rate limit; test without saving settings | `apps/core/src/integrations/routes.ts` |
 | `GET /settings/monitoring` | Human superuser only; current-instance local metrics, without DSNs or user data | `apps/core/src/monitoring/routes.ts` |
+| `GET /settings/navigation` | Human with plugins/read or update; superuser bypass | `apps/core/src/settings/navigation-routes.ts` |
+| `PUT /settings/navigation` | Human with plugins/update; superuser bypass | `apps/core/src/settings/navigation-routes.ts` |
 | `GET /settings/options/collections` | Human with policies/read or update; schema projection without records | `apps/core/src/settings/access-routes.ts` |
 | `GET /settings/options/policies` | Human with users, policies, or services read/update; IDs and names only | `apps/core/src/settings/access-routes.ts` |
 | `GET /settings/options/users` | Human with oauth/read or update; IDs and emails only | `apps/core/src/settings/access-routes.ts` |

@@ -70,6 +70,14 @@ export interface PluginPageBadgeResponse {
   readonly label?: string;
 }
 
+export type PluginPagePlacementHint =
+  | "auto"
+  | "switcher"
+  | "topbar"
+  | "launcher"
+  | "sidebar"
+  | "hidden";
+
 export interface PluginPageDefinition {
   /** Unique within this plugin; forms /extensions/<namespace>/<id>. */
   id: string;
@@ -82,6 +90,8 @@ export interface PluginPageDefinition {
   group?: string;
   /** Workspace key or slug this page belongs to; hosts may highlight or filter by it. */
   workspace?: string;
+  /** Suggested host navigation placement; instance admins may override it in navigation settings. */
+  placement?: PluginPagePlacementHint;
   /** Ascending sort order inside a group; pages without an order follow ordered ones. */
   order?: number;
   /** Short summary for launchers, command palettes and tooltips. */
@@ -138,6 +148,13 @@ function validatePageMetadata(page: PluginPageDefinition): void {
     fail("icon must be a Lucide icon name");
   if (!optionalText(page.group, 64)) fail("group");
   if (!optionalText(page.workspace, 128)) fail("workspace");
+  if (
+    page.placement !== undefined &&
+    !["auto", "switcher", "topbar", "launcher", "sidebar", "hidden"].includes(
+      page.placement,
+    )
+  )
+    fail("placement");
   if (!optionalText(page.description, 500)) fail("description");
   if (
     page.order !== undefined &&

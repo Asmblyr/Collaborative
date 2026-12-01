@@ -79,7 +79,7 @@ export function AppearanceSettings() {
         <div
           role="group"
           aria-label={t("appearance.style")}
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
         >
           {themeStyles.map((id) => (
             <Button

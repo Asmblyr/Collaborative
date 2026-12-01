@@ -7,6 +7,7 @@ import { collectionNavigationEntries } from "@/lib/collection-navigation";
 import { requestSessionToken, loadSessionUser } from "@/lib/session";
 import { loadWorkspaces } from "@/lib/workspaces";
 import { loadPluginExtensions } from "@/lib/plugin-extensions";
+import { loadNavigationSettings } from "@/lib/navigation-settings";
 import { BrowserMonitoring } from "@/components/monitoring/browser-monitoring";
 
 export default async function AdminLayout({
@@ -39,15 +40,25 @@ export default async function AdminLayout({
         () => ({ loaded: false, names: [] as string[] }),
       )
     : Promise.resolve({ loaded: true, names: [] as string[] });
+  const navigationSettingsPromise = token
+    ? loadNavigationSettings(token)
+    : Promise.resolve(undefined);
 
-  const [user, catalog, rawWorkspaces, settingsResult, rawPlugins] =
-    await Promise.all([
-      userPromise,
-      catalogPromise,
-      workspacesPromise,
-      settingsPromise,
-      pluginsPromise,
-    ]);
+  const [
+    user,
+    catalog,
+    rawWorkspaces,
+    settingsResult,
+    rawPlugins,
+    navigationSettings,
+  ] = await Promise.all([
+    userPromise,
+    catalogPromise,
+    workspacesPromise,
+    settingsPromise,
+    pluginsPromise,
+    navigationSettingsPromise,
+  ]);
 
   let settings = { sections: [] as SettingsSection[] };
   if (user) {
@@ -82,6 +93,7 @@ export default async function AdminLayout({
       workspaces={workspaces}
       plugins={plugins}
       pluginsLoaded={pluginsLoaded}
+      navigationSettings={user ? navigationSettings : undefined}
       defaultOpen={jar.get("sidebar_state")?.value !== "false"}
     >
       {user && <BrowserMonitoring key={user.id} />}

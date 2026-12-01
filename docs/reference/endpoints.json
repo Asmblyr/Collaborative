@@ -307,6 +307,10 @@
     "access": "Активный principal; метаданные включённых UI-плагинов",
     "public": false
   },
+  "GET /navigation": {
+    "access": "Активный principal; настройки навигации и отображения расширений",
+    "public": false
+  },
   "GET /extensions/:namespace/drafts/:id": {
     "access": "Активный principal; подготовленный черновик только своего principal и namespace, с TTL",
     "public": false
@@ -609,6 +613,14 @@
   },
   "GET /settings/options/users": {
     "access": "Человек: oauth; только ID/email; read ИЛИ update соответствующего раздела",
+    "public": false
+  },
+  "GET /settings/navigation": {
+    "access": "Человек: plugins/read ИЛИ update; superuser bypass",
+    "public": false
+  },
+  "PUT /settings/navigation": {
+    "access": "Человек: plugins/update; superuser bypass",
     "public": false
   },
   "GET /settings/plugins": {

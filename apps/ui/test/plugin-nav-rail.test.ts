@@ -9,7 +9,12 @@ import {
   usePluginPages,
 } from "../src/components/plugins/registry";
 import { createUiPluginLoader } from "../src/components/plugins/registry-loader";
-import { partitionPluginPages } from "../src/components/plugins/plugin-nav-model";
+import {
+  partitionPluginPages,
+  resolvePluginNavigation,
+} from "../src/components/plugins/plugin-nav-model";
+import { resolveCollectionVisual } from "../src/components/layout/lucide-icon";
+import { initialNavigationSettings } from "@asmblyr-collaborative/contracts";
 import {
   aggregateWorkspaceBadge,
   normalizeBadgeResponse,
@@ -335,4 +340,128 @@ test("extension routes do not fall back to Collections title and SidebarInset av
   );
   assert.match(insetHtml, /^<div /);
   assert.doesNotMatch(insetHtml, /<main/);
+});
+
+test("resolvePluginNavigation respects global mode, per-extension overrides, hiding, and workspace scope", () => {
+  const pages: ResolvedPluginPage[] = [
+    {
+      id: "overview",
+      title: "Operations Console",
+      namespace: "ops",
+      packageName: "p1",
+      href: "/extensions/ops/overview",
+      icon: "Activity",
+      order: 20,
+    },
+    {
+      id: "health",
+      title: "Health Monitor",
+      namespace: "health",
+      packageName: "p2",
+      href: "/extensions/health/health",
+      icon: "Shield",
+      order: 10,
+    },
+    {
+      id: "internal",
+      title: "Internal Tool",
+      namespace: "util",
+      packageName: "p3",
+      href: "/extensions/util/internal",
+      placement: "launcher",
+      order: 30,
+    },
+  ];
+
+  // Default switcher mode puts unpinned pages in switcher and respects plugin hint ("launcher").
+  const defaultNav = resolvePluginNavigation(
+    pages,
+    initialNavigationSettings,
+    null,
+  );
+  assert.deepEqual(
+    defaultNav.switcher.map((p) => p.href),
+    ["/extensions/health/health", "/extensions/ops/overview"],
+  );
+  assert.deepEqual(
+    defaultNav.launcher.map((p) => p.href),
+    ["/extensions/util/internal"],
+  );
+  assert.equal(defaultNav.sidebar.length, 0);
+
+  // Admin overrides: pin one to topbar with custom label/icon, hide internal, scope health to ws-ops.
+  const customNav = resolvePluginNavigation(
+    pages,
+    {
+      extensionMode: "switcher",
+      iconStyle: "tinted",
+      extensions: {
+        "/extensions/ops/overview": {
+          placement: "topbar",
+          label: "Ops",
+          icon: "Radar",
+          order: 1,
+        },
+        "/extensions/health/health": {
+          workspaces: ["ws-ops"],
+        },
+        "/extensions/util/internal": {
+          placement: "hidden",
+        },
+      },
+      collectionIcons: {},
+    },
+    { id: "ws-sales", name: "Sales", slug: "sales" },
+  );
+
+  assert.equal(customNav.topbar.length, 1);
+  assert.equal(customNav.topbar[0]?.title, "Ops");
+  assert.equal(customNav.topbar[0]?.icon, "Radar");
+  assert.equal(customNav.switcher.length, 0);
+  assert.equal(customNav.hidden.length, 1);
+  assert.equal(customNav.hidden[0]?.href, "/extensions/util/internal");
+  // Hidden pages stay indexed in `all` for command palette & direct URL access.
+  assert.equal(customNav.all.length, 3);
+});
+
+test("resolveCollectionVisual infers distinct semantic icons and honors custom overrides", () => {
+  assert.equal(resolveCollectionVisual({ name: "shops" }).iconName, "Store");
+  assert.equal(
+    resolveCollectionVisual({ name: "shop_skus" }).iconName,
+    "Package",
+  );
+  assert.equal(
+    resolveCollectionVisual({ name: "shop_searches" }).iconName,
+    "Search",
+  );
+  assert.equal(
+    resolveCollectionVisual({ name: "shop_addresses" }).iconName,
+    "MapPin",
+  );
+  assert.equal(resolveCollectionVisual({ name: "clients" }).iconName, "Users");
+  assert.equal(
+    resolveCollectionVisual({ name: "countries" }).iconName,
+    "Globe",
+  );
+  assert.equal(
+    resolveCollectionVisual({ name: "proxy_profiles" }).iconName,
+    "Network",
+  );
+  assert.equal(
+    resolveCollectionVisual({ name: "neuro_prompts" }).iconName,
+    "Sparkles",
+  );
+  assert.equal(
+    resolveCollectionVisual({ name: "neuro_prompt_shops" }).iconName,
+    "Layers",
+  );
+  assert.equal(
+    resolveCollectionVisual({ name: "ad_formats" }).iconName,
+    "Megaphone",
+  );
+  // Explicit admin override wins over heuristic.
+  assert.equal(
+    resolveCollectionVisual({ name: "shops" }, { shops: "Rocket" }).iconName,
+    "Rocket",
+  );
 });

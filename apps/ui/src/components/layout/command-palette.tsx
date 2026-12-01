@@ -17,7 +17,6 @@ import {
   Home,
   Layers3,
   Moon,
-  Puzzle,
   Search,
   Settings,
   Settings2,
@@ -32,7 +31,8 @@ import {
   settingsHref,
   settingsPages,
 } from "@/components/admin/settings/sections";
-import { CollectionIcon, DynamicLucideIcon } from "./lucide-icon";
+import { AppIconBadge, CollectionIconBadge } from "./lucide-icon";
+import { useNavigationSettings } from "./navigation-settings-provider";
 import { badgeToneClasses } from "@/components/plugins/use-plugin-badges";
 import type {
   PluginPageBadgeResponse,
@@ -95,6 +95,7 @@ export function CommandPalette({
   const { t, locale } = useTranslations();
   const router = useRouter();
   const workspace = useWorkspace();
+  const { settings: navSettings } = useNavigationSettings();
   const { resolvedTheme, setTheme } = useTheme();
   const accountTheme = useOptionalAccountTheme();
 
@@ -540,20 +541,21 @@ export function CommandPalette({
   function renderIcon(entry: CommandEntry) {
     if (entry.group === "apps") {
       return (
-        <DynamicLucideIcon
-          name={entry.iconName}
-          fallback={Puzzle}
-          aria-hidden="true"
-          className="size-4 shrink-0 text-primary"
+        <AppIconBadge
+          icon={entry.iconName}
+          id={entry.id}
+          iconStyle={navSettings.iconStyle}
+          size="sm"
         />
       );
     }
     if (entry.group === "collections" && entry.collectionIcon) {
       return (
-        <CollectionIcon
+        <CollectionIconBadge
           collection={entry.collectionIcon}
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted-foreground"
+          customIcons={navSettings.collectionIcons}
+          iconStyle={navSettings.iconStyle}
+          size="sm"
         />
       );
     }

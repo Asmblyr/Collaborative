@@ -53,6 +53,7 @@ import { registerMcpRoutes } from "./mcp/routes.js";
 import type { AssistantService } from "./assistant/service.js";
 import { registerSettingsAccessRoutes } from "./settings/access-routes.js";
 import { registerSettingsRoutes } from "./settings/routes.js";
+import { registerNavigationSettingsRoutes } from "./settings/navigation-routes.js";
 import { registerSkillRoutes } from "./skills/routes.js";
 import { registerTermRoutes } from "./terms/routes.js";
 import { registerSsoRoutes } from "./auth/sso/routes.js";
@@ -341,6 +342,7 @@ export function createApp({
   );
   registerSettingsAccessRoutes(app, database);
   registerSettingsRoutes(app, database, assistantSource);
+  registerNavigationSettingsRoutes(app, database);
   registerIntegrationRoutes(app, database, integrationSettings, () =>
     monitoring?.refresh(),
   );

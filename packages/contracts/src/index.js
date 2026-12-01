@@ -79,3 +79,9 @@ export {
   notificationCategories,
   isNotificationCategory,
 } from "./notifications.js";
+export {
+  extensionNavModes,
+  extensionPagePlacements,
+  collectionIconStyles,
+  initialNavigationSettings,
+} from "./navigation.js";

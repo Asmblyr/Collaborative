@@ -8012,6 +8012,32 @@
         "x-source": "apps/core/src/monitoring/routes.ts"
       }
     },
+    "/navigation": {
+      "get": {
+        "tags": [
+          "navigation"
+        ],
+        "operationId": "get__navigation",
+        "summary": "GET /navigation",
+        "description": "Active principal; instance navigation and extension placement settings. Body/response schemas are not yet detailed; see the handler. Source: apps/core/src/settings/navigation-routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Контракт ответа смотрите в обработчике; эта операция описана на уровне маршрута и доступа."
+          }
+        },
+        "x-contract-level": "route-only",
+        "x-source": "apps/core/src/settings/navigation-routes.ts"
+      }
+    },
     "/notifications": {
       "get": {
         "tags": [
@@ -15636,6 +15662,56 @@
         },
         "x-contract-level": "documented",
         "x-source": "apps/core/src/monitoring/routes.ts"
+      }
+    },
+    "/settings/navigation": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "operationId": "get__settings_navigation",
+        "summary": "GET /settings/navigation",
+        "description": "Human with plugins/read or update; superuser bypass. Body/response schemas are not yet detailed; see the handler. Source: apps/core/src/settings/navigation-routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Контракт ответа смотрите в обработчике; эта операция описана на уровне маршрута и доступа."
+          }
+        },
+        "x-contract-level": "route-only",
+        "x-source": "apps/core/src/settings/navigation-routes.ts"
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "operationId": "put__settings_navigation",
+        "summary": "PUT /settings/navigation",
+        "description": "Human with plugins/update; superuser bypass. Body/response schemas are not yet detailed; see the handler. Source: apps/core/src/settings/navigation-routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Контракт ответа смотрите в обработчике; эта операция описана на уровне маршрута и доступа."
+          }
+        },
+        "x-contract-level": "route-only",
+        "x-source": "apps/core/src/settings/navigation-routes.ts"
       }
     },
     "/settings/options/collections": {
