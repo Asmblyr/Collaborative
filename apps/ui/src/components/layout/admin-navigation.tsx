@@ -13,8 +13,10 @@ import type { SessionUser } from "@/lib/session";
 import { UserMenu } from "@/components/auth/user-menu";
 import { settingsPages } from "@/components/admin/settings/sections";
 import { PluginNavigation } from "@/components/plugins/navigation";
+import type { PluginPageBadgeResponse } from "@/components/plugins/plugin-nav-types";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
 import { WorkspaceSwitcher } from "@/components/workspaces/workspace-switcher";
+import { MobileWorkspaceStrip } from "./workspace-rail";
 import { CollectionNavigation } from "./collection-navigation";
 import { useLocalizedNavigation } from "./use-localized-navigation";
 import { useUiCopy } from "@/lib/ui-copy";
@@ -39,6 +41,11 @@ export interface NavCollection {
   displayName?: string | null;
   folderId: string | null;
   parentCollection?: string | null;
+  icon?: string | null;
+  sourceKind?: "table" | "materialized-view";
+  mode?: "multiple" | "single";
+  system?: boolean;
+  profileExtension?: boolean;
   readable: boolean;
 }
 
@@ -47,11 +54,13 @@ export function AdminNavigation({
   folders,
   user,
   settingsSections,
+  badges = {},
 }: {
   collections: NavCollection[];
   folders: CollectionFolder[];
   user: SessionUser | null;
   settingsSections: SettingsSection[];
+  badges?: Record<string, PluginPageBadgeResponse>;
 }) {
   const copy = useUiCopy();
 
@@ -71,10 +80,15 @@ export function AdminNavigation({
 
   return (
     <Sidebar
-      variant="floating"
-      collapsible="icon"
+      variant="sidebar"
+      collapsible="offcanvas"
     >
-      <SidebarHeader>
+      <SidebarHeader className="gap-1.5 border-b border-sidebar-border/70 pb-2">
+        <MobileWorkspaceStrip
+          collections={collections}
+          superuser={Boolean(user?.superuser)}
+          onSelectComplete={closeMobile}
+        />
         <WorkspaceSwitcher
           collections={collections}
           superuser={Boolean(user?.superuser)}
@@ -165,6 +179,7 @@ export function AdminNavigation({
         <PluginNavigation
           pathname={pathname}
           onNavigate={closeMobile}
+          badges={badges}
         />
         <SidebarSeparator />
         {visible.length > 0 && (
@@ -181,7 +196,7 @@ export function AdminNavigation({
           </SidebarGroup>
         )}
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="md:hidden">
         <UserMenu user={user} />
       </SidebarFooter>
     </Sidebar>

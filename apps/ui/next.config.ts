@@ -3,6 +3,7 @@ import { generateUiRegistry } from "@asmblyr-collaborative/kit/node";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+import { generatePluginNavMeta } from "./scripts/plugin-nav-meta.mjs";
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -52,10 +53,19 @@ const nextConfig: NextConfig = {
 };
 
 export default async function config(phase: string): Promise<NextConfig> {
+  const projectPackage = pathToFileURL(
+    path.resolve(process.cwd(), "../../package.json"),
+  );
+  const useSource = phase === PHASE_DEVELOPMENT_SERVER;
   await generateUiRegistry(
-    pathToFileURL(path.resolve(process.cwd(), "../../package.json")),
+    projectPackage,
     path.resolve(process.cwd(), "src/generated/plugin-ui.ts"),
-    phase === PHASE_DEVELOPMENT_SERVER,
+    useSource,
+  );
+  await generatePluginNavMeta(
+    projectPackage,
+    path.resolve(process.cwd(), "src/generated/plugin-nav-meta.ts"),
+    useSource,
   );
   return nextConfig;
 }

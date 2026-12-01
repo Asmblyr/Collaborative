@@ -2,10 +2,15 @@
 
 import type { SettingsSection } from "@asmblyr-collaborative/contracts";
 import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
 import { useLocalizedNavigation } from "./use-localized-navigation";
 import { isCollectionPath } from "@/lib/item-location";
-import { Suspense, useEffect, useRef } from "react";
+import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CollectionFolder } from "@/components/items/types";
@@ -17,9 +22,13 @@ import {
   PluginRegistryProvider,
   usePluginPages,
 } from "@/components/plugins/registry";
+import { usePluginPageBadges } from "@/components/plugins/use-plugin-badges";
+import { PluginToastEventBridge } from "@/components/plugins/plugin-router-host";
 import { NoAccessLayout } from "./no-access-layout";
-import { pageTitle } from "./page-title";
+import { HeaderBreadcrumbs } from "./header-breadcrumbs";
 import { SearchControl } from "@/components/layout/search-control";
+import { CommandPalette } from "@/components/layout/command-palette";
+import { WorkspaceRail } from "@/components/layout/workspace-rail";
 import type { WorkspaceSnapshot } from "@/lib/workspaces";
 import { WorkspaceProvider } from "@/components/workspaces/workspace-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -58,13 +67,19 @@ function AdminShellContent({
   const copy = useUiCopy();
 
   const collections = useLocalizedNavigation(sourceCollections);
-  const { t } = useTranslations();
   const pathname = usePathname();
-  const contentScrollRef = useRef<HTMLDivElement>(null);
+  const contentScrollRef = useRef<HTMLElement>(null);
+  const [commandOpen, setCommandOpen] = useState(false);
+
   const currentCollection = collections.find(({ name }) =>
     isCollectionPath(pathname, name),
   );
-  const pluginPage = usePluginPages().find((page) => page.href === pathname);
+  const pluginPages = usePluginPages();
+  const pluginPage = pluginPages.find(
+    (page) => pathname === page.href || pathname.startsWith(`${page.href}/`),
+  );
+  const isPluginRoute = pathname.startsWith("/extensions/");
+  const badges = usePluginPageBadges(pluginPages);
 
   useEffect(() => {
     if (!currentCollection && !window.location.hash) {
@@ -109,15 +124,32 @@ function AdminShellContent({
         <TooltipProvider>
           <AssistantContextProvider collections={collections}>
             <AssistantHostProvider>
-              <SidebarProvider defaultOpen={defaultOpen}>
+              <SidebarProvider
+                defaultOpen={defaultOpen}
+                style={
+                  {
+                    "--sidebar-rail-offset": "3.5rem",
+                  } as CSSProperties
+                }
+              >
+                <WorkspaceRail
+                  collections={collections}
+                  pluginPages={pluginPages}
+                  badges={badges}
+                  user={user}
+                  settingsSections={settingsSections}
+                  pathname={pathname}
+                  onOpenCommandPalette={() => setCommandOpen(true)}
+                />
                 <AdminNavigation
                   collections={collections}
                   folders={folders}
                   user={user}
                   settingsSections={settingsSections}
+                  badges={badges}
                 />
-                <SidebarInset className="h-dvh min-w-0 overflow-hidden md:my-2 md:mr-2 md:h-[calc(100dvh-1rem)] md:rounded-lg md:shadow-sm md:ring-1 md:ring-border">
-                  <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3 sm:flex-nowrap sm:px-6 sm:py-0 md:rounded-t-[inherit]">
+                <SidebarInset className="h-dvh min-w-0 overflow-hidden">
+                  <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3 sm:flex-nowrap sm:px-6 sm:py-0">
                     <SidebarTrigger
                       aria-label={copy("Переключить боковое меню")}
                     />
@@ -125,10 +157,14 @@ function AdminShellContent({
                       className="h-4 w-px bg-border"
                       aria-hidden="true"
                     />
-                    <span className="truncate text-sm font-medium">
-                      {pluginPage?.title ??
-                        pageTitle(pathname, currentCollection, t, copy)}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <HeaderBreadcrumbs
+                        pathname={pathname}
+                        currentCollection={currentCollection}
+                        folders={folders}
+                        pluginPage={pluginPage}
+                      />
+                    </div>
                     <div className="order-last flex w-full items-center gap-3 sm:order-none sm:ml-auto sm:w-auto">
                       <Suspense
                         fallback={
@@ -150,6 +186,7 @@ function AdminShellContent({
                               ? currentCollection.name
                               : undefined
                           }
+                          onOpenCommandPalette={() => setCommandOpen(true)}
                         />
                       </Suspense>
                       {user && (
@@ -160,24 +197,41 @@ function AdminShellContent({
                       )}
                     </div>
                   </header>
-                  <div
+                  <main
                     ref={contentScrollRef}
                     className={cn(
                       "w-full flex-1",
                       currentCollection
                         ? "mx-auto flex min-h-0 max-w-[160rem] flex-col overflow-hidden px-4 py-6 sm:px-6 2xl:px-10"
-                        : "min-h-0 overflow-y-auto",
+                        : isPluginRoute
+                          ? "@container flex min-h-0 flex-col overflow-y-auto"
+                          : "min-h-0 overflow-y-auto",
                     )}
                   >
                     {currentCollection ? (
                       children
+                    ) : isPluginRoute ? (
+                      <div className="@container mx-auto flex min-h-0 w-full max-w-[160rem] flex-1 flex-col px-4 py-5 pb-[var(--host-fab-safe-area,5rem)] sm:px-6 2xl:px-8">
+                        {children}
+                      </div>
                     ) : (
                       <div className="mx-auto w-full max-w-[160rem] px-4 py-6 sm:px-6 2xl:px-10">
                         {children}
                       </div>
                     )}
-                  </div>
+                  </main>
                 </SidebarInset>
+                <CommandPalette
+                  open={commandOpen}
+                  onOpenChange={setCommandOpen}
+                  collections={collections}
+                  folders={folders}
+                  pluginPages={pluginPages}
+                  badges={badges}
+                  user={user}
+                  settingsSections={settingsSections}
+                />
+                <PluginToastEventBridge />
                 {user && <AssistantWidget key={user.id} />}
               </SidebarProvider>
             </AssistantHostProvider>
@@ -190,12 +244,17 @@ function AdminShellContent({
 
 export function AdminShell({
   plugins,
+  pluginsLoaded = true,
   ...props
 }: Parameters<typeof AdminShellContent>[0] & {
   plugins: readonly string[];
+  pluginsLoaded?: boolean;
 }) {
   return (
-    <PluginRegistryProvider enabled={plugins}>
+    <PluginRegistryProvider
+      enabled={plugins}
+      pluginsLoaded={pluginsLoaded}
+    >
       <FileLibraryAccess.Provider
         value={Boolean(
           props.user?.superuser || props.settingsSections.includes("files"),

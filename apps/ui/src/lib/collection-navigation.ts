@@ -14,6 +14,10 @@ export function collectionNavigationEntries(
         hidden,
         folderId,
         parentCollection,
+        sourceKind,
+        mode,
+        system,
+        profileExtension,
         access,
       }) => ({
         name,
@@ -22,6 +26,10 @@ export function collectionNavigationEntries(
         hidden,
         folderId,
         parentCollection,
+        sourceKind,
+        mode,
+        system,
+        profileExtension,
         readable: Boolean(access.read),
       }),
     );

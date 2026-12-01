@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
-import { ChevronRight, Folder, Table2 } from "lucide-react";
+import { ChevronRight, Folder, Search, Table2, X } from "lucide-react";
 import { Collapsible } from "radix-ui";
 import { isCollectionPath } from "@/lib/item-location";
 import {
@@ -29,12 +29,17 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { CollectionIcon } from "./lucide-icon";
+import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
 import { useUiCopy } from "@/lib/ui-copy";
+import { cn } from "@/lib/utils";
 
 interface NavigationProps {
   pathname: string;
   onNavigate: () => void;
 }
+
+const COMPACT_FOLDER_THRESHOLD = 10;
 
 function NavigationDropdown({
   name,
@@ -103,7 +108,10 @@ function NavigationDropdown({
                   style={{ paddingLeft: 8 + Math.min(depth, 6) * 12 }}
                   aria-current={selected ? "page" : undefined}
                 >
-                  <Table2 />
+                  <CollectionIcon
+                    collection={collection}
+                    className="size-4 shrink-0 text-muted-foreground"
+                  />
                   <span className="truncate">
                     {collection.displayName || collection.name}
                   </span>
@@ -120,26 +128,25 @@ function NavigationDropdown({
 function CollectionNavItem({
   node,
   nested = false,
+  defaultExpanded = true,
   pathname,
   onNavigate,
-}: NavigationProps & { node: CollectionNode; nested?: boolean }) {
+}: NavigationProps & {
+  node: CollectionNode;
+  nested?: boolean;
+  defaultExpanded?: boolean;
+}) {
   const copy = useUiCopy();
 
-  const { isMobile, state } = useSidebar();
-  const [open, setOpen] = useState(true);
   const { collection, children } = node;
   const name = collection.displayName || collection.name;
   const active = isCollectionPath(pathname, collection.name);
-  if (!nested && !isMobile && state === "collapsed" && children.length > 0) {
-    return (
-      <NavigationDropdown
-        name={name}
-        nodes={[node]}
-        pathname={pathname}
-        onNavigate={onNavigate}
-      />
-    );
-  }
+  const childActive = flattenCollections(children).some(({ collection: c }) =>
+    isCollectionPath(pathname, c.name),
+  );
+  const [open, setOpen] = useState(defaultExpanded || active || childActive);
+  const isOpen = open || childActive;
+
   const Item = nested ? SidebarMenuSubItem : SidebarMenuItem;
   const link = (
     <Link
@@ -147,14 +154,21 @@ function CollectionNavItem({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
     >
-      <Table2 aria-hidden="true" />
+      <CollectionIcon
+        collection={collection}
+        aria-hidden="true"
+        className={cn(
+          "size-4 shrink-0 transition-colors",
+          active ? "text-primary" : "text-muted-foreground",
+        )}
+      />
       <span>{name}</span>
     </Link>
   );
   return (
     <Collapsible.Root
       asChild
-      open={open}
+      open={isOpen}
       onOpenChange={setOpen}
     >
       <Item>
@@ -186,7 +200,7 @@ function CollectionNavItem({
               >
                 <ChevronRight
                   className={
-                    open
+                    isOpen
                       ? "rotate-90 transition-transform"
                       : "transition-transform"
                   }
@@ -200,6 +214,7 @@ function CollectionNavItem({
                     key={child.collection.name}
                     node={child}
                     nested
+                    defaultExpanded={defaultExpanded}
                     pathname={pathname}
                     onNavigate={onNavigate}
                   />
@@ -216,37 +231,51 @@ function CollectionNavItem({
 function FolderNavItem({
   name,
   nodes,
+  defaultExpanded,
+  forceExpanded,
   pathname,
   onNavigate,
-}: NavigationProps & { name: string; nodes: CollectionNode[] }) {
-  const { isMobile, state } = useSidebar();
-  const [open, setOpen] = useState(true);
-  if (!isMobile && state === "collapsed")
-    return (
-      <NavigationDropdown
-        folder
-        name={name}
-        nodes={nodes}
-        pathname={pathname}
-        onNavigate={onNavigate}
-      />
-    );
+}: NavigationProps & {
+  name: string;
+  nodes: CollectionNode[];
+  defaultExpanded: boolean;
+  forceExpanded?: boolean;
+}) {
+  const entries = flattenCollections(nodes);
+  const containsActive = entries.some(({ collection }) =>
+    isCollectionPath(pathname, collection.name),
+  );
+  const [open, setOpen] = useState(defaultExpanded || containsActive);
+  const isOpen = Boolean(forceExpanded) || open || containsActive;
+
   return (
     <Collapsible.Root
       asChild
-      open={open}
+      open={isOpen}
       onOpenChange={setOpen}
     >
       <SidebarMenuItem>
         <Collapsible.Trigger asChild>
-          <SidebarMenuButton tooltip={name}>
-            <Folder aria-hidden="true" />
-            <span>{name}</span>
+          <SidebarMenuButton
+            tooltip={name}
+            isActive={containsActive && !isOpen}
+          >
+            <Folder
+              aria-hidden="true"
+              className={cn(
+                "size-4 shrink-0 transition-colors",
+                containsActive ? "text-primary" : "text-muted-foreground",
+              )}
+            />
+            <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
             <span className="ml-auto text-xs tabular-nums text-muted-foreground">
-              {flattenCollections(nodes).length}
+              {entries.length}
             </span>
             <ChevronRight
-              className={`size-3.5 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
+              className={cn(
+                "size-3.5 text-muted-foreground transition-transform",
+                isOpen && "rotate-90",
+              )}
             />
           </SidebarMenuButton>
         </Collapsible.Trigger>
@@ -257,6 +286,7 @@ function FolderNavItem({
                 key={node.collection.name}
                 node={node}
                 nested
+                defaultExpanded={defaultExpanded}
                 pathname={pathname}
                 onNavigate={onNavigate}
               />
@@ -277,37 +307,117 @@ export function CollectionNavigation({
   collections: NavigableCollection[];
   folders: CollectionFolder[];
 }) {
-  const tree = collectionTree(collections);
+  const copy = useUiCopy();
+  const { locale } = useTranslations();
+  const { isMobile, state } = useSidebar();
+  const [filter, setFilter] = useState("");
+  const trimmedFilter = filter.trim().toLocaleLowerCase();
+
+  const filteredCollections = useMemo(() => {
+    if (!trimmedFilter) return collections;
+    return collections.filter(
+      (collection) =>
+        collection.name.toLocaleLowerCase().includes(trimmedFilter) ||
+        (collection.displayName ?? "")
+          .toLocaleLowerCase()
+          .includes(trimmedFilter),
+    );
+  }, [collections, trimmedFilter]);
+
+  const tree = useMemo(
+    () => collectionTree(filteredCollections),
+    [filteredCollections],
+  );
+  const defaultExpanded = collections.length <= COMPACT_FOLDER_THRESHOLD;
+
+  // Safeguard if ever rendered inside an icon-collapsed sidebar:
+  // collapse all collections into a single Data dropdown instead of 25 duplicate icons.
+  if (!isMobile && state === "collapsed") {
+    return (
+      <SidebarMenu>
+        <NavigationDropdown
+          name={copy("Данные")}
+          nodes={tree}
+          pathname={pathname}
+          onNavigate={onNavigate}
+        />
+      </SidebarMenu>
+    );
+  }
+
   return (
-    <SidebarMenu>
-      {folders.map((folder) => {
-        const nodes = tree.filter(
-          ({ collection }) => collection.folderId === folder.id,
-        );
-        return nodes.length ? (
-          <FolderNavItem
-            key={folder.id}
-            name={folder.name}
-            nodes={nodes}
-            pathname={pathname}
-            onNavigate={onNavigate}
+    <div className="space-y-1.5">
+      {collections.length > COMPACT_FOLDER_THRESHOLD && (
+        <div className="relative px-1">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
           />
-        ) : null;
-      })}
-      {tree
-        .filter(
-          ({ collection }) =>
-            !collection.folderId ||
-            !folders.some((folder) => folder.id === collection.folderId),
-        )
-        .map((node) => (
-          <CollectionNavItem
-            key={node.collection.name}
-            node={node}
-            pathname={pathname}
-            onNavigate={onNavigate}
+          <input
+            type="text"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            aria-label={copy("Найти коллекцию")}
+            placeholder={
+              locale === "ru" ? "Фильтр таблиц…" : "Filter collections…"
+            }
+            className="h-7 w-full rounded-md border border-sidebar-border bg-background/70 pl-7 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           />
-        ))}
-    </SidebarMenu>
+          {filter && (
+            <button
+              type="button"
+              aria-label={locale === "ru" ? "Очистить фильтр" : "Clear filter"}
+              onClick={() => setFilter("")}
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+            >
+              <X
+                className="size-3"
+                aria-hidden="true"
+              />
+            </button>
+          )}
+        </div>
+      )}
+
+      {filteredCollections.length === 0 ? (
+        <p className="px-2 py-2 text-xs text-muted-foreground">
+          {copy("Ничего не найдено")}
+        </p>
+      ) : (
+        <SidebarMenu>
+          {folders.map((folder) => {
+            const nodes = tree.filter(
+              ({ collection }) => collection.folderId === folder.id,
+            );
+            return nodes.length ? (
+              <FolderNavItem
+                key={folder.id}
+                name={folder.name}
+                nodes={nodes}
+                defaultExpanded={defaultExpanded}
+                forceExpanded={Boolean(trimmedFilter)}
+                pathname={pathname}
+                onNavigate={onNavigate}
+              />
+            ) : null;
+          })}
+          {tree
+            .filter(
+              ({ collection }) =>
+                !collection.folderId ||
+                !folders.some((folder) => folder.id === collection.folderId),
+            )
+            .map((node) => (
+              <CollectionNavItem
+                key={node.collection.name}
+                node={node}
+                defaultExpanded={defaultExpanded || Boolean(trimmedFilter)}
+                pathname={pathname}
+                onNavigate={onNavigate}
+              />
+            ))}
+        </SidebarMenu>
+      )}
+    </div>
   );
 }

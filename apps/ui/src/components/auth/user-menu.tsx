@@ -64,7 +64,13 @@ function UserIdentity({ user }: { user: SessionUser }) {
   );
 }
 
-export function UserMenu({ user }: { user: SessionUser | null }) {
+export function UserMenu({
+  user,
+  compact = false,
+}: {
+  user: SessionUser | null;
+  compact?: boolean;
+}) {
   const copy = useUiCopy();
 
   const { t } = useTranslations();
@@ -88,98 +94,127 @@ export function UserMenu({ user }: { user: SessionUser | null }) {
     }
   }
 
+  const name = userDisplayName(user);
+  const trigger = compact ? (
+    <button
+      type="button"
+      aria-label={copy("Меню пользователя {{value0}}", {
+        value0: user.email,
+      })}
+      title={name}
+      className="flex size-9 items-center justify-center rounded-xl transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+    >
+      <Avatar className="size-8">
+        <AvatarImage
+          src={userAvatarUrl(user)}
+          alt=""
+          referrerPolicy="no-referrer"
+        />
+        <AvatarFallback className="bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground ring-0">
+          {name.slice(0, 1).toLocaleUpperCase()}
+        </AvatarFallback>
+      </Avatar>
+    </button>
+  ) : (
+    <SidebarMenuButton
+      size="lg"
+      tooltip={user.email}
+      aria-label={copy("Меню пользователя {{value0}}", {
+        value0: user.email,
+      })}
+      className="h-auto min-h-12 bg-sidebar-accent/60 group-data-[collapsible=icon]:min-h-8! data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+    >
+      <UserIdentity user={user} />
+      <ChevronsUpDown
+        aria-hidden="true"
+        className="ml-auto size-4 text-muted-foreground group-data-[collapsible=icon]:hidden"
+      />
+    </SidebarMenuButton>
+  );
+
+  const dropdown = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent
+        side={isMobile && !compact ? "top" : "right"}
+        align="end"
+        sideOffset={8}
+        className="w-60"
+      >
+        <div className="flex items-center gap-2 px-2 py-2">
+          <UserIdentity user={user} />
+        </div>
+        <DropdownMenuSeparator />
+        <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t("appearance.mode")}
+          </span>
+          <div
+            role="group"
+            aria-label={t("appearance.mode")}
+            className="inline-flex items-center gap-0.5 rounded-md bg-muted/70 p-0.5"
+          >
+            {themeModes.map(({ id, Icon }) => {
+              const active = mounted && theme === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={t(`appearance.${id}`)}
+                  title={t(`appearance.${id}`)}
+                  aria-pressed={active}
+                  onClick={() => selectTheme(id)}
+                  className={cn(
+                    "inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active &&
+                      "bg-background text-foreground shadow-xs ring-1 ring-border",
+                  )}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className="size-3.5"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          asChild
+          onSelect={() => {
+            if (isMobile) {
+              setOpenMobile(false);
+            }
+          }}
+        >
+          <Link href="/settings">
+            <Settings aria-hidden="true" />
+            {t("nav.account")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          disabled={pending}
+          onSelect={() => {
+            void logout();
+          }}
+        >
+          <LogOut aria-hidden="true" />
+          {t("nav.logout")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  if (compact) {
+    return dropdown;
+  }
+
   return (
     <>
       <SidebarMenu>
-        <SidebarMenuItem>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <SidebarMenuButton
-                size="lg"
-                tooltip={user.email}
-                aria-label={copy("Меню пользователя {{value0}}", {
-                  value0: user.email,
-                })}
-                className="h-auto min-h-12 bg-sidebar-accent/60 group-data-[collapsible=icon]:min-h-8! data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-              >
-                <UserIdentity user={user} />
-                <ChevronsUpDown
-                  aria-hidden="true"
-                  className="ml-auto size-4 text-muted-foreground group-data-[collapsible=icon]:hidden"
-                />
-              </SidebarMenuButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              side={isMobile ? "top" : "right"}
-              align="end"
-              sideOffset={8}
-              className="w-60"
-            >
-              <div className="flex items-center gap-2 px-2 py-2">
-                <UserIdentity user={user} />
-              </div>
-              <DropdownMenuSeparator />
-              <div className="flex items-center justify-between gap-2 px-2 py-1.5">
-                <span className="text-xs font-medium text-muted-foreground">
-                  {t("appearance.mode")}
-                </span>
-                <div
-                  role="group"
-                  aria-label={t("appearance.mode")}
-                  className="inline-flex items-center gap-0.5 rounded-md bg-muted/70 p-0.5"
-                >
-                  {themeModes.map(({ id, Icon }) => {
-                    const active = mounted && theme === id;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        aria-label={t(`appearance.${id}`)}
-                        title={t(`appearance.${id}`)}
-                        aria-pressed={active}
-                        onClick={() => selectTheme(id)}
-                        className={cn(
-                          "inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                          active &&
-                            "bg-background text-foreground shadow-xs ring-1 ring-border",
-                        )}
-                      >
-                        <Icon
-                          aria-hidden="true"
-                          className="size-3.5"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                asChild
-                onSelect={() => {
-                  if (isMobile) {
-                    setOpenMobile(false);
-                  }
-                }}
-              >
-                <Link href="/settings">
-                  <Settings aria-hidden="true" />
-                  {t("nav.account")}
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                disabled={pending}
-                onSelect={() => {
-                  void logout();
-                }}
-              >
-                <LogOut aria-hidden="true" />
-                {t("nav.logout")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </SidebarMenuItem>
+        <SidebarMenuItem>{dropdown}</SidebarMenuItem>
       </SidebarMenu>
       {error && (
         <p
