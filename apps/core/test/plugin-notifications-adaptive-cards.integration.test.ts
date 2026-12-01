@@ -225,7 +225,12 @@ test("HookContext.notifications publishes transactionally on item updates and Co
   };
 
   const f = await pluginItemsFixture({ plugins: [hookPlugin] });
-  t.after(f.close);
+  t.after(async () => {
+    await f
+      .call("DELETE", `/collections/${f.collection}`, undefined, 204)
+      .catch(() => undefined);
+    await f.close();
+  });
   capturedAssignee = f.member.id;
 
   // Add an @users relation field with notifyOnAssign enabled.
