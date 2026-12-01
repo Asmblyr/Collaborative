@@ -6,6 +6,10 @@ export interface Workspace {
   name: string;
   description: string;
   collections: string[];
+  /** Optional future/metadata fields supported gracefully when present. */
+  icon?: string | null;
+  accent?: string | null;
+  slug?: string | null;
 }
 export interface WorkspaceSnapshot {
   workspaces: Workspace[];

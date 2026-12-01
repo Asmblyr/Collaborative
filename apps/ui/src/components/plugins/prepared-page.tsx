@@ -89,7 +89,7 @@ export function PreparedPluginPage({
 
   const waiting = draftId && resolved !== draftId;
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
       {waiting && (
         <p
           role="status"

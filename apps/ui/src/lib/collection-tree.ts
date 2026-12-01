@@ -7,6 +7,11 @@ export interface NavigableCollection {
   displayName?: string | null;
   folderId: string | null;
   parentCollection?: string | null;
+  icon?: string | null;
+  sourceKind?: "table" | "materialized-view";
+  mode?: "multiple" | "single";
+  system?: boolean;
+  profileExtension?: boolean;
 }
 export interface CollectionNode<
   T extends NavigableCollection = NavigableCollection,
