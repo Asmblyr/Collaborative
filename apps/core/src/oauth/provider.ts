@@ -4,7 +4,11 @@ import type { OAuthConfig } from "./config.js";
 import { OAuthCipher } from "./crypto.js";
 import { OAuthApplications } from "./applications.js";
 import { oauthAdapter } from "./adapter.js";
-import { applicationTokenPermissions } from "./token-permissions.js";
+import { DEFAULT_REFRESH_TOKEN_TTL } from "./input.js";
+import {
+  applicationRoles,
+  applicationTokenPermissions,
+} from "./token-permissions.js";
 
 export function createOAuthProvider(db: Knex, config: OAuthConfig) {
   const applications = new OAuthApplications(
@@ -35,11 +39,29 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
       short: { httpOnly: true, sameSite: "lax", path: "/oauth" },
       long: { httpOnly: true, sameSite: "lax" },
     },
-    claims: { openid: ["sub"], email: ["email"], profile: ["name", "picture"] },
-    scopes: ["openid", "profile", "email"],
+    conformIdTokenClaims: false,
+    claims: {
+      openid: ["sub", "groups"],
+      email: ["email"],
+      profile: ["name", "picture"],
+      groups: ["groups"],
+    },
+    scopes: ["openid", "profile", "email", "groups", "offline_access"],
     responseTypes: ["code"],
-    clientAuthMethods: ["none", "client_secret_basic"],
-    pkce: { required: () => true },
+    clientAuthMethods: ["none", "client_secret_basic", "client_secret_post"],
+    extraClientMetadata: {
+      properties: ["require_pkce", "refresh_token_ttl"],
+    },
+    pkce: {
+      required: (_ctx, client) =>
+        client.clientAuthMethod === "none" || client.require_pkce !== false,
+    },
+    rotateRefreshToken: true,
+    issueRefreshToken: async (_ctx, client) =>
+      client.grantTypeAllowed("refresh_token"),
+    expiresWithSession: async (ctx, source) =>
+      !ctx.oidc.client?.grantTypeAllowed("refresh_token") &&
+      !source.scopes.has("offline_access"),
     clientBasedCORS: () => false,
     features: {
       devInteractions: { enabled: false },
@@ -69,7 +91,8 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
             "openid",
             "profile",
             "email",
-            ...(app.policy_managed ? [] : app.scopes),
+            ...(app.policy_managed ? ["groups"] : app.scopes),
+            ...(app.allow_refresh_tokens ? ["offline_access"] : []),
           ];
           const requested = String(ctx.oidc.params?.scope ?? "")
             .split(" ")
@@ -115,7 +138,7 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
       url: (_ctx, interaction) =>
         `${config.issuer}/interaction/${interaction.uid}`,
     },
-    findAccount: async (ctx, id) => {
+    findAccount: async (ctx, id, token) => {
       const clientId = ctx.oidc.client?.clientId;
       if (!clientId || !(await applications.allowed(clientId, id)))
         return undefined;
@@ -134,14 +157,31 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
         user.display_name ||
         [user.first_name, user.last_name].filter(Boolean).join(" ") ||
         user.email;
+      const grantId =
+        (token && "grantId" in token ? token.grantId : undefined) ??
+        ctx.oidc.entities.Grant?.jti;
       return {
         accountId: user.id,
-        claims: () => ({
-          sub: user.id,
-          email: user.email,
-          name,
-          ...(user.picture_url ? { picture: user.picture_url } : {}),
-        }),
+        claims: async (use) => {
+          const base = {
+            sub: user.id,
+            email: user.email,
+            name,
+            ...(user.picture_url ? { picture: user.picture_url } : {}),
+          };
+          if (use !== "id_token" && use !== "userinfo") {
+            return base;
+          }
+          const roles = await applicationRoles(db, applications, {
+            clientId,
+            accountId: user.id,
+            grantId,
+          });
+          if (roles === undefined) {
+            return base;
+          }
+          return { ...base, groups: roles };
+        },
       };
     },
     ttl: {
@@ -150,7 +190,31 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
       IdToken: 300,
       Interaction: 600,
       Session: 600,
-      Grant: 600,
+      Grant: (ctx, grant) => {
+        if (typeof grant.exp === "number") {
+          return Math.max(1, grant.exp - Math.floor(Date.now() / 1000));
+        }
+        const client = ctx?.oidc?.client;
+        if (
+          client?.grantTypeAllowed("refresh_token") &&
+          typeof client.refresh_token_ttl === "number"
+        ) {
+          return client.refresh_token_ttl;
+        }
+        return 600;
+      },
+      RefreshToken: (ctx, _token, client) => {
+        const configured =
+          typeof client.refresh_token_ttl === "number"
+            ? client.refresh_token_ttl
+            : DEFAULT_REFRESH_TOKEN_TTL;
+        const grantExp = ctx?.oidc.entities.Grant?.exp;
+        if (typeof grantExp === "number") {
+          const remaining = grantExp - Math.floor(Date.now() / 1000);
+          return Math.max(1, Math.min(configured, remaining));
+        }
+        return configured;
+      },
     },
     renderError: async (ctx) => {
       ctx.type = "text/html";

@@ -26,9 +26,13 @@ This signs a service into Collaborative; it is not a general catalog of OIDC iss
 
 ## Collaborative as an OAuth/OIDC provider
 
-The OAuth section creates applications that let external services authenticate through a Collaborative account. The base profile is fixed: ID, email, name, and optional picture. Admission can use configured user/email-domain rules or allow all eligible users.
+The OAuth section creates applications that let external services authenticate through a Collaborative account. The base profile is fixed: ID, email, name, and optional picture, included directly in the ID token and `/oauth/me` (`/userinfo`). Admission can use configured user/email-domain rules or allow all eligible users.
 
-Consent is stored per user/application. Existing grants avoid repeated consent for already approved scopes. Users can revoke applications in their profile. Application OAuth tokens are not Core API tokens.
+Confidential applications authenticate with a generated client secret using either `client_secret_basic` or `client_secret_post`. PKCE (`S256`) is always enforced for public applications and enabled by default for confidential applications; confidential applications can set `requirePkce: false` when integrating with server-side clients that do not send PKCE (for example, OpenBao `auth/oidc`).
+
+Long-lived sessions are opt-in per application (`allowRefreshTokens`, default `false`). When enabled, the provider issues rotating refresh tokens (`rotateRefreshToken: true`) with an absolute grant lifetime configured by `refreshTokenTtl` (600–2,592,000 seconds, default 43,200 seconds / 12 hours). Refresh token replay revokes the entire grant. Every refresh rechecks application eligibility, user status, consent, and active policy grants, so revoking access or removing a policy takes effect within the 5-minute ID/access token TTL.
+
+Consent is stored per user/application. Existing grants avoid repeated consent for already approved scopes. Users can revoke applications in their profile, immediately invalidating active grants and refresh tokens. Application OAuth tokens are not Core API tokens.
 
 `oidc-provider` serves `/oauth/*`. Obtain protocol endpoints from discovery, not the static REST matrix. Administrative `/oauth-apps` and `/oauth-interactions` routes are documented separately.
 
@@ -36,13 +40,16 @@ Consent is stored per user/application. Existing grants avoid repeated consent f
 
 ### Policy-managed access
 
-Enable Manage access through policies on the application's Access tab. On Integration, configure Audience and the permission catalog: a technical service value and a readable editor label. The catalog itself grants nothing.
+Enable Manage access through policies on the application's Access tab. On Integration, configure the permission catalog: a technical service value and a readable editor label. The catalog itself grants nothing. Leave Audience empty for standard OIDC clients that validate the ID token (such as Kubernetes, Headlamp, Argo CD, OpenBao, or `oauth2-proxy`); set Audience only when the service validates JWT access tokens (such as LavinMQ).
 
 In a policy's Applications tab, allow sign-in, select permissions, and assign the policy to users. User policies combine grants. Without a matching policy, sign-in is denied even to a Collaborative superuser.
 
 While this mode is enabled, old user/domain admission rules do not participate. Disabling it restores those rules; policy assignments remain stored but unused. Review the previous admission mode before switching off. Existing applications keep their behavior: migration does not enable policy management automatically.
 
-In policy mode, the application requests only `openid profile email`. Core adds personal permissions to its signed access token:
+In policy mode, the application requests standard OIDC scopes (`openid profile email`, optionally `groups`, and `offline_access` when refresh tokens are enabled). Core emits personal roles in two places:
+
+- In the **ID token** and **`/userinfo`** as a flat `groups` array (always present in policy mode, even when empty `[]`).
+- When **Audience** is configured, also in the signed JWT **access token**:
 
 ```json
 {
@@ -54,13 +61,13 @@ In policy mode, the application requests only `openid profile email`. Core adds 
 }
 ```
 
-The external service must understand this claim; there is no universal conversion to every service's policy format. For LavinMQ, set `resource_server_id = lavinmq`, `audience = lavinmq`, `verify_aud = true`, and `mgmt_scopes = openid profile email`. Remove shared service scopes from the sign-in request. Management tags and vhost/resource permissions follow separate LavinMQ rules.
+For standard OIDC clients (Kubernetes `AuthenticationConfiguration`, Argo CD, OpenBao `auth/oidc`, Headlamp, `oauth2-proxy`), configure `groups` as the groups claim and leave Audience empty. For LavinMQ, set `resource_server_id = lavinmq`, `audience = lavinmq`, `verify_aud = true`, and `mgmt_scopes = openid profile email`. Remove shared service scopes from the sign-in request. Management tags and vhost/resource permissions follow separate LavinMQ rules.
 
-Consent displays personal permission labels. Adding rights requires new consent. If rights change while confirmation is open, Core returns 409; restart sign-in to review current rights. Code exchange rechecks access and intersects current rights with consented rights, preventing a pending sign-in from receiving newly added permissions.
+Consent displays personal permission labels. Adding rights requires new consent. If rights change while confirmation is open, Core returns 409; restart sign-in to review current rights. Code exchange and refresh token exchange recheck access and intersect current rights with consented rights, preventing a pending sign-in or existing refresh token from receiving newly added permissions while immediately dropping revoked ones.
 
-Changes apply when issuing a new token. External services may accept an existing JWT until expiry, five minutes, and manage active connections under their own rules. LavinMQ users remain OAuth identities; local broker accounts are not created.
+Changes apply when issuing or refreshing a token. External services may accept an existing JWT until expiry, five minutes, and manage active connections under their own rules. LavinMQ users remain OAuth identities; local broker accounts are not created.
 
-Application REST fields are `policyManaged` (default false), `scopes` (catalog), and `scopeLabels` (value → label). Omitting policyManaged or scopeLabels on update preserves them. Removing a catalog value removes policy assignments for it; adding it back does not restore old grants. Changing Audience or access mode resets consent.
+Application REST fields include `policyManaged` (default `false`), `scopes` (catalog), `scopeLabels` (value → label), `allowRefreshTokens` (default `false`), `refreshTokenTtl` (600–2,592,000 seconds, default `43200`), and `requirePkce` (default `true`; always `true` for public clients). Omitting these optional fields on update preserves them. Removing a catalog value removes policy assignments for it; adding it back does not restore old grants. Changing Audience, policy-management mode, or enabling refresh tokens resets consent.
 
 A local LavinMQ example is available. Its live test requires a running container and is not part of the ordinary full suite. Localhost HTTP allowances are not production settings: external issuers need HTTPS, persistent signing keys, and correct proxy/origin configuration.
 

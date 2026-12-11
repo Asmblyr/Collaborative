@@ -44,6 +44,9 @@ export function ApplicationEditor({
       scopes: [],
       policyManaged: false,
       scopeLabels: {},
+      allowRefreshTokens: false,
+      refreshTokenTtl: 43200,
+      requirePkce: true,
     },
   );
   const [id, setId] = useState(initial?.id);
@@ -108,6 +111,9 @@ export function ApplicationEditor({
         emailDomains: draft.accessMode === "domains" ? emailDomains : [],
         audience: draft.audience,
         policyManaged: draft.policyManaged,
+        allowRefreshTokens: draft.allowRefreshTokens,
+        refreshTokenTtl: draft.refreshTokenTtl,
+        requirePkce: draft.clientType === "public" ? true : draft.requirePkce,
         scopeLabels: Object.fromEntries(
           Object.entries(draft.scopeLabels)
             .filter(
@@ -199,6 +205,8 @@ export function ApplicationEditor({
           issuer={issuer}
           readOnly={readOnly}
           confidential={draft.clientType === "confidential"}
+          policyManaged={draft.policyManaged}
+          allowRefreshTokens={draft.allowRefreshTokens}
           secret={secret}
           onRotate={rotate}
           onAcknowledgeSecret={() => {

@@ -31,6 +31,7 @@ export interface ConsentDetails {
   description: string;
   redirectUri: string;
   scopes: string;
+  allowRefreshTokens?: boolean;
   allowed: boolean;
   canReuseConsent: boolean;
   servicePermissions?: { scope: string; name: string }[];
@@ -84,7 +85,16 @@ export function OAuthConsent({ details }: { details: ConsentDetails }) {
     ? details.servicePermissions.map((permission) => permission.name)
     : details.scopes
         .split(" ")
-        .filter((scope) => !["openid", "profile", "email"].includes(scope));
+        .filter(
+          (scope) =>
+            ![
+              "openid",
+              "profile",
+              "email",
+              "groups",
+              "offline_access",
+            ].includes(scope),
+        );
   let approvalLabel = copy("Разрешить и войти");
   if (waitingForApproval)
     approvalLabel = copy("Разрешить ({{value0}})", {
@@ -140,6 +150,13 @@ export function OAuthConsent({ details }: { details: ConsentDetails }) {
                 "Разрешение сохранится для следующих входов. Отозвать его можно в настройках профиля, на вкладке «Приложения».",
               )}
             </p>
+            {details.allowRefreshTokens && (
+              <p className="text-muted-foreground">
+                {copy(
+                  "Приложение сможет автоматически обновлять сессию без повторного входа, пока действует разрешение.",
+                )}
+              </p>
+            )}
             {serviceScopes.length > 0 && (
               <div>
                 <p className="mb-2 font-medium">

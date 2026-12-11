@@ -5,7 +5,7 @@ import { Label } from "@asmblyr-collaborative/kit/ui/label";
 import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
 import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
 import { ApplicationAccess } from "./application-access";
-import { ApplicationPermissions } from "./application-permissions";
+import { ApplicationIntegration } from "./application-integration";
 import {
   Select,
   SelectContent,
@@ -97,9 +97,15 @@ export function ApplicationFields({
             <Select
               disabled={existing}
               value={draft.clientType}
-              onValueChange={(value) =>
-                change("clientType", value as ApplicationDraft["clientType"])
-              }
+              onValueChange={(value) => {
+                const clientType = value as ApplicationDraft["clientType"];
+                onChange({
+                  ...draft,
+                  clientType,
+                  requirePkce:
+                    clientType === "public" ? true : draft.requirePkce,
+                });
+              }}
             >
               <SelectTrigger
                 id="oauth-kind"
@@ -118,10 +124,29 @@ export function ApplicationFields({
             </Select>
             <p className="text-xs text-muted-foreground">
               {copy(
-                "Для LavinMQ выберите публичное. PKCE обязателен для обоих типов.",
+                "Для LavinMQ и CLI-инструментов (например, kubelogin) выберите публичное. Для публичных приложений PKCE всегда обязателен.",
               )}
             </p>
           </div>
+          {draft.clientType === "confidential" && (
+            <div className="flex items-start justify-between gap-4 rounded-lg border p-4">
+              <div className="space-y-1">
+                <Label htmlFor="oauth-require-pkce">
+                  {copy("Требовать PKCE")}
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  {copy(
+                    "Рекомендуется оставить включённым. Отключайте только для серверных клиентов без поддержки PKCE (например, OpenBao).",
+                  )}
+                </p>
+              </div>
+              <Switch
+                id="oauth-require-pkce"
+                checked={draft.requirePkce}
+                onCheckedChange={(value) => change("requirePkce", value)}
+              />
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="oauth-redirects">{copy("Адреса возврата")}</Label>
             <Textarea
@@ -214,39 +239,11 @@ export function ApplicationFields({
           disabled={readOnly}
           className="space-y-5"
         >
-          <p className="text-sm text-muted-foreground">
-            {copy(
-              "Для обычного входа оставьте пустым. Если сервис проверяет JWT и права в нём, укажите его настройки ниже.",
-            )}
-          </p>
-          <div className="space-y-2">
-            <Label htmlFor="oauth-audience">
-              {copy("Аудитория токена (audience)")}
-            </Label>
-            <Input
-              id="oauth-audience"
-              maxLength={200}
-              value={draft.audience}
-              onChange={(event) => change("audience", event.target.value)}
-              placeholder={copy("Например, lavinmq")}
-            />
-          </div>
-          <ApplicationPermissions
+          <ApplicationIntegration
             draft={draft}
             onChange={onChange}
+            portal={portal}
           />
-          {draft.policyManaged && (
-            <p className="rounded-lg bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
-              {copy(
-                "В сервисе запрашивайте только openid profile email. Персональные права передаются в JWT: resource_access → аудитория → roles. Для LavinMQ это mgmt_scopes = openid profile email.",
-              )}
-            </p>
-          )}
-          <p className="rounded-lg border p-4 text-xs leading-relaxed text-muted-foreground">
-            {copy(
-              "Токены действуют 5 минут. Уже выданный JWT может приниматься сервисом до истечения этого срока. Для новых прав или отзыва доступа повторный вход обязателен.",
-            )}
-          </p>
         </fieldset>
       </TabsContent>
     </Tabs>

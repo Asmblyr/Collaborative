@@ -12,6 +12,9 @@ export interface OAuthApplication {
   scopes: string[];
   policyManaged: boolean;
   scopeLabels: Record<string, string>;
+  allowRefreshTokens: boolean;
+  refreshTokenTtl: number;
+  requirePkce: boolean;
 }
 
 export interface OAuthUser {

@@ -30,7 +30,43 @@ test("OAuth application input rejects wildcard callbacks, unsafe URLs and config
   assert.throws(() =>
     parseApplication({ ...input, audience: "app", scopes: ["openid"] }),
   );
+  assert.throws(() =>
+    parseApplication({ ...input, audience: "app", scopes: ["groups"] }),
+  );
   assert.throws(() => parseApplication({ ...input, scopes: ["admin"] }));
+
+  const policyOnly = parseApplication({
+    ...input,
+    policyManaged: true,
+    scopes: ["k8s:admin"],
+  });
+  assert.deepEqual(policyOnly.scopes, ["k8s:admin"]);
+  assert.equal(policyOnly.audience, "");
+
+  const deferred = parseApplication(
+    { ...input, scopes: ["k8s:admin"] },
+    { allowDeferredPolicyAudience: true },
+  );
+  assert.deepEqual(deferred.scopes, ["k8s:admin"]);
+
+  assert.throws(() =>
+    parseApplication({ ...input, clientType: "public", requirePkce: false }),
+  );
+  assert.equal(
+    parseApplication({
+      ...input,
+      clientType: "confidential",
+      requirePkce: false,
+      allowRefreshTokens: true,
+      refreshTokenTtl: 3600,
+    }).requirePkce,
+    false,
+  );
+  for (const badTtl of [599, 2592001, 3600.5, "3600"]) {
+    assert.throws(() =>
+      parseApplication({ ...input, refreshTokenTtl: badTtl }),
+    );
+  }
 });
 
 test("OAuth encrypted payload is bound to its record; profile images are optional HTTPS URLs", () => {

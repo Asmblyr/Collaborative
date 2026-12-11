@@ -34,6 +34,7 @@ export function registerOAuthInteractions(
         description: client.description,
         redirectUri: details.params.redirect_uri,
         scopes: details.params.scope,
+        allowRefreshTokens: client.allow_refresh_tokens,
         allowed: await apps.allowed(client.id, user.id),
         servicePermissions: (await apps.serviceScopes(client.id, user.id)).map(
           (scope) => ({
@@ -104,10 +105,15 @@ export function registerOAuthInteractions(
       const scopes = request.scopes.join(" ");
       const grant = new provider.Grant({ accountId: user.id, clientId });
       grant.jti = authorization.grantId;
+      grant.exp = Math.floor(Date.now() / 1000) + authorization.grantTtlSeconds;
       grant.addOIDCScope(
         scopes
           .split(" ")
-          .filter((scope) => ["openid", "profile", "email"].includes(scope))
+          .filter((scope) =>
+            ["openid", "profile", "email", "groups", "offline_access"].includes(
+              scope,
+            ),
+          )
           .join(" "),
       );
       if (authorization.audience)

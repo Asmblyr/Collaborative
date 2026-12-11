@@ -4,18 +4,18 @@ import type { OAuthApplications } from "./applications.js";
 import { findGrantBinding } from "./grant-bindings.js";
 import { digest } from "./crypto.js";
 
-export async function applicationTokenPermissions(
+export async function applicationRoles(
   db: Knex,
   apps: OAuthApplications,
   token: { clientId?: string; accountId?: string; grantId?: string },
-): Promise<Record<string, unknown>> {
+): Promise<string[] | undefined> {
   const { clientId, accountId, grantId } = token;
   if (!clientId || !accountId || !(await apps.allowed(clientId, accountId))) {
     throw new errors.AccessDenied();
   }
   const app = await apps.row(clientId);
-  if (!app?.policy_managed || !app.audience) {
-    return {};
+  if (!app?.policy_managed) {
+    return undefined;
   }
   const binding = grantId
     ? await findGrantBinding(db, digest(grantId))
@@ -28,9 +28,24 @@ export async function applicationTokenPermissions(
     throw new errors.AccessDenied();
   }
   const currentScopes = await apps.serviceScopes(clientId, accountId);
-  // A pending authorization must never gain permissions added after consent.
-  const roles = currentScopes.filter((scope) =>
+  // A pending authorization or refresh token must never gain permissions added after consent.
+  return currentScopes.filter((scope) =>
     binding.service_scopes.includes(scope),
   );
+}
+
+export async function applicationTokenPermissions(
+  db: Knex,
+  apps: OAuthApplications,
+  token: { clientId?: string; accountId?: string; grantId?: string },
+): Promise<Record<string, unknown>> {
+  const roles = await applicationRoles(db, apps, token);
+  if (roles === undefined || !token.clientId) {
+    return {};
+  }
+  const app = await apps.row(token.clientId);
+  if (!app?.audience) {
+    return {};
+  }
   return { resource_access: { [app.audience]: { roles } } };
 }

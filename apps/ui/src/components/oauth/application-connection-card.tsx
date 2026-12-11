@@ -13,6 +13,8 @@ export function ApplicationConnectionCard({
   issuer,
   readOnly,
   confidential,
+  policyManaged,
+  allowRefreshTokens,
   secret,
   onRotate,
   onAcknowledgeSecret,
@@ -21,6 +23,8 @@ export function ApplicationConnectionCard({
   issuer: string;
   readOnly: boolean;
   confidential: boolean;
+  policyManaged: boolean;
+  allowRefreshTokens: boolean;
   secret: string;
   onRotate: () => Promise<boolean>;
   onAcknowledgeSecret: () => void;
@@ -86,7 +90,15 @@ export function ApplicationConnectionCard({
             Discovery: {issuer}/.well-known/openid-configuration
           </p>
           <p className="text-xs text-muted-foreground">
-            {copy("Scopes профиля: openid profile email")}
+            {copy("Доступные scopes: {{value0}}", {
+              value0: [
+                "openid",
+                "profile",
+                "email",
+                ...(policyManaged ? ["groups"] : []),
+                ...(allowRefreshTokens ? ["offline_access"] : []),
+              ].join(" "),
+            })}
           </p>
           {!readOnly &&
             confidential &&
