@@ -93,17 +93,24 @@ export class OAuthConsents {
           id: string;
           audience: string;
           policy_managed: boolean;
-        }>("id", "audience", "policy_managed");
+          allow_refresh_tokens: boolean;
+          refresh_token_ttl: number;
+        }>("id", "audience", "policy_managed", "allow_refresh_tokens", "refresh_token_ttl");
       if (!app || !(await this.apps?.allowed(appId, userId, trx))) {
         throw Object.assign(new Error("Application access denied"), {
           statusCode: 403,
         });
       }
+      const allowedPolicyScopes = [
+        "openid",
+        "profile",
+        "email",
+        "groups",
+        ...(app.allow_refresh_tokens ? ["offline_access"] : []),
+      ];
       if (
         app.policy_managed &&
-        request.scopes.some(
-          (scope) => !["openid", "profile", "email"].includes(scope),
-        )
+        request.scopes.some((scope) => !allowedPolicyScopes.includes(scope))
       ) {
         throw Object.assign(
           new Error("Policy-managed applications request profile scopes only"),
@@ -161,13 +168,16 @@ export class OAuthConsents {
         });
       }
       const grantId = randomBytes(32).toString("base64url");
+      const grantTtlSeconds = app.allow_refresh_tokens
+        ? app.refresh_token_ttl
+        : 600;
       await trx("public.asmblyr_oauth_grants").insert({
         grant_hash: digest(grantId),
         consent_id: row!.id,
-        expires_at: new Date(Date.now() + 600_000),
+        expires_at: new Date(Date.now() + grantTtlSeconds * 1000),
         service_scopes: JSON.stringify(serviceScopes),
       });
-      return { grantId, audience: app.audience };
+      return { grantId, audience: app.audience, grantTtlSeconds };
     });
   }
 

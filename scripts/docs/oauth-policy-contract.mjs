@@ -52,6 +52,23 @@ const appInput = {
       description:
         "Use assigned policies instead of user/domain rules. Omission preserves the existing value; defaults to false on creation.",
     },
+    allowRefreshTokens: {
+      type: "boolean",
+      description:
+        "Allow rotating refresh tokens for long-lived OIDC sessions. Omission preserves the existing value; defaults to false on creation.",
+    },
+    refreshTokenTtl: {
+      type: "integer",
+      minimum: 600,
+      maximum: 2592000,
+      description:
+        "Absolute refresh token and grant lifetime in seconds (600–2592000). Omission preserves the existing value; defaults to 43200 (12 hours) on creation.",
+    },
+    requirePkce: {
+      type: "boolean",
+      description:
+        "Require PKCE on authorization requests. Always true for public clients; confidential clients may disable it when required by legacy servers. Omission preserves the existing value; defaults to true on creation.",
+    },
   },
 };
 const application = {
@@ -94,7 +111,7 @@ export function oauthPolicyContract(key) {
   const read = key.startsWith("GET ");
   return {
     description:
-      "OAuth application configuration. policyManaged defaults to false; omission on update preserves policyManaged and scopeLabels. Catalog scopes require an audience, label keys must belong to scopes. In policy mode authorization requests use openid/profile/email only; personal permissions are emitted as resource_access[audience].roles. Changing audience or policy-management mode resets consent. Existing client type cannot change.",
+      "OAuth application configuration. policyManaged and allowRefreshTokens default to false, refreshTokenTtl defaults to 43200s (600–2592000), and requirePkce defaults to true (always true for public clients). Omission on update preserves these fields and scopeLabels. Non-policy catalog scopes require an audience; policy-managed apps may omit audience for standard OIDC clients. In policy mode personal permissions are emitted in the ID token and /userinfo as groups, and in JWT access tokens as resource_access[audience].roles when audience is set. Changing audience, policy-management mode, or enabling refresh tokens resets consent. Existing client type cannot change.",
     ...(!read
       ? { requestBody: { required: true, content: json(appInput) } }
       : {}),

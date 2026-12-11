@@ -23,6 +23,8 @@ const scopeLabels: Record<string, string> = {
   openid: "Идентификатор аккаунта",
   email: "Электронная почта",
   profile: "Имя и изображение профиля",
+  groups: "Группы и роли приложения",
+  offline_access: "Обновление сессии",
 };
 
 export function ConnectedAppsPanel() {

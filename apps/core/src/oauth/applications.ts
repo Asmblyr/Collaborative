@@ -3,7 +3,7 @@ import type { Knex } from "knex";
 import type { ClientMetadata } from "oidc-provider";
 import { securityEvent } from "../auth/security-events.js";
 import { AuthInputError } from "../auth/validation.js";
-import type { ApplicationInput } from "./input.js";
+import { DEFAULT_REFRESH_TOKEN_TTL, type ApplicationInput } from "./input.js";
 import type { OAuthCipher } from "./crypto.js";
 import { matchesEmailDomain, type ApplicationAccessMode } from "./access.js";
 import { effectiveApplicationGrant } from "./policy-access.js";
@@ -21,6 +21,9 @@ interface ApplicationRow {
   scopes: string[];
   policy_managed: boolean;
   scope_labels: Record<string, string>;
+  allow_refresh_tokens: boolean;
+  refresh_token_ttl: number;
+  require_pkce: boolean;
   secret: string | null;
   created_at: Date;
 }
@@ -58,6 +61,9 @@ export class OAuthApplications {
       scopes: row.scopes,
       policyManaged: row.policy_managed,
       scopeLabels: row.scope_labels,
+      allowRefreshTokens: row.allow_refresh_tokens,
+      refreshTokenTtl: row.refresh_token_ttl,
+      requirePkce: row.require_pkce,
       createdAt: row.created_at,
       userIds: memberships
         .filter((membership) => membership.app_id === row.id)
@@ -136,6 +142,13 @@ export class OAuthApplications {
   async client(id: string): Promise<ClientMetadata | undefined> {
     const row = await this.row(id);
     if (!row?.enabled) return undefined;
+    const oidcScopes = [
+      "openid",
+      "profile",
+      "email",
+      ...(row.policy_managed ? ["groups"] : []),
+      ...(row.allow_refresh_tokens ? ["offline_access"] : []),
+    ];
     return {
       client_id: row.id,
       client_name: row.name,
@@ -145,10 +158,14 @@ export class OAuthApplications {
         : undefined,
       token_endpoint_auth_method:
         row.client_type === "public" ? "none" : "client_secret_basic",
-      grant_types: ["authorization_code"],
+      grant_types: row.allow_refresh_tokens
+        ? ["authorization_code", "refresh_token"]
+        : ["authorization_code"],
       response_types: ["code"],
-      scope: "openid profile email",
+      scope: oidcScopes.join(" "),
       id_token_signed_response_alg: "RS256",
+      require_pkce: row.client_type === "public" ? true : row.require_pkce,
+      refresh_token_ttl: row.refresh_token_ttl,
     };
   }
 
@@ -175,6 +192,24 @@ export class OAuthApplications {
         throw new AuthInputError("Unknown user");
       if (!id && input.clientType === "confidential")
         clientSecret = randomBytes(32).toString("base64url");
+      const policyManaged =
+        input.policyManaged ?? previous?.policy_managed ?? false;
+      if (input.scopes.length && !input.audience && !policyManaged) {
+        throw new AuthInputError("Service scopes require an audience");
+      }
+      const allowRefreshTokens =
+        input.allowRefreshTokens ?? previous?.allow_refresh_tokens ?? false;
+      const refreshTokenTtl =
+        input.refreshTokenTtl ??
+        previous?.refresh_token_ttl ??
+        DEFAULT_REFRESH_TOKEN_TTL;
+      const requirePkce =
+        input.clientType === "public"
+          ? true
+          : (input.requirePkce ?? previous?.require_pkce ?? true);
+      if (input.clientType === "public" && !requirePkce) {
+        throw new AuthInputError("Public applications require PKCE");
+      }
       const values = {
         name: input.name,
         description: input.description,
@@ -185,8 +220,7 @@ export class OAuthApplications {
         redirect_uris: JSON.stringify(input.redirectUris),
         audience: input.audience,
         scopes: JSON.stringify(input.scopes),
-        policy_managed:
-          input.policyManaged ?? previous?.policy_managed ?? false,
+        policy_managed: policyManaged,
         scope_labels: JSON.stringify(
           input.scopeLabels ??
             Object.fromEntries(
@@ -195,6 +229,9 @@ export class OAuthApplications {
               ),
             ),
         ),
+        allow_refresh_tokens: allowRefreshTokens,
+        refresh_token_ttl: refreshTokenTtl,
+        require_pkce: requirePkce,
         updated_at: trx.fn.now(),
       };
       if (id) {
@@ -217,6 +254,7 @@ export class OAuthApplications {
         const recipientChanged =
           previous!.audience !== input.audience ||
           previous!.policy_managed !== values.policy_managed ||
+          (!previous!.allow_refresh_tokens && values.allow_refresh_tokens) ||
           input.redirectUris.some(
             (uri) => !previous!.redirect_uris.includes(uri),
           );

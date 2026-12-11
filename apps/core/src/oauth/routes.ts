@@ -81,7 +81,7 @@ export function registerOAuthRoutes(
       const user = await requireSettingsSection(db, request, "oauth");
       const result = await applications.save(
         parseId(request.params.id),
-        parseApplication(request.body),
+        parseApplication(request.body, { allowDeferredPolicyAudience: true }),
         user.id,
       );
       return reply.header("Cache-Control", "no-store").send({ data: result });

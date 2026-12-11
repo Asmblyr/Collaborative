@@ -1,6 +1,10 @@
 import { AuthInputError } from "../auth/validation.js";
 import { parseApplicationAccess, type ApplicationAccess } from "./access.js";
 
+export const DEFAULT_REFRESH_TOKEN_TTL = 43200;
+export const MIN_REFRESH_TOKEN_TTL = 600;
+export const MAX_REFRESH_TOKEN_TTL = 2592000;
+
 export interface ApplicationInput extends ApplicationAccess {
   name: string;
   description: string;
@@ -12,6 +16,13 @@ export interface ApplicationInput extends ApplicationAccess {
   scopes: string[];
   policyManaged?: boolean;
   scopeLabels?: Record<string, string>;
+  allowRefreshTokens?: boolean;
+  refreshTokenTtl?: number;
+  requirePkce?: boolean;
+}
+
+export interface ParseApplicationOptions {
+  allowDeferredPolicyAudience?: boolean;
 }
 
 function text(
@@ -36,7 +47,10 @@ function strings(value: unknown, label: string, max: number): string[] {
   return [...new Set(value.map((entry) => text(entry, label, 2048)))];
 }
 
-export function parseApplication(value: unknown): ApplicationInput {
+export function parseApplication(
+  value: unknown,
+  options: ParseApplicationOptions = {},
+): ApplicationInput {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new AuthInputError("Invalid application");
   const input = value as Record<string, unknown>;
@@ -53,6 +67,9 @@ export function parseApplication(value: unknown): ApplicationInput {
     "scopes",
     "policyManaged",
     "scopeLabels",
+    "allowRefreshTokens",
+    "refreshTokenTtl",
+    "requirePkce",
   ];
   if (Object.keys(input).some((key) => !allowed.includes(key)))
     throw new AuthInputError("Unknown application setting");
@@ -104,17 +121,46 @@ export function parseApplication(value: unknown): ApplicationInput {
     scopes.some(
       (scope) =>
         !/^[\x21\x23-\x5b\x5d-\x7e]{1,160}$/.test(scope) ||
-        ["openid", "profile", "email", "offline_access"].includes(scope),
+        ["openid", "profile", "email", "groups", "offline_access"].includes(
+          scope,
+        ),
     )
   )
     throw new AuthInputError("Invalid service scope");
-  if (scopes.length && !audience)
-    throw new AuthInputError("Service scopes require an audience");
   if (
     input.policyManaged !== undefined &&
     typeof input.policyManaged !== "boolean"
   ) {
     throw new AuthInputError("Invalid policy management setting");
+  }
+  const deferAudienceCheck =
+    options.allowDeferredPolicyAudience === true &&
+    input.policyManaged === undefined;
+  if (scopes.length && !audience && !input.policyManaged && !deferAudienceCheck)
+    throw new AuthInputError("Service scopes require an audience");
+  if (
+    input.allowRefreshTokens !== undefined &&
+    typeof input.allowRefreshTokens !== "boolean"
+  ) {
+    throw new AuthInputError("Invalid refresh token setting");
+  }
+  if (
+    input.refreshTokenTtl !== undefined &&
+    (typeof input.refreshTokenTtl !== "number" ||
+      !Number.isInteger(input.refreshTokenTtl) ||
+      input.refreshTokenTtl < MIN_REFRESH_TOKEN_TTL ||
+      input.refreshTokenTtl > MAX_REFRESH_TOKEN_TTL)
+  ) {
+    throw new AuthInputError("Invalid refresh token lifetime");
+  }
+  if (
+    input.requirePkce !== undefined &&
+    typeof input.requirePkce !== "boolean"
+  ) {
+    throw new AuthInputError("Invalid PKCE setting");
+  }
+  if (input.clientType === "public" && input.requirePkce === false) {
+    throw new AuthInputError("Public applications require PKCE");
   }
   let scopeLabels: Record<string, string> | undefined;
   if (input.scopeLabels !== undefined) {
@@ -147,5 +193,8 @@ export function parseApplication(value: unknown): ApplicationInput {
     scopes,
     policyManaged: input.policyManaged as boolean | undefined,
     scopeLabels,
+    allowRefreshTokens: input.allowRefreshTokens as boolean | undefined,
+    refreshTokenTtl: input.refreshTokenTtl as number | undefined,
+    requirePkce: input.requirePkce as boolean | undefined,
   };
 }
