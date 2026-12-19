@@ -60,6 +60,18 @@ jobs:
               "${cache_args[@]}" \
               --tag "asmblyr-collaborative-$component:preview" .
           done
+      - name: Pre-pull PostgreSQL image for smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if docker pull postgres:17-alpine; then
+              exit 0
+            fi
+            echo "docker pull postgres:17-alpine failed (attempt ${attempt}/3), retrying..."
+            sleep 5
+          done
+          exit 1
       - name: Smoke-test split containers with disposable PostgreSQL
         run: node scripts/test.mjs container-split asmblyr-collaborative-core:preview asmblyr-collaborative-ui:preview
       - name: Validate Helm chart and routing
