@@ -25,6 +25,7 @@ test("loads a built local workspace plugin through its package exports", async (
     [
       "@asmblyr-collaborative/plugin-comments",
       "@asmblyr-collaborative/plugin-google-workspace",
+      "@asmblyr-collaborative/plugin-wiki",
       "@asmblyr-collaborative/plugin-yandex-tracker",
     ],
   );
@@ -49,6 +50,13 @@ test("loads a built local workspace plugin through its package exports", async (
   const google = plugins.find((plugin) => plugin.namespace === "google")!;
   assert.equal(google.translations?.ru?.["settings.title"], "Google Workspace");
   assert.equal(google.translations?.en?.["settings.title"], "Google Workspace");
+  const wiki = plugins.find((plugin) => plugin.namespace === "wiki")!;
+  assert.ok(wiki);
+  assert.equal(wiki.hasUi, true);
+  assert.equal(wiki.settings?.fields.maxContentChars.default, 200000);
+  assert.equal(wiki.settings?.fields.maxBlockRows.default, 50);
+  assert.equal(wiki.translations?.ru?.["settings.title"], "Вики");
+  assert.equal(wiki.translations?.en?.["settings.title"], "Wiki");
   const tracker = plugins.find((plugin) => plugin.namespace === "tracker")!;
   assert.ok(tracker);
   assert.equal(tracker.hasUi, true);

@@ -1,0 +1,11 @@
+{
+  "nav.title": "Вики",
+  "settings.title": "Вики",
+  "settings.description": "База знаний с пространствами, историей версий и живыми блоками данных из коллекций.",
+  "settings.maxContentChars.label": "Максимальный размер страницы (символов)",
+  "settings.maxContentChars.description": "Ограничение на объём Markdown-документа одной страницы.",
+  "settings.maxRevisionsPerPage.label": "Глубина истории ревизий",
+  "settings.maxRevisionsPerPage.description": "Сколько последних версий хранить для каждой страницы Вики.",
+  "settings.maxBlockRows.label": "Максимум строк в блоке таблицы",
+  "settings.maxBlockRows.description": "Верхний предел количества записей, загружаемых встроенным табличным блоком."
+}

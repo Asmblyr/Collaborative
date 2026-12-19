@@ -1,0 +1,86 @@
+import { defineCollection } from "@asmblyr-collaborative/kit";
+
+export default defineCollection({
+  name: "spaces",
+  mode: "multiple",
+  primaryKey: { name: "id", type: "uuid" },
+  timestamps: { createdAt: true, updatedAt: true },
+  presentation: {
+    displayName: "Пространства Вики",
+    hidden: true,
+  },
+  fields: {
+    slug: {
+      type: "text",
+      required: true,
+      nullable: false,
+      searchable: true,
+      presentation: { label: "Слаг" },
+    },
+    title: {
+      type: "text",
+      required: true,
+      nullable: false,
+      searchable: true,
+      presentation: { label: "Название" },
+    },
+    description: {
+      type: "text",
+      required: false,
+      nullable: false,
+      defaultValue: "",
+      searchable: false,
+      presentation: { label: "Описание" },
+    },
+    icon: {
+      type: "text",
+      required: false,
+      nullable: false,
+      defaultValue: "BookOpen",
+      searchable: false,
+      presentation: { label: "Иконка" },
+    },
+    visibility: {
+      type: "text",
+      required: true,
+      nullable: false,
+      defaultValue: "authenticated",
+      searchable: false,
+      presentation: { label: "Видимость" },
+    },
+    read_policy_ids: {
+      type: "json",
+      required: false,
+      nullable: false,
+      defaultValue: [],
+      presentation: { label: "Политики чтения" },
+    },
+    edit_policy_ids: {
+      type: "json",
+      required: false,
+      nullable: false,
+      defaultValue: [],
+      presentation: { label: "Политики редактирования" },
+    },
+    archived: {
+      type: "boolean",
+      required: false,
+      nullable: false,
+      defaultValue: false,
+      presentation: { label: "В архиве" },
+    },
+    created_by_id: {
+      type: "uuid",
+      required: false,
+      nullable: true,
+      presentation: { label: "Создал" },
+    },
+    created_by_name: {
+      type: "text",
+      required: false,
+      nullable: true,
+      searchable: false,
+      presentation: { label: "Имя создателя" },
+    },
+  },
+});

@@ -1,0 +1,103 @@
+name: Preview split containers (feat/wiki-mvp)
+
+on:
+  push:
+    branches: [feat/wiki-mvp]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-container-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Install Helm
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error -O https://get.helm.sh/helm-v4.2.3-linux-amd64.tar.gz
+          curl --fail --silent --show-error -O https://get.helm.sh/helm-v4.2.3-linux-amd64.tar.gz.sha256sum
+          sha256sum --check helm-v4.2.3-linux-amd64.tar.gz.sha256sum
+          tar -xzf helm-v4.2.3-linux-amd64.tar.gz
+          sudo install linux-amd64/helm /usr/local/bin/helm
+          rm -rf linux-amd64 helm-v4.2.3-linux-amd64.tar.gz*
+      - name: Build matching Core and UI preview images
+        shell: bash
+        run: |
+          set -euo pipefail
+          core_version="$(node -p "require('./apps/core/package.json').version")"
+          core_version="${core_version%%+*}+wiki.${GITHUB_SHA}"
+          for component in core ui; do
+            cache_args=(--cache-from "type=gha,scope=container-${component}-main")
+            if [[ "$component" == "ui" ]]; then
+              cache_args+=(--cache-from "type=gha,scope=container-core-main")
+            fi
+            cache_args+=(--cache-from "type=gha,scope=container-${component}-preview-wiki")
+            cache_args+=(--cache-to "type=gha,mode=max,scope=container-${component}-preview-wiki")
+            docker buildx build --load --target "$component" \
+              --build-arg DEPLOYMENT_VERSION="$GITHUB_SHA" \
+              --build-arg ASMBLYR_CORE_VERSION="$core_version" \
+              --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+              --label org.opencontainers.image.revision="$GITHUB_SHA" \
+              --label org.opencontainers.image.licenses=MIT \
+              "${cache_args[@]}" \
+              --tag "asmblyr-collaborative-$component:preview" .
+          done
+      - name: Smoke-test split containers with disposable PostgreSQL
+        run: node scripts/test.mjs container-split asmblyr-collaborative-core:preview asmblyr-collaborative-ui:preview
+      - name: Validate Helm chart and routing
+        run: node scripts/chart-check.mjs
+      - name: Publish preview split images and Helm chart to GHCR
+        if: github.repository == 'Asmblyr/Collaborative'
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          chart_version="0.1.0-wiki.${GITHUB_RUN_NUMBER}"
+          trap 'docker logout ghcr.io; helm registry logout ghcr.io' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          printf '%s' "$GHCR_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for component in core ui; do
+            for tag in "preview-wiki" "sha-${GITHUB_SHA}"; do
+              image="$registry/collaborative-$component:$tag"
+              docker tag "asmblyr-collaborative-$component:preview" "$image"
+              docker push "$image"
+              echo "Published preview: \`$image\`" >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
+          mkdir -p /tmp/collaborative-chart
+          helm package deploy/helm/collaborative \
+            --version "$chart_version" \
+            --app-version "sha-${GITHUB_SHA}" \
+            --destination /tmp/collaborative-chart
+          helm push "/tmp/collaborative-chart/collaborative-$chart_version.tgz" "oci://$registry/charts"
+          {
+            echo "Published preview chart: \`oci://$registry/charts/collaborative --version $chart_version\`"
+            echo ""
+            echo "### Quick split Compose test"
+            echo "\`\`\`bash"
+            echo "ASMBLYR_CORE_IMAGE=$registry/collaborative-core:preview-wiki \\"
+            echo "ASMBLYR_UI_IMAGE=$registry/collaborative-ui:preview-wiki \\"
+            echo "ASMBLYR_ENV_FILE=.env \\"
+            echo "docker compose -f deploy/compose.yaml up"
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"

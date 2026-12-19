@@ -1,0 +1,11 @@
+{
+  "nav.title": "Wiki",
+  "settings.title": "Wiki",
+  "settings.description": "Knowledge base with spaces, revision history, and live data blocks powered by collections.",
+  "settings.maxContentChars.label": "Maximum page size (characters)",
+  "settings.maxContentChars.description": "Upper limit for a single Wiki page Markdown document.",
+  "settings.maxRevisionsPerPage.label": "Revision history depth",
+  "settings.maxRevisionsPerPage.description": "Maximum number of recent revisions retained per Wiki page.",
+  "settings.maxBlockRows.label": "Maximum rows per table block",
+  "settings.maxBlockRows.description": "Upper limit on records fetched by an embedded live table block."
+}
