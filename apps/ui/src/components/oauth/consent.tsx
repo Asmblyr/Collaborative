@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { Button } from "@asmblyr-collaborative/kit/ui/button";
 import { apiRequest } from "@/lib/api-request";
@@ -126,12 +125,12 @@ export function OAuthConsent({ details }: { details: ConsentDetails }) {
             </p>
             <p className="mt-1 break-all font-medium">{details.email}</p>
           </div>
-          <Link
+          <a
             href={`/login?reauth=1&next=${encodeURIComponent(`/oauth/interaction/${encodeURIComponent(details.uid)}`)}`}
             className="shrink-0 text-xs font-medium text-primary underline-offset-4 hover:underline"
           >
             {copy("Сменить аккаунт")}
-          </Link>
+          </a>
         </div>
         {details.allowed ? (
           <div className="space-y-3 text-sm">

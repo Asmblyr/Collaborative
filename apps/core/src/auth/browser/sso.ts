@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Knex } from "knex";
 import type { FileStorage } from "../../files/storage/types.js";
 import type { RuntimeSource } from "../../shared/runtime-source.js";
 import type { SsoService } from "../sso/service.js";
 import { parseSsoCallback, safeReturnTo, SsoError } from "../sso/input.js";
 import { credentialRateLimit } from "../rate-limit.js";
+import { AuthInputError, InvalidCredentialsError } from "../validation.js";
 import {
   cookieValue,
   requireBrowserOrigin,
@@ -13,6 +14,42 @@ import {
   type BrowserConfig,
 } from "./cookies.js";
 import { startBrowserSession } from "./sessions.js";
+
+interface BrowserSsoStartInput {
+  intent: "login" | "link";
+  returnTo: string;
+}
+
+function parseBrowserSsoStartBody(body: unknown): BrowserSsoStartInput {
+  if (body === undefined || body === null) {
+    return { intent: "login", returnTo: "/" };
+  }
+
+  if (typeof body !== "object" || Array.isArray(body)) {
+    throw new AuthInputError("SSO start request must be an object");
+  }
+
+  const record = body as Record<string, unknown>;
+  const allowedKeys = new Set(["intent", "next"]);
+  if (Object.keys(record).some((key) => !allowedKeys.has(key))) {
+    throw new AuthInputError("Unknown SSO start property");
+  }
+
+  const intent = record.intent ?? "login";
+  if (intent !== "login" && intent !== "link") {
+    throw new AuthInputError("SSO intent must be login or link");
+  }
+
+  if (record.next !== undefined && typeof record.next !== "string") {
+    throw new AuthInputError("SSO redirect target must be a string");
+  }
+
+  return {
+    intent,
+    returnTo:
+      intent === "link" ? "/settings?tab=security" : safeReturnTo(record.next),
+  };
+}
 
 export function registerBrowserSso(
   app: FastifyInstance,
@@ -42,6 +79,89 @@ export function registerBrowserSso(
         error instanceof SsoError ? error.code : "SSO_PROVIDER_UNAVAILABLE";
       return `${link ? "/settings?tab=security&" : "/login?"}sso=${encodeURIComponent(code)}`;
     };
+    const beginBrowserSso = async (
+      provider: string,
+      input: BrowserSsoStartInput,
+      request: FastifyRequest,
+      reply: FastifyReply,
+    ): Promise<string> => {
+      const browserToken = randomBytes(32).toString("base64url");
+      const result = await sso.start(
+        db(),
+        provider,
+        {
+          browserToken,
+          intent: input.intent,
+          returnTo: input.returnTo,
+          uiOrigin: config.origin,
+        },
+        request.headers.authorization,
+      );
+
+      const path = `/sign/sso/${provider}`;
+      setCookie(
+        reply,
+        config,
+        `${config.prefix}_sso_${provider}`,
+        browserToken,
+        600,
+        path,
+      );
+      setCookie(
+        reply,
+        config,
+        `${config.prefix}_sso_intent_${provider}`,
+        input.intent,
+        600,
+        path,
+      );
+
+      return result.authorizationUrl;
+    };
+
+    scope.post<{ Params: { provider: string } }>(
+      "/auth/browser/sso/:provider/start",
+      { preHandler: credentialRateLimit(60) },
+      async (request, reply) => {
+        requireBrowserOrigin(request, config);
+
+        const { provider } = request.params;
+        if (!sso.providers.some((entry) => entry.id === provider)) {
+          return reply.code(404).send();
+        }
+
+        const input = parseBrowserSsoStartBody(request.body);
+        reply
+          .header("Cache-Control", "no-store")
+          .header("Referrer-Policy", "no-referrer");
+
+        if (!database) {
+          throw Object.assign(new Error("Database unavailable"), {
+            statusCode: 503,
+          });
+        }
+
+        try {
+          const url = await beginBrowserSso(provider, input, request, reply);
+          return reply.send({ data: { url } });
+        } catch (error) {
+          if (
+            error instanceof SsoError ||
+            error instanceof InvalidCredentialsError
+          ) {
+            throw error;
+          }
+
+          return reply.code(503).send({
+            code: "SSO_PROVIDER_UNAVAILABLE",
+            message: "Sign-in provider is temporarily unavailable",
+            details: {},
+            requestId: request.id,
+          });
+        }
+      },
+    );
+
     scope.post<{ Params: { provider: string } }>(
       "/sign/sso/:provider",
       { preHandler: credentialRateLimit(60) },
@@ -57,36 +177,18 @@ export function registerBrowserSso(
           .header("Cache-Control", "no-store")
           .header("Referrer-Policy", "no-referrer");
         try {
-          const browserToken = randomBytes(32).toString("base64url");
-          const result = await sso.start(
-            db(),
+          const authorizationUrl = await beginBrowserSso(
             provider,
             {
-              browserToken,
               intent: link ? "link" : "login",
-              returnTo: safeReturnTo(form?.next),
-              uiOrigin: config.origin,
+              returnTo: link
+                ? "/settings?tab=security"
+                : safeReturnTo(form?.next),
             },
-            request.headers.authorization,
-          );
-          const path = `/sign/sso/${provider}`;
-          setCookie(
+            request,
             reply,
-            config,
-            `${config.prefix}_sso_${provider}`,
-            browserToken,
-            600,
-            path,
           );
-          setCookie(
-            reply,
-            config,
-            `${config.prefix}_sso_intent_${provider}`,
-            link ? "link" : "login",
-            600,
-            path,
-          );
-          return reply.redirect(result.authorizationUrl, 303);
+          return reply.redirect(authorizationUrl, 303);
         } catch (error) {
           return reply.redirect(failure(link, error), 303);
         }

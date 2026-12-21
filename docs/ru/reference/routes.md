@@ -1,6 +1,6 @@
 # Матрица HTTP-маршрутов
 
-Сгенерировано из Core и проверенного каталога доступа. 281 деклараций.
+Сгенерировано из Core и проверенного каталога доступа. 282 деклараций.
 
 Это описание границ; их исполнение проверяют интеграционные тесты. Динамические маршруты плагинов и внутренние endpoints oidc-provider не перечисляются отдельно.
 
@@ -28,6 +28,7 @@
 | `POST /auth/browser/logout` | Точный Origin AUTH_UI_URL; credential rate limits для входа. HttpOnly session cookie; выход идемпотентен, отзывает только текущую сессию. | `apps/core/src/auth/browser/routes.ts` |
 | `POST /auth/browser/passkeys/login` | Точный Origin AUTH_UI_URL; credential rate limits для входа. HttpOnly session cookie; выход идемпотентен, отзывает только текущую сессию. | `apps/core/src/auth/browser/routes.ts` |
 | `POST /auth/browser/passkeys/options` | Точный Origin AUTH_UI_URL; credential rate limits для входа. HttpOnly session cookie; выход идемпотентен, отзывает только текущую сессию. | `apps/core/src/auth/browser/routes.ts` |
+| `POST /auth/browser/sso/:provider/start` | Точный Origin AUTH_UI_URL; настроенный провайдер; для link необходима активная сессия. | `apps/core/src/auth/browser/sso.ts` |
 | `POST /auth/cli/authorize` | Активная человеческая сессия подтверждает одноразовый код PKCE S256 на 60 секунд для точного loopback callback. | `apps/core/src/auth/cli/routes.ts` |
 | `GET /auth/cli/config` | Публичное обнаружение CLI; только настроенный URL согласия, без credentials. | `apps/core/src/auth/cli/routes.ts` |
 | `POST /auth/cli/token` | Одноразовый код, PKCE verifier и точный callback. Только schema:read на 10 минут; действует лимит запросов. | `apps/core/src/auth/cli/routes.ts` |

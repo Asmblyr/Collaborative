@@ -89,6 +89,33 @@ export function browserAuthContract(key) {
       },
     };
   }
+  if (key === "POST /auth/browser/sso/:provider/start") {
+    return {
+      requestBody: {
+        content: json({
+          type: "object",
+          properties: {
+            intent: { enum: ["login", "link"] },
+            next: string,
+          },
+          additionalProperties: false,
+        }),
+      },
+      responses: {
+        200: {
+          description:
+            "URL для авторизации; browser proof хранится только в HttpOnly cookie",
+          headers: cookie,
+          content: json(
+            object({ data: object({ url: { ...string, format: "uri" } }) }),
+          ),
+        },
+        ...errors,
+        404: { description: "Провайдер не настроен" },
+        503: { description: "Провайдер входа временно недоступен" },
+      },
+    };
+  }
   if (key === "POST /sign/sso/:provider") {
     return {
       servers: publicOrigin,

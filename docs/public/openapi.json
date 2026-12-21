@@ -2032,6 +2032,107 @@
         "x-source": "apps/core/src/auth/browser/routes.ts"
       }
     },
+    "/auth/browser/sso/{provider}/start": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "post__auth_browser_sso_provider_start",
+        "summary": "POST /auth/browser/sso/:provider/start",
+        "description": "Exact AUTH_UI_URL Origin; configured provider; linking requires an active session.. Source: apps/core/src/auth/browser/sso.ts",
+        "security": [],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorization URL; browser proof stays only in an HttpOnly cookie",
+            "headers": {
+              "Set-Cookie": {
+                "description": "HttpOnly; SameSite=Lax; Secure on HTTPS. Name uses SESSION_COOKIE_PREFIX.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or browser proof"
+          },
+          "403": {
+            "description": "Origin does not match AUTH_UI_URL"
+          },
+          "404": {
+            "description": "Provider not configured"
+          },
+          "429": {
+            "description": "Attempt limit"
+          },
+          "503": {
+            "description": "Sign-in provider is temporarily unavailable"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/auth/browser/sso.ts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "intent": {
+                    "enum": [
+                      "login",
+                      "link"
+                    ]
+                  },
+                  "next": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/cli/authorize": {
       "post": {
         "tags": [

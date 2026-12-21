@@ -963,6 +963,10 @@
     "public": false,
     "access": "Активный пользователь, точный Origin AUTH_UI_URL; proof в HttpOnly cookie."
   },
+  "POST /auth/browser/sso/:provider/start": {
+    "public": true,
+    "access": "Точный Origin AUTH_UI_URL; настроенный провайдер; для link необходима активная сессия."
+  },
   "GET /connections/google/callback": {
     "public": true,
     "access": "Редирект результата; подключение требует активную сессию, одноразовые state и browser proof, совпадение владельца."

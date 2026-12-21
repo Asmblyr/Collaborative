@@ -98,6 +98,115 @@ test("Core owns SSO browser redirects, linking, login and replay protection", as
   }
 });
 
+test("JSON browser SSO start sets HttpOnly proof cookies and completes login and linking flows", async (t) => {
+  const db = knex({ client: "pg", connection: process.env.DATABASE_URL });
+  const fake = await fakeSsoProvider();
+  const app = createApp({
+    databaseUrl: process.env.DATABASE_URL,
+    logger: false,
+    sso: new SsoService([fake.provider], new SsoProtocol(fake.transport)),
+  });
+  const [user] = await db("asmblyr_users")
+    .insert({ email: `${randomUUID()}@example.test` })
+    .returning("id");
+  t.after(async () => {
+    await app.close();
+    await db("asmblyr_users").where({ id: user.id }).delete();
+    await db.destroy();
+  });
+
+  const session = await createBrowserSession(
+    db,
+    await issueUserTokens(db, user.id),
+  );
+  const unauthenticatedLink = await app.inject({
+    method: "POST",
+    url: "/api/auth/browser/sso/okkam/start",
+    headers: { origin },
+    payload: { intent: "link" },
+  });
+  assert.equal(unauthenticatedLink.statusCode, 401);
+
+  const linkStart = await app.inject({
+    method: "POST",
+    url: "/api/auth/browser/sso/okkam/start",
+    headers: {
+      origin,
+      "sec-fetch-site": "same-origin",
+      cookie: `asmblyr_session=${session}`,
+    },
+    payload: { intent: "link" },
+  });
+  assert.equal(linkStart.statusCode, 200, linkStart.body);
+  assert.equal(linkStart.headers["referrer-policy"], "no-referrer");
+  assert.equal(linkStart.headers["cache-control"], "no-store");
+  assert.deepEqual(Object.keys(linkStart.json().data), ["url"]);
+  const linkProofCookie = linkStart.cookies.find(
+    (entry) => entry.name === "asmblyr_sso_okkam",
+  );
+  assert.ok(linkProofCookie?.httpOnly);
+  assert.equal(linkProofCookie.sameSite, "Lax");
+  assert.equal(linkProofCookie.path, "/sign/sso/okkam");
+  const linkProof = linkStart.cookies
+    .map((entry) => `${entry.name}=${entry.value}`)
+    .join("; ");
+  const linkQuery = fake.authorize(
+    String(linkStart.json().data.url),
+    "json-browser-person",
+  );
+  const linkFinish = await app.inject({
+    method: "GET",
+    url: `/sign/sso/okkam/callback?${linkQuery}`,
+    headers: {
+      cookie: `asmblyr_session=${session}; ${linkProof}`,
+      "sec-fetch-site": "cross-site",
+    },
+  });
+  assert.equal(linkFinish.statusCode, 303, linkFinish.body);
+  assert.equal(
+    linkFinish.headers.location,
+    "/settings?tab=security&sso=SSO_LINKED",
+  );
+
+  // Cold-session login returning to an OAuth interaction route.
+  const loginStart = await app.inject({
+    method: "POST",
+    url: "/api/auth/browser/sso/okkam/start",
+    headers: { origin, "sec-fetch-site": "same-origin" },
+    payload: { intent: "login", next: "/oauth/interaction/uid-test" },
+  });
+  assert.equal(loginStart.statusCode, 200, loginStart.body);
+  const loginProof = loginStart.cookies
+    .map((entry) => `${entry.name}=${entry.value}`)
+    .join("; ");
+  const loginQuery = fake.authorize(
+    String(loginStart.json().data.url),
+    "json-browser-person",
+  );
+  const loginFinish = await app.inject({
+    method: "GET",
+    url: `/sign/sso/okkam/callback?${loginQuery}`,
+    headers: {
+      cookie: loginProof,
+      "sec-fetch-site": "cross-site",
+    },
+  });
+  assert.equal(loginFinish.statusCode, 303, loginFinish.body);
+  assert.equal(loginFinish.headers.location, "/oauth/interaction/uid-test");
+  assert.ok(
+    loginFinish.cookies.some(
+      (entry) => entry.name === "asmblyr_session" && entry.value,
+    ),
+  );
+
+  const replay = await app.inject({
+    method: "GET",
+    url: `/sign/sso/okkam/callback?${loginQuery}`,
+    headers: { cookie: loginProof },
+  });
+  assert.match(String(replay.headers.location), /sso=SSO_/);
+});
+
 test("Google start hides its proof and Core callback checks both browser and owner", async (t) => {
   const fixture = await googleWorkspaceFixture(t);
   const { app, db, owner, outsider } = fixture;
