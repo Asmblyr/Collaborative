@@ -9,7 +9,7 @@ export async function generateMetadata() {
   const copy = await getUiCopy();
   return {
     title: copy("Вход в приложение · Asmblyr"),
-    referrer: "no-referrer",
+    referrer: "same-origin",
   };
 }
 

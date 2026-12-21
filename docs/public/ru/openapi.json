@@ -2032,6 +2032,107 @@
         "x-source": "apps/core/src/auth/browser/routes.ts"
       }
     },
+    "/auth/browser/sso/{provider}/start": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "post__auth_browser_sso_provider_start",
+        "summary": "POST /auth/browser/sso/:provider/start",
+        "description": "Точный Origin AUTH_UI_URL; настроенный провайдер; для link необходима активная сессия.. Источник: apps/core/src/auth/browser/sso.ts",
+        "security": [],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "URL для авторизации; browser proof хранится только в HttpOnly cookie",
+            "headers": {
+              "Set-Cookie": {
+                "description": "HttpOnly; SameSite=Lax; Secure при HTTPS. Имя использует SESSION_COOKIE_PREFIX.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос"
+          },
+          "401": {
+            "description": "Данные входа или browser proof недействительны"
+          },
+          "403": {
+            "description": "Origin не совпадает с AUTH_UI_URL"
+          },
+          "404": {
+            "description": "Провайдер не настроен"
+          },
+          "429": {
+            "description": "Лимит попыток"
+          },
+          "503": {
+            "description": "Провайдер входа временно недоступен"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/auth/browser/sso.ts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "intent": {
+                    "enum": [
+                      "login",
+                      "link"
+                    ]
+                  },
+                  "next": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/cli/authorize": {
       "post": {
         "tags": [

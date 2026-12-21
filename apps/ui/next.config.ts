@@ -33,9 +33,15 @@ const nextConfig: NextConfig = {
       {
         source: "/oauth/:path*",
         headers: [
-          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Referrer-Policy", value: "same-origin" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+      {
+        source: "/login",
+        headers: [
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
       {

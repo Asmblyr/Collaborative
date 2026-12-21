@@ -1,6 +1,6 @@
 # HTTP route matrix
 
-Generated from Core and the reviewed access catalog. 281 declarations.
+Generated from Core and the reviewed access catalog. 282 declarations.
 
 This describes access boundaries; integration tests verify enforcement. Dynamic plugin routes and internal oidc-provider endpoints are not listed individually.
 
@@ -28,6 +28,7 @@ This describes access boundaries; integration tests verify enforcement. Dynamic 
 | `POST /auth/browser/logout` | Exact AUTH_UI_URL Origin; credential rate limits for sign-in. HttpOnly session cookie; logout is idempotent and revokes only the current session. | `apps/core/src/auth/browser/routes.ts` |
 | `POST /auth/browser/passkeys/login` | Exact AUTH_UI_URL Origin; credential rate limits for sign-in. HttpOnly session cookie; logout is idempotent and revokes only the current session. | `apps/core/src/auth/browser/routes.ts` |
 | `POST /auth/browser/passkeys/options` | Exact AUTH_UI_URL Origin; credential rate limits for sign-in. HttpOnly session cookie; logout is idempotent and revokes only the current session. | `apps/core/src/auth/browser/routes.ts` |
+| `POST /auth/browser/sso/:provider/start` | Exact AUTH_UI_URL Origin; configured provider; linking requires an active session. | `apps/core/src/auth/browser/sso.ts` |
 | `POST /auth/cli/authorize` | Active human session approves a 60-second one-use PKCE S256 code for an exact loopback callback. | `apps/core/src/auth/cli/routes.ts` |
 | `GET /auth/cli/config` | Public CLI discovery; configured admin consent URL only. No credential. | `apps/core/src/auth/cli/routes.ts` |
 | `POST /auth/cli/token` | One-use code + PKCE verifier + exact callback. Issues 10-minute schema:read access only; rate-limited. | `apps/core/src/auth/cli/routes.ts` |

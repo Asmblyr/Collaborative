@@ -94,16 +94,92 @@ export function clearSessionCookies(
   }
 }
 
+export type BrowserOriginRejectionReason =
+  | "origin_missing"
+  | "origin_null"
+  | "origin_mismatch"
+  | "cross_site";
+
+const KNOWN_FETCH_SITES = new Set([
+  "same-origin",
+  "same-site",
+  "cross-site",
+  "none",
+]);
+
+const KNOWN_FETCH_MODES = new Set([
+  "navigate",
+  "cors",
+  "same-origin",
+  "no-cors",
+  "websocket",
+]);
+
+function safeFetchHeader(
+  value: string | string[] | undefined,
+  allowed: ReadonlySet<string>,
+): string {
+  if (typeof value !== "string" || value.length === 0) {
+    return "absent";
+  }
+
+  return allowed.has(value) ? value : "other";
+}
+
+export function browserOriginRejectionReason(
+  request: Pick<FastifyRequest, "headers">,
+  config: Pick<BrowserConfig, "origin">,
+): BrowserOriginRejectionReason | null {
+  const origin = request.headers.origin;
+  const secFetchSite = request.headers["sec-fetch-site"];
+
+  if (typeof origin !== "string" || origin.length === 0) {
+    return "origin_missing";
+  }
+
+  if (origin === "null") {
+    return "origin_null";
+  }
+
+  if (origin !== config.origin) {
+    return "origin_mismatch";
+  }
+
+  if (secFetchSite === "cross-site") {
+    return "cross_site";
+  }
+
+  return null;
+}
+
 export function requireBrowserOrigin(
   request: FastifyRequest,
   config: BrowserConfig,
 ): void {
-  if (
-    request.headers.origin !== config.origin ||
-    request.headers["sec-fetch-site"] === "cross-site"
-  ) {
-    throw Object.assign(new Error("Forbidden origin"), { statusCode: 403 });
+  const reason = browserOriginRejectionReason(request, config);
+  if (!reason) {
+    return;
   }
+
+  request.log?.warn(
+    {
+      event: "auth.browser.origin_rejected",
+      reason,
+      method: request.method,
+      path: request.url.split("?")[0],
+      secFetchSite: safeFetchHeader(
+        request.headers["sec-fetch-site"],
+        KNOWN_FETCH_SITES,
+      ),
+      secFetchMode: safeFetchHeader(
+        request.headers["sec-fetch-mode"],
+        KNOWN_FETCH_MODES,
+      ),
+    },
+    "Rejected browser request with forbidden origin",
+  );
+
+  throw Object.assign(new Error("Forbidden origin"), { statusCode: 403 });
 }
 
 export function registerBrowserCookies(

@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link2 } from "lucide-react";
 import { Button } from "@asmblyr-collaborative/kit/ui/button";
 import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
 import { apiRequest } from "@/lib/api-request";
-import type { LinkedIdentity, LoginProvider } from "@/lib/sso";
+import {
+  ssoStartErrorMessage,
+  startBrowserSso,
+  type LinkedIdentity,
+  type LoginProvider,
+} from "@/lib/sso";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export function IdentitiesPanel({ providers }: { providers: LoginProvider[] }) {
@@ -31,6 +36,23 @@ export function IdentitiesPanel({ providers }: { providers: LoginProvider[] }) {
       active = false;
     };
   }, [copy]);
+
+  async function link(event: FormEvent<HTMLFormElement>, providerId: string) {
+    event.preventDefault();
+    if (pending) {
+      return;
+    }
+
+    setPending(true);
+    setError("");
+    try {
+      const url = await startBrowserSso(providerId, { intent: "link" });
+      window.location.assign(url);
+    } catch (cause) {
+      setError(ssoStartErrorMessage(cause));
+      setPending(false);
+    }
+  }
 
   async function unlink(id: string) {
     setPending(true);
@@ -128,6 +150,7 @@ export function IdentitiesPanel({ providers }: { providers: LoginProvider[] }) {
               <form
                 action={`/sign/sso/${id}`}
                 method="post"
+                onSubmit={(event) => void link(event, id)}
               >
                 <input
                   type="hidden"

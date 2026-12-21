@@ -189,6 +189,7 @@
   "Точный Origin AUTH_UI_URL; настроенный провайдер; для link необходима активная сессия.": "Exact AUTH_UI_URL Origin; configured provider; linking requires an active session.",
   "Перенаправление к провайдеру или на страницу ошибки; proof в HttpOnly cookie": "Redirect to provider or error page; proof in HttpOnly cookie",
   "Провайдер не настроен": "Provider not configured",
+  "Провайдер входа временно недоступен": "Sign-in provider is temporarily unavailable",
   "Одноразовые state/PKCE и browser proof; для link проверяется сессия владельца.": "One-time state/PKCE and browser proof; linking checks owner session.",
   "Активная человеческая сессия суперпользователя. Только разрешённые системные сущности и зарегистрированные пользовательские поля; встроенные колонки защищены": "Active human superuser. Allowed system entities and registered custom fields only; built-in columns protected",
   "Активный пользователь или сервисный аккаунт; схема ограничена доступными вызывающему коллекциями и полями, статические каталоги активных плагинов, без записей и defaults": "Active human or service account; schema limited to accessible collections/fields, static enabled-plugin catalogs, no records/defaults",
