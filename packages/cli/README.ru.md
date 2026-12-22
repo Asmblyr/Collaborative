@@ -6,13 +6,13 @@
 
 <!-- /languages -->
 
-Подключает TypeScript-проект к Collaborative и генерирует типы коллекций/плагинов
+Подключает TypeScript-проект к Quorum и генерирует типы коллекций/плагинов
 по доступу вошедшего пользователя. Нужен Node.js 22+. Установите CLI рядом с SDK:
 
 ```sh
-npm install @asmblyr/quorum-sdk@beta
-npm install --save-dev @asmblyr/quorum-cli@beta
-npx asm connect --url https://asmblyr.example.test
+npm install @asmblyr/quorum-sdk
+npm install --save-dev @asmblyr/quorum-cli
+npx asm connect --url https://quorum.example.test
 ```
 
 В репозитории соберите пакеты и используйте workspace-команду:

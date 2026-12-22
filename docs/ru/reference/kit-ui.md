@@ -99,20 +99,13 @@ import {
   SheetTitle,
   SheetBody,
 } from "@asmblyr/quorum-kit/ui/sheet";
-import {
-  Dialog,
-  AlertDialog,
-  useConfirm,
-} from "@asmblyr/quorum-kit/ui/dialog";
+import { Dialog, AlertDialog, useConfirm } from "@asmblyr/quorum-kit/ui/dialog";
 import { useToast } from "@asmblyr/quorum-kit/ui/toast";
 import { Tooltip } from "@asmblyr/quorum-kit/ui/tooltip";
 import { Skeleton } from "@asmblyr/quorum-kit/ui/skeleton";
 import { CopyButton } from "@asmblyr/quorum-kit/ui/copy-button";
 import { EmptyState } from "@asmblyr/quorum-kit/ui/empty-state";
-import {
-  usePluginRouter,
-  PluginLink,
-} from "@asmblyr/quorum-kit/ui/router";
+import { usePluginRouter, PluginLink } from "@asmblyr/quorum-kit/ui/router";
 
 function Incidents() {
   const router = usePluginRouter();

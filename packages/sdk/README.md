@@ -41,11 +41,11 @@ await client.users.saveExtension("user_profiles", { bio: "Hello" });
 
 Personal notifications use `client.notifications.list(options)`, `.read(id)`, `.readAll(input)`, and `.executeAction(id, actionId, inputs?)`. They require a human session; service keys cannot access an inbox. Core retains the latest 200 events per user.
 
-Install prereleases with the beta tag:
+Install the SDK and CLI:
 
 ```sh
-npm install @asmblyr/quorum-sdk@beta
-npm install --save-dev @asmblyr/quorum-cli@beta
+npm install @asmblyr/quorum-sdk
+npm install --save-dev @asmblyr/quorum-cli
 ```
 
 ```ts

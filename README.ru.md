@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/Asmblyr/quorum/actions/workflows/verify.yml"><img src="https://github.com/Asmblyr/quorum/actions/workflows/verify.yml/badge.svg?branch=main" alt="Сборка и проверки"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2447F9?labelColor=0D0E12" alt="Лицензия MIT"></a>
-  <a href="https://github.com/Asmblyr/quorum/releases"><img src="https://img.shields.io/badge/status-early%20beta-0E9F6E?labelColor=0D0E12" alt="Ранняя бета"></a>
+  <a href="https://github.com/Asmblyr/quorum/releases"><img src="https://img.shields.io/github/v/release/Asmblyr/quorum?color=0E9F6E&labelColor=0D0E12" alt="Последний релиз"></a>
   <a href="deploy/README.ru.md"><img src="https://img.shields.io/badge/PostgreSQL-17%2B-5B7CFF?labelColor=0D0E12" alt="PostgreSQL 17+"></a>
 </p>
 
@@ -91,7 +91,7 @@ Quorum — открытое рабочее пространство для ко�
 
 ## Быстрый старт
 
-> **Ранняя бета:** Одна установка рассчитана на одну команду. Перед внедрением
+> **Релиз 0.x:** Одна установка рассчитана на одну команду. Перед внедрением
 > изучите [возможности и текущие ограничения](docs/ru/guide/features.md).
 > Рабочие пространства группируют коллекции и не изолируют арендаторов;
 > коллекции моделируются в Quorum и не импортируются автоматически из
@@ -141,8 +141,8 @@ HTTP API и типизированный TypeScript SDK работают по т
 позволяет собирать собственные расширения.
 
 ```sh
-npm install @asmblyr/quorum-sdk@beta
-npm install --save-dev @asmblyr/quorum-cli@beta
+npm install @asmblyr/quorum-sdk
+npm install --save-dev @asmblyr/quorum-cli
 ```
 
 ```ts

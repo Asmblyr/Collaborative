@@ -57,11 +57,11 @@ await client.users.saveExtension("user_profiles", { bio: "Hello" });
 требуют человеческой сессии; сервисные ключи не дают доступ к личным входящим.
 Core хранит последние 200 событий пользователя.
 
-Предварительная версия устанавливается с тегом `beta`:
+Установите SDK и CLI:
 
 ```sh
-npm install @asmblyr/quorum-sdk@beta
-npm install --save-dev @asmblyr/quorum-cli@beta
+npm install @asmblyr/quorum-sdk
+npm install --save-dev @asmblyr/quorum-cli
 ```
 
 ```ts

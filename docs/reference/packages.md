@@ -2,7 +2,7 @@
 
 # SDK packages
 
-Four MIT packages are available on npm at version `0.1.0-beta.2`:
+Four MIT packages are available on npm at version `0.1.0`:
 
 | Package                     | Purpose                                                                    | Included files          |
 | --------------------------- | -------------------------------------------------------------------------- | ----------------------- |
@@ -13,8 +13,8 @@ Four MIT packages are available on npm at version `0.1.0-beta.2`:
 
 Each archive also includes package metadata, README and MIT license. Explicit
 file allowlists exclude tests, local configuration and intermediate work.
-Install the preview with the `beta` tag. The initial beta also appears under
-`latest`; this does not indicate a stable release.
+Regular `0.x.y` releases publish under the default `latest` dist-tag; optional
+prereleases (`-rc.N` / `-beta.N`) publish under `next` or `beta`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -33,8 +33,8 @@ access is needed to install external dependencies. Verify CI runs this check.
 A consumer can use:
 
 ```sh
-npm install @asmblyr/quorum-sdk@beta
-npm install --save-dev @asmblyr/quorum-cli@beta
+npm install @asmblyr/quorum-sdk
+npm install --save-dev @asmblyr/quorum-cli
 npx asm connect --url https://quorum.example.test
 npx asm generate
 npx asm schema check --offline
@@ -50,9 +50,10 @@ TypeScript; it does not require a custom compiler or build plugin.
 ## Release procedure
 
 Publication is a separate maintainer action. Run repository checks and builds,
-review the packed contents and publish `contracts`, then `sdk`/`kit`, then `cli`
-with the `beta` dist-tag. Update all four versions together and refresh the lockfile
-before packing. Do not publish a beta as `latest`.
+review the packed contents and publish `contracts`, then `sdk`/`kit`, then `cli`.
+Keep all four versions in lockstep and refresh the lockfile before packing.
+Regular SemVer releases (`X.Y.Z`) publish under `latest`; prereleases (`-rc.N` /
+`-beta.N`) publish under `next` / `beta` so they never overwrite `latest`.
 
 For automated npm releases, either configure an organization-scoped npm granular
 access token as the `NPM_TOKEN` GitHub Actions secret (covering all current and

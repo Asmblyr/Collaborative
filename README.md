@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/Asmblyr/quorum/actions/workflows/verify.yml"><img src="https://github.com/Asmblyr/quorum/actions/workflows/verify.yml/badge.svg?branch=main" alt="Build and checks"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2447F9?labelColor=0D0E12" alt="MIT license"></a>
-  <a href="https://github.com/Asmblyr/quorum/releases"><img src="https://img.shields.io/badge/status-early%20beta-0E9F6E?labelColor=0D0E12" alt="Early beta"></a>
+  <a href="https://github.com/Asmblyr/quorum/releases"><img src="https://img.shields.io/github/v/release/Asmblyr/quorum?color=0E9F6E&labelColor=0D0E12" alt="Latest release"></a>
   <a href="deploy/README.md"><img src="https://img.shields.io/badge/PostgreSQL-17%2B-5B7CFF?labelColor=0D0E12" alt="PostgreSQL 17+"></a>
 </p>
 
@@ -91,7 +91,7 @@ These are examples of schemas you can model in Quorum rather than fixed template
 
 ## Quick start
 
-> **Early beta:** Each installation is intended for one team. Review the
+> **0.x release:** Each installation is intended for one team. Review the
 > [feature map and current limits](docs/guide/features.md) before adopting Quorum
 > in production. Workspaces organize collections and do not provide tenant
 > isolation; collections are modeled inside Quorum rather than auto-imported from
@@ -139,8 +139,8 @@ Use the HTTP API and typed TypeScript SDK under the exact same access policies a
 the UI, generate types with the CLI, or build extensions with Plugin Kit.
 
 ```sh
-npm install @asmblyr/quorum-sdk@beta
-npm install --save-dev @asmblyr/quorum-cli@beta
+npm install @asmblyr/quorum-sdk
+npm install --save-dev @asmblyr/quorum-cli
 ```
 
 ```ts
