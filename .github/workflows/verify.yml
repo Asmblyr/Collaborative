@@ -81,6 +81,7 @@ jobs:
         run: >-
           pnpm --filter @asmblyr/quorum-sdk test &&
           pnpm --filter @asmblyr/quorum-cli test &&
+          node --test scripts/container/push-chart.test.mjs &&
           node scripts/test.mjs core-unit &&
           node scripts/test.mjs ui-unit
 
