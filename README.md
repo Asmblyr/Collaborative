@@ -107,14 +107,14 @@ matching Core and UI containers:
 cp deploy/env.example /private/quorum.env
 # Set DATABASE_URL, ASMBLYR_SETUP_TOKEN (32+ chars), AUTH_UI_URL, and SECRETS_LOCAL_KEY
 
-export ASMBLYR_CORE_IMAGE=ghcr.io/asmblyr/collaborative-core:edge
-export ASMBLYR_UI_IMAGE=ghcr.io/asmblyr/collaborative-ui:edge
+export ASMBLYR_CORE_IMAGE=ghcr.io/asmblyr/quorum-core:edge
+export ASMBLYR_UI_IMAGE=ghcr.io/asmblyr/quorum-ui:edge
 export ASMBLYR_ENV_FILE=/private/quorum.env
 docker compose -f deploy/compose.yaml up -d --wait
 ```
 
 Open `http://localhost:3000/setup` to create the first administrator. For pinned
-release digests and **Kubernetes / Helm** (`oci://ghcr.io/asmblyr/charts/collaborative`),
+release digests and **Kubernetes / Helm** (`oci://ghcr.io/asmblyr/charts/quorum`),
 see the [deployment guide](deploy/README.md).
 
 ### Run from source

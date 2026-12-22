@@ -72,15 +72,15 @@ try {
 
     if (!$SkipBuild) {
         foreach ($taskComponent in @('core', 'ui')) {
-            & docker --context desktop-linux build --platform linux/amd64 --provenance=false --target $taskComponent --build-arg "DEPLOYMENT_VERSION=$ImageTag" -t "collaborative-${taskComponent}:$ImageTag" .
+            & docker --context desktop-linux build --platform linux/amd64 --provenance=false --target $taskComponent --build-arg "DEPLOYMENT_VERSION=$ImageTag" -t "quorum-${taskComponent}:$ImageTag" .
             if ($LASTEXITCODE) { throw "Image build failed: $taskComponent" }
         }
     }
-    $taskImages = & (Join-Path $PSScriptRoot 'Install-LocalKubernetesImages.ps1') -Images @("collaborative-core:$ImageTag", "collaborative-ui:$ImageTag")
+    $taskImages = & (Join-Path $PSScriptRoot 'Install-LocalKubernetesImages.ps1') -Images @("quorum-core:$ImageTag", "quorum-ui:$ImageTag")
     $taskValues = @{
         images = @{
-            core = @{ repository = 'docker.io/library/collaborative-core'; digest = ($taskImages["collaborative-core:$ImageTag"] -split '@')[1] }
-            ui = @{ repository = 'docker.io/library/collaborative-ui'; digest = ($taskImages["collaborative-ui:$ImageTag"] -split '@')[1] }
+            core = @{ repository = 'docker.io/library/quorum-core'; digest = ($taskImages["quorum-core:$ImageTag"] -split '@')[1] }
+            ui = @{ repository = 'docker.io/library/quorum-ui'; digest = ($taskImages["quorum-ui:$ImageTag"] -split '@')[1] }
         }
         publicUrl = $PublicUrl
         publicUrlAliases = @(if ($PublicUrl -eq 'http://collaborative.asmblyr.localhost') { 'http://collaborative.localhost' })
@@ -99,14 +99,14 @@ try {
     New-Item -ItemType Directory -Force $taskOutput | Out-Null
     $taskValuesPath = Join-Path $taskOutput 'values.json'
     $taskValues | ConvertTo-Json -Depth 20 | Set-Content -Encoding utf8 $taskValuesPath
-    & $Helm upgrade --install local deploy/helm/collaborative --kube-context docker-desktop --namespace $taskNamespace --values $taskValuesPath --wait --timeout 5m
-    if ($LASTEXITCODE) { throw 'Collaborative did not become ready. Inspect events; credentials and data are preserved.' }
+    & $Helm upgrade --install local deploy/helm/quorum --kube-context docker-desktop --namespace $taskNamespace --values $taskValuesPath --wait --timeout 5m
+    if ($LASTEXITCODE) { throw 'Quorum did not become ready. Inspect events; credentials and data are preserved.' }
     if ($PublicUrl -eq 'http://collaborative.asmblyr.localhost') {
         # Keep old browser bookmarks usable without copying credentials between hosts.
         Invoke-Kubectl apply -f deploy/local/kubernetes/legacy-address.yaml | Out-Host
     } else {
         Invoke-Kubectl delete -f deploy/local/kubernetes/legacy-address.yaml --ignore-not-found | Out-Host
     }
-    Write-Host "Collaborative: $PublicUrl"
+    Write-Host "Quorum: $PublicUrl"
 }
 finally { Pop-Location }

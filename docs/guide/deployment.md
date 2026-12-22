@@ -5,8 +5,8 @@
 For local development, start with [first-time setup](./getting-started.md).
 The primary distribution uses separate Core and UI images from the same commit;
 PostgreSQL 17+ and S3-compatible storage are connected separately. Images are
-published as `ghcr.io/asmblyr/collaborative-core` and
-`ghcr.io/asmblyr/collaborative-ui`; pin both to the same release and their
+published as `ghcr.io/asmblyr/quorum-core` and
+`ghcr.io/asmblyr/quorum-ui`; pin both to the same release and their
 respective digests. Each installation serves one team; a workspace is not a tenant.
 
 | Scenario                                       | Start here                                                                                                                                                                          |
@@ -38,7 +38,7 @@ The main settings are:
   provider-specific settings. The operator creates the bucket.
 - `OPENAI_API_KEY` and `OPENAI_API_MODEL` enable the optional assistant unless
   `ASSISTANT_ENABLED` is `false`.
-- `OAUTH_ISSUER_URL` and `OAUTH_KEYS_FILE` configure Collaborative as an OAuth
+- `OAUTH_ISSUER_URL` and `OAUTH_KEYS_FILE` configure Quorum as an OAuth
   provider. Generate signing keys separately and preserve them across upgrades.
 
 Values and limits are documented in the environment templates and the guides for

@@ -1,4 +1,4 @@
-# Deploying Collaborative
+# Deploying Quorum
 
 <!-- languages -->
 
@@ -13,16 +13,16 @@ Production uses matching Core and UI images from one commit. Connect PostgreSQL 
 Build both targets from one checkout with the same build identifier:
 
 ```sh
-docker build --target core --build-arg DEPLOYMENT_VERSION=local -t collaborative-core:local .
-docker build --target ui --build-arg DEPLOYMENT_VERSION=local -t collaborative-ui:local .
+docker build --target core --build-arg DEPLOYMENT_VERSION=local -t quorum-core:local .
+docker build --target ui --build-arg DEPLOYMENT_VERSION=local -t quorum-ui:local .
 ```
 
 Copy deploy/env.example to a private file outside the repository. Set DATABASE_URL, a random ASMBLYR_SETUP_TOKEN of at least 32 characters, the public AUTH_UI_URL origin, and SECRETS_LOCAL_KEY as described in [connections](../docs/features/connections.md). Configure S3 through admin settings or env; the bucket must already exist.
 
 ```sh
-export ASMBLYR_CORE_IMAGE=collaborative-core:local
-export ASMBLYR_UI_IMAGE=collaborative-ui:local
-export ASMBLYR_ENV_FILE=/private/collaborative.env
+export ASMBLYR_CORE_IMAGE=quorum-core:local
+export ASMBLYR_UI_IMAGE=quorum-ui:local
+export ASMBLYR_ENV_FILE=/private/quorum.env
 docker compose -f deploy/compose.yaml up -d --wait
 ```
 
@@ -36,21 +36,21 @@ The optional Core `SESSION_COOKIE_DOMAIN` (`sessionCookieDomain` in Helm) shares
 
 ## Kubernetes and Helm
 
-The [chart](helm/collaborative) creates two Deployments, two ClusterIP Services, optional Ingress, and a migration Job, all scoped to the release namespace. It creates no database, bucket, CRDs, cluster roles, ingress controller, or cert-manager.
+The [chart](helm/quorum) creates two Deployments, two ClusterIP Services, optional Ingress, and a migration Job, all scoped to the release namespace. It creates no database, bucket, CRDs, cluster roles, ingress controller, or cert-manager.
 
-Prepare the namespace and a collaborative-core Secret with Core parameters from deploy/env.example. The Secret and external database must exist before Helm: migrations run as a pre-install/upgrade hook.
+Prepare the namespace and a quorum-core Secret with Core parameters from deploy/env.example. The Secret and external database must exist before Helm: migrations run as a pre-install/upgrade hook.
 
 Example private values:
 
 ```yaml
 publicUrl: https://admin.example.com
-existingSecret: collaborative-core
+existingSecret: quorum-core
 images:
   core:
-    repository: ghcr.io/asmblyr/collaborative-core
+    repository: ghcr.io/asmblyr/quorum-core
     digest: sha256:REPLACE_WITH_VERIFIED_CORE_DIGEST
   ui:
-    repository: ghcr.io/asmblyr/collaborative-ui
+    repository: ghcr.io/asmblyr/quorum-ui
     digest: sha256:REPLACE_WITH_VERIFIED_UI_DIGEST
 ingress:
   enabled: true
@@ -63,8 +63,8 @@ ui:
 ```
 
 ```sh
-helm upgrade --install collaborative deploy/helm/collaborative \
-  --namespace collaborative --values /private/collaborative-values.yaml \
+helm upgrade --install quorum deploy/helm/quorum \
+  --namespace quorum --values /private/quorum-values.yaml \
   --wait --timeout 10m
 ```
 
@@ -88,13 +88,13 @@ Mount OAuth signing keys and other Core files from precreated Secrets. Each key 
 ```yaml
 coreSecretFiles:
   - name: oauth
-    secretName: collaborative-oauth
+    secretName: quorum-oauth
 coreEnv:
   OAUTH_ISSUER_URL: https://admin.example.com/oauth
   OAUTH_KEYS_FILE: /run/secrets/oauth/keys.json
 ```
 
-Here collaborative-oauth contains keys.json. See [operations](../docs/development/operations.md) for key creation. Files mount read-only into Core/migrations, never UI. Roll out Core after env/key changes; replicas need identical settings. Compose can mount equivalent files with a private volumes override for Core/migrations.
+Here quorum-oauth contains keys.json. See [operations](../docs/development/operations.md) for key creation. Files mount read-only into Core/migrations, never UI. Roll out Core after env/key changes; replicas need identical settings. Compose can mount equivalent files with a private volumes override for Core/migrations.
 
 Core probes: /health for process liveness and /ready for database/migrations. UI /healthz is database-independent. Containers run nonroot, without service-account tokens, and with read-only root filesystems. Bounded emptyDir volumes hold temporary files/UI cache. Configure component resources independently.
 
@@ -112,16 +112,16 @@ Back up PostgreSQL before upgrading. Migrations must remain compatible with old 
 
 GitHub Actions checks code, builds two images, tests them against disposable PostgreSQL, and validates Helm. Successful main/release-tag workflows publish:
 
-- ghcr.io/asmblyr/collaborative-core
-- ghcr.io/asmblyr/collaborative-ui
-- oci://ghcr.io/asmblyr/charts/collaborative
+- ghcr.io/asmblyr/quorum-core
+- ghcr.io/asmblyr/quorum-ui
+- oci://ghcr.io/asmblyr/charts/quorum
 
-Images use sha-&lt;commit&gt;, edge for main, and versions for v\* tags. Main charts use 0.1.0-edge.&lt;run-number&gt;; release charts use the Git-tag version. [GitHub Releases](https://github.com/Asmblyr/quorum/releases) lists artifact versions/digests.
+Images use sha-&lt;commit&gt;, edge for main, and versions for v\* tags. Main charts use 0.2.0-edge.&lt;run-number&gt;; release charts use the Git-tag version. [GitHub Releases](https://github.com/Asmblyr/quorum/releases) lists artifact versions/digests.
 
 Build unpublished changes locally and install the repository chart. CI does not deploy servers.
 
 ```sh
-node scripts/test.mjs container-split collaborative-core:local collaborative-ui:local
+node scripts/test.mjs container-split quorum-core:local quorum-ui:local
 node scripts/chart-check.mjs
 ```
 

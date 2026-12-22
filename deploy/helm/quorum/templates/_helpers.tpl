@@ -1,15 +1,15 @@
-{{- define "collaborative.name" -}}
-{{- printf "%s-collaborative" .Release.Name | trunc 48 | trimSuffix "-" -}}
+{{- define "quorum.name" -}}
+{{- printf "%s-quorum" .Release.Name | trunc 48 | trimSuffix "-" -}}
 {{- end -}}
 
-{{- define "collaborative.labels" -}}
-app.kubernetes.io/name: collaborative
+{{- define "quorum.labels" -}}
+app.kubernetes.io/name: quorum
 app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | quote }}
 {{- end -}}
 
-{{- define "collaborative.image" -}}
+{{- define "quorum.image" -}}
 {{- $image := index .root.Values.images .component -}}
 {{- if $image.digest -}}
 {{ printf "%s@%s" $image.repository $image.digest }}
@@ -18,7 +18,7 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | quote }}
 {{- end -}}
 {{- end -}}
 
-{{- define "collaborative.coreEnv" -}}
+{{- define "quorum.coreEnv" -}}
 - name: AUTH_UI_URL
   value: {{ required "publicUrl is required" .Values.publicUrl | trimSuffix "/" | quote }}
 - name: SESSION_COOKIE_PREFIX
@@ -42,7 +42,7 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | quote }}
 {{- end }}
 {{- end -}}
 
-{{- define "collaborative.secretMounts" -}}
+{{- define "quorum.secretMounts" -}}
 {{- range .Values.coreSecretFiles }}
 - name: secret-{{ .name }}
   mountPath: /run/secrets/{{ .name }}
@@ -50,7 +50,7 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | quote }}
 {{- end }}
 {{- end -}}
 
-{{- define "collaborative.secretVolumes" -}}
+{{- define "quorum.secretVolumes" -}}
 {{- range .Values.coreSecretFiles }}
 - name: secret-{{ .name }}
   secret:

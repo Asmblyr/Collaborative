@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-const chart = "deploy/helm/collaborative";
+const chart = "deploy/helm/quorum";
 const values = [
   "--set",
   "image.tag=verify",
@@ -34,16 +34,14 @@ const yaml = helm("template", "verify", chart, ...values);
 const documents = yaml.split(/^---$/m);
 const deployments = documents.filter((entry) => /kind: Deployment/.test(entry));
 assert.equal(deployments.length, 2);
-const ui = deployments.find((entry) =>
-  /name: verify-collaborative-ui/.test(entry),
-);
+const ui = deployments.find((entry) => /name: verify-quorum-ui/.test(entry));
 assert.ok(ui);
 assert.doesNotMatch(
   ui,
   /private-core|private-oauth|secret-oauth|DATABASE_URL|SECRETS_LOCAL_KEY|ASMBLYR_SETUP_TOKEN|SESSION_COOKIE_DOMAIN|envFrom/,
 );
 const core = deployments.find((entry) =>
-  /name: verify-collaborative-core/.test(entry),
+  /name: verify-quorum-core/.test(entry),
 );
 const migration = documents.find((entry) => /kind: Job/.test(entry));
 assert.match(core, /name: SESSION_COOKIE_DOMAIN\s+value: "example.test"/);
@@ -73,11 +71,11 @@ for (const path of [
 ]) {
   // Inspect the backend before the next path rather than just checking that a path exists.
   const route = ingress.split(`- path: ${path}\n`)[1]?.split("- path:")[0];
-  assert.match(route ?? "", /name: verify-collaborative-core/);
+  assert.match(route ?? "", /name: verify-quorum-core/);
 }
 assert.match(
   ingress.split("- path: /oauth/interaction\n")[1]?.split("- path:")[0] ?? "",
-  /name: verify-collaborative-ui/,
+  /name: verify-quorum-ui/,
 );
 assert.match(yaml, /helm.sh\/hook: pre-install,pre-upgrade/);
 assert.throws(() =>

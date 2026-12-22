@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 tags=("sha-${GITHUB_SHA}")
-version="0.1.0-edge.${GITHUB_RUN_NUMBER}"
+version="0.2.0-edge.${GITHUB_RUN_NUMBER}"
 if [[ "$GITHUB_REF" == refs/heads/main ]]; then
   tags+=(edge)
 elif [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then
@@ -18,18 +18,18 @@ printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --pa
 printf '%s' "$GHCR_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 for component in core ui; do
   for tag in "${tags[@]}"; do
-    image="$registry/collaborative-$component:$tag"
-    docker tag "asmblyr-collaborative-$component:ci" "$image"
+    image="$registry/quorum-$component:$tag"
+    docker tag "asmblyr-quorum-$component:ci" "$image"
     docker push "$image"
     echo "Published: \`$image\`" >> "$GITHUB_STEP_SUMMARY"
   done
 done
-mkdir -p /tmp/collaborative-chart
-helm package deploy/helm/collaborative --version "$version" --app-version "sha-$GITHUB_SHA" --destination /tmp/collaborative-chart
+mkdir -p /tmp/quorum-chart
+helm package deploy/helm/quorum --version "$version" --app-version "sha-$GITHUB_SHA" --destination /tmp/quorum-chart
 node scripts/container/push-chart.mjs \
-  "/tmp/collaborative-chart/collaborative-$version.tgz" \
+  "/tmp/quorum-chart/quorum-$version.tgz" \
   "ghcr.io" \
   "$owner/charts" \
-  "collaborative" \
+  "quorum" \
   "$version"
-echo "Chart: \`oci://$registry/charts/collaborative --version $version\`" >> "$GITHUB_STEP_SUMMARY"
+echo "Chart: \`oci://$registry/charts/quorum --version $version\`" >> "$GITHUB_STEP_SUMMARY"

@@ -3,9 +3,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "collaborative.name" $ }}-{{ $component }}
+  name: {{ include "quorum.name" $ }}-{{ $component }}
   labels:
-    {{- include "collaborative.labels" $ | nindent 4 }}
+    {{- include "quorum.labels" $ | nindent 4 }}
 spec:
   type: ClusterIP
   selector:

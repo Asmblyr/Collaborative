@@ -2,9 +2,9 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ include "collaborative.name" . }}
+  name: {{ include "quorum.name" . }}
   labels:
-    {{- include "collaborative.labels" . | nindent 4 }}
+    {{- include "quorum.labels" . | nindent 4 }}
   annotations:
     {{- toYaml .Values.ingress.annotations | nindent 4 }}
 spec:
@@ -26,7 +26,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: {{ include "collaborative.name" $ }}-core
+                name: {{ include "quorum.name" $ }}-core
                 port: { number: 3001 }
           {{- end }}
           {{- range $path := list "/oauth/interaction" "/" }}
@@ -34,7 +34,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: {{ include "collaborative.name" $ }}-ui
+                name: {{ include "quorum.name" $ }}-ui
                 port: { number: 3000 }
           {{- end }}
 {{- end }}

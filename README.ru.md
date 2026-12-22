@@ -107,15 +107,15 @@ Quorum — открытое рабочее пространство для ко�
 cp deploy/env.example /private/quorum.env
 # Укажите DATABASE_URL, ASMBLYR_SETUP_TOKEN (от 32 символов), AUTH_UI_URL и SECRETS_LOCAL_KEY
 
-export ASMBLYR_CORE_IMAGE=ghcr.io/asmblyr/collaborative-core:edge
-export ASMBLYR_UI_IMAGE=ghcr.io/asmblyr/collaborative-ui:edge
+export ASMBLYR_CORE_IMAGE=ghcr.io/asmblyr/quorum-core:edge
+export ASMBLYR_UI_IMAGE=ghcr.io/asmblyr/quorum-ui:edge
 export ASMBLYR_ENV_FILE=/private/quorum.env
 docker compose -f deploy/compose.yaml up -d --wait
 ```
 
 Откройте `http://localhost:3000/setup`, чтобы создать первого администратора.
 Для закрепления релизных digest-ов и запуска в **Kubernetes / Helm**
-(`oci://ghcr.io/asmblyr/charts/collaborative`) смотрите
+(`oci://ghcr.io/asmblyr/charts/quorum`) смотрите
 [руководство по развёртыванию](deploy/README.ru.md).
 
 ### Запуск из исходников
