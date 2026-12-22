@@ -5,10 +5,8 @@
 <!-- /languages -->
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/quorum-logo-dark.svg">
-    <img src="docs/assets/brand/quorum-logo-light.svg" alt="Quorum от Asmblyr" width="380">
-  </picture>
+  <img src="docs/assets/brand/quorum-logo-dark.svg#gh-dark-mode-only" alt="Quorum от Asmblyr" width="380">
+  <img src="docs/assets/brand/quorum-logo-light.svg#gh-light-mode-only" alt="Quorum от Asmblyr" width="380">
 </p>
 
 <p align="center">
@@ -40,10 +38,8 @@ Quorum — открытое рабочее пространство для ко�
 Интерфейс и документация нативно поддерживаются на **русском** и **английском** языках.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/requests-table-dark.ru.png">
-    <img src="docs/assets/screenshots/requests-table-light.ru.png" alt="Общая таблица заявок в Quorum: статусы, связанные клиенты, живое присутствие, фильтры и сохранённые виды">
-  </picture>
+  <img src="docs/assets/screenshots/requests-table-dark.ru.png#gh-dark-mode-only" alt="Общая таблица заявок в Quorum: статусы, связанные клиенты, живое присутствие, фильтры и сохранённые виды">
+  <img src="docs/assets/screenshots/requests-table-light.ru.png#gh-light-mode-only" alt="Общая таблица заявок в Quorum: статусы, связанные клиенты, живое присутствие, фильтры и сохранённые виды">
 </p>
 
 <p align="center"><em>Общая очередь заявок в Quorum (тема Cobalt, вымышленные демо-данные).</em></p>
@@ -71,10 +67,8 @@ Quorum — открытое рабочее пространство для ко�
   полей, карточными панелями и серверными маршрутами H3 v2.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/request-record-dark.ru.png">
-    <img src="docs/assets/screenshots/request-record-light.ru.png" alt="Карточка записи в Quorum рядом с таблицей: живая блокировка поля, форма редактирования, история изменений и обсуждение">
-  </picture>
+  <img src="docs/assets/screenshots/request-record-dark.ru.png#gh-dark-mode-only" alt="Карточка записи в Quorum рядом с таблицей: живая блокировка поля, форма редактирования, история изменений и обсуждение">
+  <img src="docs/assets/screenshots/request-record-light.ru.png#gh-light-mode-only" alt="Карточка записи в Quorum рядом с таблицей: живая блокировка поля, форма редактирования, история изменений и обсуждение">
 </p>
 
 <p align="center"><em>Карточка записи рядом с таблицей: присутствие коллег, блокировка редактируемого поля, история и обсуждение.</em></p>
