@@ -4,12 +4,12 @@
 
 Connect a TypeScript project to an Asmblyr installation and generate collection
 and plugin types from the access available to the signed-in user. Node.js 22+.
-Install the preview CLI alongside the SDK:
+Install the CLI alongside the SDK:
 
 ```sh
-npm install @asmblyr/quorum-sdk@beta
-npm install --save-dev @asmblyr/quorum-cli@beta
-npx asm connect --url https://asmblyr.example.test
+npm install @asmblyr/quorum-sdk
+npm install --save-dev @asmblyr/quorum-cli
+npx asm connect --url https://quorum.example.test
 ```
 
 From this repository, build the packages and use the workspace command:

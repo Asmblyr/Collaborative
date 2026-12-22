@@ -1,4 +1,4 @@
-name: Publish beta packages
+name: Publish packages
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: npm-beta-publication
+  group: npm-package-publication
   cancel-in-progress: false
 
 jobs:
@@ -67,12 +67,17 @@ jobs:
             names.map(async (name) => JSON.parse(await readFile(`packages/${name}/package.json`, 'utf8'))),
           );
           const version = metadata[0].version;
+          const semverMatch = /^\d+\.\d+\.\d+(?:-([a-z]+)\.\d+)?$/.exec(version);
           if (
-            !/^\d+\.\d+\.\d+-beta\.\d+$/.test(version) ||
+            !semverMatch ||
             metadata.some((item, index) => item.private || item.version !== version || item.name !== `@asmblyr/quorum-${names[index]}`)
           ) {
-            throw new Error('All release packages must be public @asmblyr/quorum-* packages sharing an explicit beta version');
+            throw new Error('All release packages must be public @asmblyr/quorum-* packages sharing one SemVer version');
           }
+
+          const prerelease = semverMatch[1];
+          const distTag = prerelease ? (prerelease === 'beta' ? 'beta' : 'next') : 'latest';
+          console.log(`Publishing @asmblyr/quorum-*@${version} under dist-tag "${distTag}"`);
 
           const token = process.env.NPM_TOKEN?.trim() ?? '';
           const userconfig = token ? path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'npm-publish.npmrc') : null;
@@ -88,7 +93,7 @@ jobs:
                 '--access',
                 'public',
                 '--tag',
-                'beta',
+                distTag,
                 '--provenance',
               ];
               if (userconfig) {
