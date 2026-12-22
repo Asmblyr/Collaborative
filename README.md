@@ -5,10 +5,8 @@
 <!-- /languages -->
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/quorum-logo-dark.svg">
-    <img src="docs/assets/brand/quorum-logo-light.svg" alt="Quorum by Asmblyr" width="380">
-  </picture>
+  <img src="docs/assets/brand/quorum-logo-dark.svg#gh-dark-mode-only" alt="Quorum by Asmblyr" width="380">
+  <img src="docs/assets/brand/quorum-logo-light.svg#gh-light-mode-only" alt="Quorum by Asmblyr" width="380">
 </p>
 
 <p align="center">
@@ -40,10 +38,8 @@ through the exact same permission model.
 The interface and documentation are natively maintained in **English** and **Russian**.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/requests-table-dark.en.png">
-    <img src="docs/assets/screenshots/requests-table-light.en.png" alt="A shared requests workspace in Quorum with statuses, related customers, live presence, filters, and saved views">
-  </picture>
+  <img src="docs/assets/screenshots/requests-table-dark.en.png#gh-dark-mode-only" alt="A shared requests workspace in Quorum with statuses, related customers, live presence, filters, and saved views">
+  <img src="docs/assets/screenshots/requests-table-light.en.png#gh-light-mode-only" alt="A shared requests workspace in Quorum with statuses, related customers, live presence, filters, and saved views">
 </p>
 
 <p align="center"><em>A shared request queue in Quorum (Cobalt theme, fictional demo data).</em></p>
@@ -71,10 +67,8 @@ The interface and documentation are natively maintained in **English** and **Rus
   record panels, and H3 v2 server routes.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/request-record-dark.en.png">
-    <img src="docs/assets/screenshots/request-record-light.en.png" alt="A Quorum record card opened beside the table showing a live field lock, editable form fields, History and Discussion tabs">
-  </picture>
+  <img src="docs/assets/screenshots/request-record-dark.en.png#gh-dark-mode-only" alt="A Quorum record card opened beside the table showing a live field lock, editable form fields, History and Discussion tabs">
+  <img src="docs/assets/screenshots/request-record-light.en.png#gh-light-mode-only" alt="A Quorum record card opened beside the table showing a live field lock, editable form fields, History and Discussion tabs">
 </p>
 
 <p align="center"><em>Side-by-side record card with real-time presence, field-level editing lock, change history, and discussions.</em></p>
