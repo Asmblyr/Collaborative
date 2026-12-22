@@ -3,7 +3,7 @@ import type {
   ItemCommitDraft,
   ItemCommitRelation,
   ItemRecord,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export type RecordDraft = ItemCommitDraft<ItemRecord>;
 export type RelationDraft = ItemCommitRelation<ItemRecord>;

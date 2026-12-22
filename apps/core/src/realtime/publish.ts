@@ -4,7 +4,7 @@ import type {
   RealtimeEvent,
   RealtimeEnvelope,
   RealtimePayloads,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { realtimeChannel } from "./bus.js";
 
 export function realtimeEvent<T extends keyof RealtimePayloads>(

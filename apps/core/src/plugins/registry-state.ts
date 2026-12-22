@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import { EndpointError } from "@asmblyr-collaborative/kit";
+import { EndpointError } from "@asmblyr/quorum-kit";
 import type { RegistryPackage } from "./registry-manifest.js";
 import { resolveRegistryPackages } from "./registry-resolver.js";
 

@@ -1,10 +1,10 @@
-import { z } from "@asmblyr-collaborative/kit/actions";
+import { z } from "@asmblyr/quorum-kit/actions";
 import type {
   PluginSettingField,
   PluginSettingsDefinition,
   PluginSettingsValues,
-} from "@asmblyr-collaborative/contracts";
-import { EndpointError } from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-contracts";
+import { EndpointError } from "@asmblyr/quorum-kit";
 
 const label = {
   label: z.string().trim().min(1).max(120),

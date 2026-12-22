@@ -2,7 +2,7 @@ import type { Knex } from "knex";
 import type {
   ProfileDisplayResult,
   ProfileDisplayValue,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { InputError } from "../shared/input.js";
 import { storedProfileDisplay } from "./profile-display-config.js";
 import {

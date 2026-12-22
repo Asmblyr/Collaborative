@@ -8,8 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { PortalContainerContext } from "@asmblyr-collaborative/kit/ui/portal-container";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { PortalContainerContext } from "@asmblyr/quorum-kit/ui/portal-container";
 import { EditorDiscardConfirmation } from "./editor-discard-confirmation";
 import { useEditorNavigationGuard } from "./use-editor-navigation-guard";
 import { EditorLifecycleContext, type EditorState } from "./editor-lifecycle";

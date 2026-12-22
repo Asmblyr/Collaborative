@@ -6,8 +6,8 @@ import { ArrowUpRight, ListFilter, LoaderCircle } from "lucide-react";
 import type {
   AssistantSelection,
   AssistantSelectionQuery,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { apiRequest } from "@/lib/api-request";
 import { useAssistantContext } from "./assistant-context";
 import { useAssistantHost } from "./assistant-host";

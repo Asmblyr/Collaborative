@@ -1,7 +1,7 @@
 "use client";
 import { useId } from "react";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { useUiCopy } from "@/lib/ui-copy";
 import {
   ConnectionEnabled,

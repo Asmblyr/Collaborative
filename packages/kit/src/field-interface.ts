@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { JsonRecord } from "@asmblyr-collaborative/contracts";
+import type { JsonRecord } from "@asmblyr/quorum-contracts";
 
 export interface FieldEditorProps {
   id: string;

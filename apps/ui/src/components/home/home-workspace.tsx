@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
 import { ArrowRight, Database, Settings2 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import type { Collection } from "@/components/items/types";
 import { useLocalizedCatalog } from "@/components/items/use-localized-catalog";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";

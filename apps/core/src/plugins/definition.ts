@@ -2,12 +2,12 @@ import type {
   EndpointDefinition,
   PluginDefinition,
   PluginCapability,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type { PluginCollection } from "./collection-definition.js";
 import type { PluginMigration } from "./migration-index.js";
-import type { PluginSettingsDefinition } from "@asmblyr-collaborative/contracts";
+import type { PluginSettingsDefinition } from "@asmblyr/quorum-contracts";
 import type { LoadedHook } from "./hook-index.js";
-import type { TranslationCatalogs } from "@asmblyr-collaborative/contracts";
+import type { TranslationCatalogs } from "@asmblyr/quorum-contracts";
 import type { RegistryPackage } from "./registry-manifest.js";
 
 export interface LoadedPlugin {

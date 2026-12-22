@@ -4,12 +4,12 @@
 
 Four MIT packages are available on npm at version `0.1.0-beta.2`:
 
-| Package                            | Purpose                                                                    | Included files          |
-| ---------------------------------- | -------------------------------------------------------------------------- | ----------------------- |
-| `@asmblyr-collaborative/contracts` | Shared wire contracts and translation catalogs                             | `src`, `locales`        |
-| `@asmblyr-collaborative/sdk`       | HTTP client, fluent queries, plugin consumer and isolated schema generator | `dist`                  |
-| `@asmblyr-collaborative/cli`       | `asm connect`, `generate`, `schema pull/check`                             | `src`                   |
-| `@asmblyr-collaborative/kit`       | Plugin authoring, model contracts, UI components and build command         | `dist`, `bin`, `styles` |
+| Package                     | Purpose                                                                    | Included files          |
+| --------------------------- | -------------------------------------------------------------------------- | ----------------------- |
+| `@asmblyr/quorum-contracts` | Shared wire contracts and translation catalogs                             | `src`, `locales`        |
+| `@asmblyr/quorum-sdk`       | HTTP client, fluent queries, plugin consumer and isolated schema generator | `dist`                  |
+| `@asmblyr/quorum-cli`       | `asm connect`, `generate`, `schema pull/check`                             | `src`                   |
+| `@asmblyr/quorum-kit`       | Plugin authoring, model contracts, UI components and build command         | `dist`, `bin`, `styles` |
 
 Each archive also includes package metadata, README and MIT license. Explicit
 file allowlists exclude tests, local configuration and intermediate work.
@@ -33,9 +33,9 @@ access is needed to install external dependencies. Verify CI runs this check.
 A consumer can use:
 
 ```sh
-npm install @asmblyr-collaborative/sdk@beta
-npm install --save-dev @asmblyr-collaborative/cli@beta
-npx asm connect --url https://asmblyr.example.test
+npm install @asmblyr/quorum-sdk@beta
+npm install --save-dev @asmblyr/quorum-cli@beta
+npx asm connect --url https://quorum.example.test
 npx asm generate
 npx asm schema check --offline
 ```
@@ -54,14 +54,12 @@ review the packed contents and publish `contracts`, then `sdk`/`kit`, then `cli`
 with the `beta` dist-tag. Update all four versions together and refresh the lockfile
 before packing. Do not publish a beta as `latest`.
 
-For automated npm releases, configure a trusted publisher for each package and
-the exact GitHub Actions workflow identity, with `id-token: write`. Npm requires
-Node 22.14+ and npm 11.5.1+ for this mechanism and generates provenance for supported
-trusted publishing runs. The manual `publish-packages.yml` workflow runs checks,
-packs the same beta version and publishes in dependency order from `main`. It
-never runs on a push or pull request. Set up trust for `Asmblyr/Collaborative` and
-that exact workflow filename for all four packages before running it. Registry
-trust has not been configured or verified here; the maintainer must handle
-organization access. A partially successful release cannot
-be rolled back automatically: published versions are immutable; inspect npm before
-retrying. See [npm trusted publishers](https://docs.npmjs.com/trusted-publishers/).
+For automated npm releases, either configure an organization-scoped npm granular
+access token as the `NPM_TOKEN` GitHub Actions secret (covering all current and
+future `@asmblyr/*` packages) or configure npm trusted publishing per package for
+`Asmblyr/quorum` and `publish-packages.yml`. With `id-token: write`, npm attaches
+provenance attestations in both modes. The manual `publish-packages.yml` workflow
+runs checks, packs the same beta version, and publishes in dependency order from
+`main`; it never runs on a push or pull request. A partially successful release
+cannot be rolled back automatically: published versions are immutable; inspect npm
+before retrying. See [npm trusted publishers](https://docs.npmjs.com/trusted-publishers/).

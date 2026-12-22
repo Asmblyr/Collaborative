@@ -24,7 +24,7 @@ interface ParsedItemListQuery {
   direction: "asc" | "desc";
   offset: number;
   q: string;
-  order: import("@asmblyr-collaborative/contracts").ItemOrder;
+  order: import("@asmblyr/quorum-contracts").ItemOrder;
   filters: FilterGroup;
 }
 

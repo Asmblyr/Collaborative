@@ -4,7 +4,7 @@ import type {
   NotificationCategory,
   NotificationItem,
   NotificationResult,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { asmblyr } from "@/lib/asmblyr";
 import {
   subscribeNotificationEvents,

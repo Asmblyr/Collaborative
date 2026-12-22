@@ -1,7 +1,7 @@
 import "./support/require-test-database.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { AssistantStreamEvent } from "@asmblyr-collaborative/contracts";
+import type { AssistantStreamEvent } from "@asmblyr/quorum-contracts";
 import { createBrowserSession } from "../src/auth/browser/sessions.js";
 import { issueUserTokens } from "../src/auth/tokens.js";
 import { publicServer } from "./support/public-server.js";

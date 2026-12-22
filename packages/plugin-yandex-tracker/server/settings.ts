@@ -1,4 +1,4 @@
-import { defineSettings } from "@asmblyr-collaborative/kit";
+import { defineSettings } from "@asmblyr/quorum-kit";
 
 export const trackerSettings = defineSettings({
   title: "Яндекс Трекер",

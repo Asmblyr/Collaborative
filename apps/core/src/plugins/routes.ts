@@ -3,7 +3,7 @@ import type {
   EndpointDefinition,
   EndpointLogger,
   PluginAction,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { endpointLogger } from "./logger.js";
 import {

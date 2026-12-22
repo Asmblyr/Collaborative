@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { defineUiPlugin } from "@asmblyr-collaborative/kit/ui";
+import { defineUiPlugin } from "@asmblyr/quorum-kit/ui";
 import { PluginRegistryProvider } from "../src/components/plugins/registry";
 import { PluginRegistryContext } from "../src/components/plugins/registry-context";
 import { ItemFieldInput } from "../src/components/items/item-field-input";

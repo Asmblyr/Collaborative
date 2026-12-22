@@ -21,8 +21,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@asmblyr-collaborative/contracts": "workspace:*",
-    "@asmblyr-collaborative/kit": "workspace:*",
+    "@asmblyr/quorum-contracts": "workspace:*",
+    "@asmblyr/quorum-kit": "workspace:*",
     "h3": "2.0.1-rc.32"
   },
   "devDependencies": {

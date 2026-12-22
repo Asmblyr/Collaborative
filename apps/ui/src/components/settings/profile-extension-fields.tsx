@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { UserProfileExtension } from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import type { UserProfileExtension } from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { useEditorState } from "@/components/ui/editor-lifecycle";
 import { ItemForm } from "@/components/items/item-form";
 import { ItemEditorDialog } from "@/components/items/item-editor-dialog";

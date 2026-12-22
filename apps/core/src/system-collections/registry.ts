@@ -1,4 +1,4 @@
-import type { SystemCollectionName } from "@asmblyr-collaborative/contracts";
+import type { SystemCollectionName } from "@asmblyr/quorum-contracts";
 import { CollectionNotFoundError } from "../collections/validation.js";
 
 // Explicit product entities only. Never expose auth, secrets or bookkeeping tables.

@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { CurrentUser } from "@asmblyr-collaborative/contracts";
+import type { CurrentUser } from "@asmblyr/quorum-contracts";
 import { UserNotFoundError } from "./validation.js";
 
 export async function readUserProfile(

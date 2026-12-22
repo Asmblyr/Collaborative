@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { generateUiRegistry } from "@asmblyr-collaborative/kit/node";
+import { generateUiRegistry } from "@asmblyr/quorum-kit/node";
 import { createUiPluginLoader } from "../src/components/plugins/registry-loader";
 
 for (const source of [false, true]) {

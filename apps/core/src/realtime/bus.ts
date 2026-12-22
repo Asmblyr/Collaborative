@@ -1,10 +1,7 @@
 import pg from "pg";
 import type { Client } from "pg";
 import { randomUUID } from "node:crypto";
-import type {
-  PresenceScope,
-  RealtimeEvent,
-} from "@asmblyr-collaborative/contracts";
+import type { PresenceScope, RealtimeEvent } from "@asmblyr/quorum-contracts";
 
 export const realtimeChannel = "asmblyr_realtime";
 export type RealtimeListener = (event: RealtimeEvent) => void;

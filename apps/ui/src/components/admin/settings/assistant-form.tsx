@@ -2,23 +2,23 @@
 
 import { useState } from "react";
 import { Check, Loader2, RotateCcw } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+} from "@asmblyr/quorum-kit/ui/select";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@asmblyr-collaborative/kit/ui/card";
+} from "@asmblyr/quorum-kit/ui/card";
 import { apiRequest } from "@/lib/api-request";
 import {
   ASSISTANT_SETTINGS_CHANGED,

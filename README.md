@@ -139,12 +139,12 @@ Use the HTTP API and typed TypeScript SDK under the exact same access policies a
 the UI, generate types with the CLI, or build extensions with Plugin Kit.
 
 ```sh
-npm install @asmblyr-collaborative/sdk@beta
-npm install --save-dev @asmblyr-collaborative/cli@beta
+npm install @asmblyr/quorum-sdk@beta
+npm install --save-dev @asmblyr/quorum-cli@beta
 ```
 
 ```ts
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 
 const client = createClient({ baseUrl: "/api" });
 

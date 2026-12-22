@@ -15,7 +15,7 @@ import {
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import type { Collection, CollectionFolder } from "@/components/items/types";
 import { CollectionsTable } from "./collections-table";
 import { SystemCollections } from "./system-collections";

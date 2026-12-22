@@ -14,7 +14,7 @@ import {
   resolvePluginNavigation,
 } from "../src/components/plugins/plugin-nav-model";
 import { resolveCollectionVisual } from "../src/components/layout/lucide-icon";
-import { initialNavigationSettings } from "@asmblyr-collaborative/contracts";
+import { initialNavigationSettings } from "@asmblyr/quorum-contracts";
 import {
   aggregateWorkspaceBadge,
   normalizeBadgeResponse,
@@ -42,7 +42,7 @@ test("extractStaticPluginPages parses optional nav metadata statically without e
   const source = `
     "use client";
     // Comment with fake pages: [{ id: "ignored", title: "Ignored" }]
-    import { defineUiPlugin } from "@asmblyr-collaborative/kit/ui";
+    import { defineUiPlugin } from "@asmblyr/quorum-kit/ui";
     export default defineUiPlugin({
       pages: [
         {

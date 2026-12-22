@@ -1,4 +1,4 @@
-import type { PluginPreparedAction } from "@asmblyr-collaborative/contracts";
+import type { PluginPreparedAction } from "@asmblyr/quorum-contracts";
 import { originalCopy, type UiCopy } from "@/lib/ui-copy-types";
 
 async function request<T>(

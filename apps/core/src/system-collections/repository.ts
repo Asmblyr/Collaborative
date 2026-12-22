@@ -2,7 +2,7 @@ import type { Knex } from "knex";
 import type {
   SystemCollection,
   FieldPresentation,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { CustomFieldDefinition } from "./relations.js";
 import { fieldTypeFromDatabase } from "../collections/field-types.js";
 import { systemCollection, systemCollections } from "./registry.js";

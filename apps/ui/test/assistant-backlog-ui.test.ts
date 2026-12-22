@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { translateCopy } from "@asmblyr-collaborative/contracts/translations";
+import { translateCopy } from "@asmblyr/quorum-contracts/translations";
 import type { UiCopy } from "../src/lib/ui-copy-types";
 import { HttpError } from "../src/lib/http-request";
 import {

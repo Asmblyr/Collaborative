@@ -5,7 +5,7 @@ import { valueInput } from "../../integrations/validation.js";
 import type {
   GoogleConnection,
   PersonalConnectionStatus,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { withConnectionVault, type ConnectionVault } from "../vault.js";
 import {
   GoogleProtocol,

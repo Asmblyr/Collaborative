@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { NotificationCategory } from "@asmblyr-collaborative/contracts";
+import type { NotificationCategory } from "@asmblyr/quorum-contracts";
 
 export interface DeliveryJobRow {
   id: string;

@@ -2,7 +2,7 @@
 
 import { safeContentUrl } from "./content-url";
 export { safeContentUrl } from "./content-url";
-import { richTextSanitizerOptions } from "@asmblyr-collaborative/contracts";
+import { richTextSanitizerOptions } from "@asmblyr/quorum-contracts";
 import Markdown from "react-markdown";
 import sanitizeHtml from "sanitize-html";
 import type { CollectionField, ItemValue } from "./types";

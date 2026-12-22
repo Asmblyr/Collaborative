@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   parseCalendarDate,
   parseBigintString,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { fieldTypeFromDatabase } from "../src/collections/field-types.js";
 
 test("calendar dates reject rollover, timezone and implicit Date coercion", () => {

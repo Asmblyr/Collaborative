@@ -1,5 +1,5 @@
 {
-  "name": "@asmblyr-collaborative/kit",
+  "name": "@asmblyr/quorum-kit",
   "version": "0.1.0-beta.2",
   "type": "module",
   "bin": {
@@ -124,7 +124,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@asmblyr-collaborative/contracts": "workspace:*",
+    "@asmblyr/quorum-contracts": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
     "h3": "2.0.1-rc.32",

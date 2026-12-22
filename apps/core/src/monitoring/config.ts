@@ -1,4 +1,4 @@
-import type { MonitoringConnection } from "@asmblyr-collaborative/contracts";
+import type { MonitoringConnection } from "@asmblyr/quorum-contracts";
 import { objectInput, textInput } from "../shared/input.js";
 import { integrationError } from "../integrations/types.js";
 

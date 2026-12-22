@@ -3,7 +3,7 @@ import {
   useSettings,
   type ActionContext,
   type AsmblyrContext,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type {
   TrackerAuthMode,
   TrackerIssueDetail,

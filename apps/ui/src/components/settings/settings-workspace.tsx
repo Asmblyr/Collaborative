@@ -9,13 +9,13 @@ import {
 } from "@/lib/history-state";
 import { settingsTab, settingsTabHref } from "@/lib/settings-location";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import { PageHeader } from "@/components/layout/page-header";
 import type { SessionUser } from "@/lib/session";
 import { PasswordForm } from "./password-form";
@@ -26,7 +26,7 @@ import { McpConnectionsPanel } from "./mcp-connections-panel";
 import { GoogleConnectionPanel } from "./google-connection-panel";
 import { AppearanceSettings } from "./appearance-settings";
 import { NotificationSettingsPanel } from "./notification-settings-panel";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { IdentitiesPanel } from "./identities-panel";
 import { ssoMessage, type LoginProvider } from "@/lib/sso";
 import { PasskeysPanel } from "./passkeys-panel";

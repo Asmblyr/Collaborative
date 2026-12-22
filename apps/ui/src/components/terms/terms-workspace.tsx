@@ -4,10 +4,10 @@ import { SettingsReadOnlyNotice } from "@/components/admin/settings/read-only-no
 
 import { useState } from "react";
 import { BookOpen, Plus, Search } from "lucide-react";
-import type { TermDefinition } from "@asmblyr-collaborative/contracts";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import type { TermDefinition } from "@asmblyr/quorum-contracts";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import {
   Table,
   TableBody,
@@ -19,7 +19,7 @@ import {
 import { EditorDialog } from "@/components/ui/editor-dialog";
 import { TermForm } from "./term-form";
 import { useUiCopy } from "@/lib/ui-copy";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 
 export function TermsWorkspace({
   readOnly = false,

@@ -2,7 +2,7 @@ import type {
   EncryptionConnection,
   StorageConnection,
   AssistantConnection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { yandexTokenProvider } from "../cloud/yandex-identity.js";
 import {
   localCipher,

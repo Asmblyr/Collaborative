@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { AdaptiveCard } from "@asmblyr-collaborative/contracts";
+import type { AdaptiveCard } from "@asmblyr/quorum-contracts";
 import type { Access } from "../permissions/access.js";
 import { listCollections } from "../collections/catalog-repository.js";
 import { publishRecordNotification } from "./delivery.js";

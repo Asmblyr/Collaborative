@@ -1,5 +1,5 @@
 import type { Item } from "./types";
-import type { ItemCommitDraft } from "@asmblyr-collaborative/contracts";
+import type { ItemCommitDraft } from "@asmblyr/quorum-contracts";
 
 export interface RecordDraft {
   id?: string;

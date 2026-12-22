@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
 import type { RepeaterField, RepeaterSettings } from "./presentation-types";
 import type { CollectionField, Item, ItemValue } from "./types";
 import { ItemFieldInput } from "./item-field-input";

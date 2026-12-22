@@ -4,7 +4,7 @@ import {
   defineModelAnnotation,
   defineModelContext,
   useActionContext,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import { listAllowedQueues } from "../../tracker/read-service.ts";
 
 interface Input {

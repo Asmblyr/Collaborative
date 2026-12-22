@@ -1,7 +1,7 @@
 import {
   settingsSections,
   type SettingsPermissionInput,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Permission } from "./types";
 
 export function policySettingsDraft(

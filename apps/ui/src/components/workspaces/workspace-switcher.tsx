@@ -10,8 +10,8 @@ import {
   Settings2,
   SlidersHorizontal,
 } from "lucide-react";
-import type { CollectionIconStyle } from "@asmblyr-collaborative/contracts";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import type { CollectionIconStyle } from "@asmblyr/quorum-contracts";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -2,11 +2,11 @@ import "./support/require-test-database.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { createClient, defineSchema } from "@asmblyr-collaborative/sdk";
+import { createClient, defineSchema } from "@asmblyr/quorum-sdk";
 import {
   parseSchemaSnapshot,
   generateSchemaTypes,
-} from "@asmblyr-collaborative/sdk/schema";
+} from "@asmblyr/quorum-sdk/schema";
 import { modelDataPlugin } from "./support/model-data-plugin.js";
 import { pluginItemsFixture } from "./support/plugin-items-fixture.js";
 

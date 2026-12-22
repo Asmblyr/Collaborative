@@ -4,7 +4,7 @@ import {
   type ActionContract,
   type ActionInputSchema,
 } from "./action-contract.js";
-import type { PluginSettingsValues } from "@asmblyr-collaborative/contracts";
+import type { PluginSettingsValues } from "@asmblyr/quorum-contracts";
 import type { EndpointActor, PluginSecrets } from "./endpoint.js";
 import type { ItemsService } from "./items.js";
 import type { H3Event } from "h3";

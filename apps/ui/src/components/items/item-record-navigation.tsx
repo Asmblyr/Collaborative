@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 import { ArrowDown, FileText, History } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { TabsList, TabsTrigger } from "@asmblyr-collaborative/kit/ui/tabs";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { TabsList, TabsTrigger } from "@asmblyr/quorum-kit/ui/tabs";
 import { RecordLinkButton } from "./record-link-button";
 import { PresenceAvatars } from "@/components/presence/presence-avatars";
 import { AssistantRecordButton } from "@/components/assistant/assistant-record-button";

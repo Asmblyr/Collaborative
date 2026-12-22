@@ -52,18 +52,53 @@ jobs:
         run: pnpm build
       - name: Check release archives
         run: pnpm packages:check
-      - name: Publish with trusted npm identity
+      - name: Publish packages to npm with provenance
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           node --input-type=module <<'NODE'
-          import { readFile } from 'node:fs/promises';
+          import { readFile, rm, writeFile } from 'node:fs/promises';
           import { execFileSync } from 'node:child_process';
+          import os from 'node:os';
+          import path from 'node:path';
+
           const names = ['contracts', 'sdk', 'kit', 'cli'];
-          const metadata = await Promise.all(names.map(async name => JSON.parse(await readFile(`packages/${name}/package.json`))));
+          const metadata = await Promise.all(
+            names.map(async (name) => JSON.parse(await readFile(`packages/${name}/package.json`, 'utf8'))),
+          );
           const version = metadata[0].version;
-          if (!/^\d+\.\d+\.\d+-beta\.\d+$/.test(version) || metadata.some(item => item.private || item.version !== version)) {
-            throw new Error('All release packages must share an explicit beta version');
+          if (
+            !/^\d+\.\d+\.\d+-beta\.\d+$/.test(version) ||
+            metadata.some((item, index) => item.private || item.version !== version || item.name !== `@asmblyr/quorum-${names[index]}`)
+          ) {
+            throw new Error('All release packages must be public @asmblyr/quorum-* packages sharing an explicit beta version');
           }
-          for (const name of names) {
-            execFileSync('npm', ['publish', `.local-data/packages/asmblyr-collaborative-${name}-${version}.tgz`, '--access', 'public', '--tag', 'beta', '--provenance'], { stdio: 'inherit' });
+
+          const token = process.env.NPM_TOKEN?.trim() ?? '';
+          const userconfig = token ? path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'npm-publish.npmrc') : null;
+          if (userconfig) {
+            await writeFile(userconfig, `//registry.npmjs.org/:_authToken=${token}\n`, { mode: 0o600 });
+          }
+
+          try {
+            for (const name of names) {
+              const args = [
+                'publish',
+                `.local-data/packages/asmblyr-quorum-${name}-${version}.tgz`,
+                '--access',
+                'public',
+                '--tag',
+                'beta',
+                '--provenance',
+              ];
+              if (userconfig) {
+                args.push('--userconfig', userconfig);
+              }
+              execFileSync('npm', args, { stdio: 'inherit' });
+            }
+          } finally {
+            if (userconfig) {
+              await rm(userconfig, { force: true });
+            }
           }
           NODE

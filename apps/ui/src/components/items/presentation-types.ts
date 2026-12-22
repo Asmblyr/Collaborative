@@ -5,4 +5,4 @@ export type {
   FormCondition,
   FormNode,
   FormLayout,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";

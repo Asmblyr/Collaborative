@@ -5,7 +5,7 @@ import { PluginUiHost as FieldBoundary } from "@/components/plugins/ui-host";
 import {
   PortalContainerContext,
   usePortalContainer,
-} from "@asmblyr-collaborative/kit/ui/portal-container";
+} from "@asmblyr/quorum-kit/ui/portal-container";
 import { useFieldInterfaces } from "@/components/plugins/field-registry";
 import { BuiltinFieldInput } from "./builtin-field-input";
 import { useUiCopy } from "@/lib/ui-copy";

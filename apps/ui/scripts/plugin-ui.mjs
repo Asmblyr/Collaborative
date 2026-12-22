@@ -1,4 +1,4 @@
-import { generateUiRegistry } from "@asmblyr-collaborative/kit/node";
+import { generateUiRegistry } from "@asmblyr/quorum-kit/node";
 import { fileURLToPath } from "node:url";
 import { generatePluginNavMeta } from "./plugin-nav-meta.mjs";
 

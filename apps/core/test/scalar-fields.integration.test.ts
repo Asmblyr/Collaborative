@@ -1,7 +1,7 @@
 import "./support/require-test-database.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 import { featureFixture } from "./support/feature-fixture.js";
 
 test("date, bigint and integer choices roundtrip through HTTP, SDK and permissions", async (t) => {

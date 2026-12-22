@@ -5,7 +5,7 @@ import type {
   AssistantTurnSummary,
   AssistantPluginResult,
   AssistantActivity,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export interface AssistantWriteDiffEntry {
   field: string;
@@ -82,7 +82,7 @@ export interface AssistantMessage {
   streaming?: boolean;
   selections?: AssistantSelection[];
   pluginResults?: AssistantPluginResult[];
-  connectionWrites?: import("@asmblyr-collaborative/contracts").ConnectionWriteProposal[];
+  connectionWrites?: import("@asmblyr/quorum-contracts").ConnectionWriteProposal[];
   writeProposals?: AssistantWriteProposalCard[];
   records?: AssistantRecordCard[];
   forms?: AssistantFormCard[];

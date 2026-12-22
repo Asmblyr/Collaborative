@@ -2,7 +2,7 @@ import type {
   AssistantSkillAdminListResult,
   AssistantSkillCollectionRef,
   AssistantSkillPolicyRef,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { SkillsWorkspace } from "@/components/skills/skills-workspace";
 import { loadCollections } from "@/lib/collections";
 import { readJsonResponse } from "@/lib/http-request";

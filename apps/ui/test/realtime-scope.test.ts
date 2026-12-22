@@ -4,7 +4,7 @@ import type {
   PresenceScope,
   RealtimeConnectionState,
   RealtimeEvent,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { asmblyr } from "../src/lib/asmblyr";
 import { getRealtimeLocks, subscribeRealtime } from "../src/lib/realtime-scope";
 

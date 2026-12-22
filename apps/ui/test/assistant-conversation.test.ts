@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { AssistantTurnSummary } from "@asmblyr-collaborative/contracts";
+import type { AssistantTurnSummary } from "@asmblyr/quorum-contracts";
 import { usageLabel } from "../src/components/assistant/assistant-usage";
 import {
   conversationInput,

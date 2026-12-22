@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { AlertTriangle } from "lucide-react";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import { accessRequest } from "@/lib/access-request";
 import { useUiCopy } from "@/lib/ui-copy";
 import {

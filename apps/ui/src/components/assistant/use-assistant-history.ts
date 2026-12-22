@@ -6,7 +6,7 @@ import type {
   AssistantConversationDetail,
   AssistantConversationPage,
   AssistantConversationReceipt,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 import { apiRequest } from "@/lib/api-request";
 import { requestErrorMessage } from "@/lib/http-request";

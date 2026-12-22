@@ -1,12 +1,12 @@
 "use client";
 
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import type { Collection, CollectionField } from "@/components/items/types";
 import { FieldPresentationSettings } from "./field-presentation-settings";
 import { RelationDisplaySettings } from "./relation-display-settings";

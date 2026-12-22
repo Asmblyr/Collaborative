@@ -9,7 +9,7 @@ import {
 } from "./validation.js";
 import { parseProfile } from "./profile-input.js";
 import { securityEvent } from "./security-events.js";
-import type { CurrentUser } from "@asmblyr-collaborative/contracts";
+import type { CurrentUser } from "@asmblyr/quorum-contracts";
 import { readUserProfile } from "./profile-repository.js";
 import { files } from "../files/repository.js";
 import { loadPrincipalAccess } from "../permissions/access.js";

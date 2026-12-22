@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { UiPluginDefinition } from "@asmblyr-collaborative/kit/ui";
+import type { UiPluginDefinition } from "@asmblyr/quorum-kit/ui";
 import {
   createUiPluginLoader,
   watchUiPlugins,

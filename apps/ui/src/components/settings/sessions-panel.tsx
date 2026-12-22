@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Monitor } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { apiRequest } from "@/lib/api-request";
 import { useUiCopy } from "@/lib/ui-copy";
 import { useAccountTheme } from "./account-theme";

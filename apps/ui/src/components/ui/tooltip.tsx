@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "cn";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
-import { usePortalContainer } from "@asmblyr-collaborative/kit/ui/portal-container";
+import { usePortalContainer } from "@asmblyr/quorum-kit/ui/portal-container";
 
 function TooltipProvider({
   delayDuration = 0,

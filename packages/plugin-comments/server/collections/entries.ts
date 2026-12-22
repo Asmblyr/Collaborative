@@ -1,4 +1,4 @@
-import { defineCollection } from "@asmblyr-collaborative/kit";
+import { defineCollection } from "@asmblyr/quorum-kit";
 
 export default defineCollection({
   name: "entries",

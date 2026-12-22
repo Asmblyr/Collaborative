@@ -3,8 +3,8 @@ import type { Knex } from "knex";
 import type {
   PluginSettingsSnapshot,
   PluginSettingsValues,
-} from "@asmblyr-collaborative/contracts";
-import { EndpointError } from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-contracts";
+import { EndpointError } from "@asmblyr/quorum-kit";
 import { securityEvent } from "../auth/security-events.js";
 import type { IntegrationService } from "../integrations/service.js";
 import type { LoadedPlugin } from "./definition.js";

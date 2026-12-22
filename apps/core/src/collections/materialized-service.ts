@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { MaterializedViewCandidate } from "@asmblyr-collaborative/contracts";
+import type { MaterializedViewCandidate } from "@asmblyr/quorum-contracts";
 import type { Collection } from "./types.js";
 import { objectInput } from "../shared/input.js";
 import {

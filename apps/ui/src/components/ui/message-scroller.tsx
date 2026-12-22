@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "cn";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { ArrowDownIcon } from "lucide-react";
 import { useUiCopy } from "@/lib/ui-copy";
 

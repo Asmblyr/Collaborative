@@ -2,7 +2,7 @@ import type {
   AssistantTurnSummary,
   AssistantUsage,
   AssistantToolDiagnostic,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { AssistantProviderError, type AssistantAnswer } from "../provider.js";
 import type { AssistantResponseMetadata } from "./usage.js";
 import { toolDiagnosticCode } from "../../tools/errors.js";

@@ -1,7 +1,7 @@
 import { AuthInputError } from "../auth/validation.js";
 import { objectInput } from "../shared/input.js";
 import type { AssistantConfig, ReasoningEffort } from "./config.js";
-import type { AssistantDataAccess } from "@asmblyr-collaborative/contracts";
+import type { AssistantDataAccess } from "@asmblyr/quorum-contracts";
 import { isValidSkillSlug } from "../skills/validation.js";
 import { parseAssistantDataAccess } from "./data-access.js";
 import {

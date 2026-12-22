@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import type { Knex } from "knex";
-import { EndpointError } from "@asmblyr-collaborative/kit";
+import { EndpointError } from "@asmblyr/quorum-kit";
 import semver from "semver";
-import type { ExtensionEntry } from "@asmblyr-collaborative/contracts";
+import type { ExtensionEntry } from "@asmblyr/quorum-contracts";
 import {
   requireSettingsRead,
   requireSettingsSection,

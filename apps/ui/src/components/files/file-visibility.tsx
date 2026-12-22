@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+} from "@asmblyr/quorum-kit/ui/select";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import type { StoredFile } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";
 

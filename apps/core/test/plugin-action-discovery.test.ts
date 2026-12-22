@@ -7,8 +7,8 @@ import {
   defineHandler,
   definePlugin,
   type EndpointDefinition,
-} from "@asmblyr-collaborative/kit";
-import { defineActionContract, z } from "@asmblyr-collaborative/kit/actions";
+} from "@asmblyr/quorum-kit";
+import { defineActionContract, z } from "@asmblyr/quorum-kit/actions";
 import { PluginActions } from "../src/plugins/actions.js";
 import type { LoadedPlugin } from "../src/plugins/definition.js";
 import type { Access } from "../src/permissions/access.js";

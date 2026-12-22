@@ -1,5 +1,5 @@
-import type { GoogleWriteInput } from "@asmblyr-collaborative/kit";
-import { z } from "@asmblyr-collaborative/kit/actions";
+import type { GoogleWriteInput } from "@asmblyr/quorum-kit";
+import { z } from "@asmblyr/quorum-kit/actions";
 import { fileId, cellRange } from "./client.js";
 import { integrationError } from "../../integrations/types.js";
 

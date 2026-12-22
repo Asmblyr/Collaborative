@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { IntegrationUpdate } from "@asmblyr-collaborative/contracts";
+import type { IntegrationUpdate } from "@asmblyr/quorum-contracts";
 import { assertConnectionEncryption } from "../connections/vault.js";
 import { monitoringDsnNames } from "../monitoring/dsn.js";
 import type { IntegrationService } from "./service.js";

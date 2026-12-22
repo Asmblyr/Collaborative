@@ -1,6 +1,6 @@
 import { contextScope, type PageContext } from "./assistant-context-types";
 import type { AssistantMessage } from "./assistant-types";
-import type { AssistantDataAccess } from "@asmblyr-collaborative/contracts";
+import type { AssistantDataAccess } from "@asmblyr/quorum-contracts";
 
 export interface AssistantContextState {
   changed: boolean;

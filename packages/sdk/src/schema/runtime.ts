@@ -1,4 +1,4 @@
-import type { SchemaSnapshot } from "@asmblyr-collaborative/contracts";
+import type { SchemaSnapshot } from "@asmblyr/quorum-contracts";
 
 /** Technical names determine aliases; display names and translations never do. */
 export function generateRuntimeSchema(snapshot: SchemaSnapshot): string[] {

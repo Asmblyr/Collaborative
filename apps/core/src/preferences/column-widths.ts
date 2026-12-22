@@ -1,7 +1,7 @@
 import {
   isColumnWidth,
   reconcileColumnWidths,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { ItemError } from "../items/validation.js";
 
 export function columnWidths(

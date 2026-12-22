@@ -10,18 +10,18 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ConfirmProvider } from "@asmblyr-collaborative/kit/ui/dialog";
+import { ConfirmProvider } from "@asmblyr/quorum-kit/ui/dialog";
 import {
   PluginRouterProvider,
   type PluginRouterContext,
   type PluginRouterNavigateOptions,
   type PluginSearchParamsInit,
-} from "@asmblyr-collaborative/kit/ui/router";
+} from "@asmblyr/quorum-kit/ui/router";
 import {
   ToastProvider,
   type ToastBridge,
   type ToastRecord,
-} from "@asmblyr-collaborative/kit/ui/toast";
+} from "@asmblyr/quorum-kit/ui/toast";
 import { dismissToast, showToast } from "@/components/ui/toast";
 import { workspaceHref } from "@/lib/workspace-location";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
@@ -176,7 +176,7 @@ function useHostToastBridge(): ToastBridge {
 }
 
 /**
- * Provides `@asmblyr-collaborative/kit` toast (bridged to host Toaster) and
+ * Provides `@asmblyr/quorum-kit` toast (bridged to host Toaster) and
  * modal confirm dialogs to all plugin surfaces (pages, record panels, fields).
  */
 export function PluginFeedbackProviders({ children }: { children: ReactNode }) {

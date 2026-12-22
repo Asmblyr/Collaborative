@@ -3,7 +3,7 @@ import type { PluginSettingsEntry } from "@/components/admin/settings/plugins/ty
 import type {
   ExtensionEntry,
   NavigationSettings,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { loadNavigationSettings } from "@/lib/navigation-settings";
 import { loadCollections } from "@/lib/collections";
 import {

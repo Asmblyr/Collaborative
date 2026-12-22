@@ -7,7 +7,7 @@ import {
   MoreHorizontalIcon,
 } from "lucide-react";
 import { cn } from "cn";
-import { buttonVariants } from "@asmblyr-collaborative/kit/ui/button";
+import { buttonVariants } from "@asmblyr/quorum-kit/ui/button";
 import { useUiCopy } from "@/lib/ui-copy";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {

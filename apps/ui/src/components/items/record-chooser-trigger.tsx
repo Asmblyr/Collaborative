@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ChevronsUpDown, X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { PopoverTrigger } from "@/components/ui/popover";
 import { useUiCopy } from "@/lib/ui-copy";
 

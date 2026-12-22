@@ -1,5 +1,5 @@
 "use client";
-import type { CurrentUser } from "@asmblyr-collaborative/contracts";
+import type { CurrentUser } from "@asmblyr/quorum-contracts";
 import { useSyncExternalStore } from "react";
 import { useAccountTheme } from "./account-theme";
 import { useUiCopy } from "@/lib/ui-copy";

@@ -1,6 +1,6 @@
 "use client";
 
-import type { AssistantTurnSummary } from "@asmblyr-collaborative/contracts";
+import type { AssistantTurnSummary } from "@asmblyr/quorum-contracts";
 import { usageLabel } from "./assistant-usage";
 import { useUiCopy } from "@/lib/ui-copy";
 

@@ -2,7 +2,7 @@ import type { Knex } from "knex";
 import type {
   ProfileDisplayConfiguration,
   ProfileDisplayEntry,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { InputError, objectInput, textInput } from "../shared/input.js";
 import { securityEvent } from "./security-events.js";
 import {

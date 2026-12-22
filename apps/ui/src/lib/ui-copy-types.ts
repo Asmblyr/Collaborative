@@ -2,8 +2,8 @@ import {
   pluralizeCopy,
   translateCopy,
   type PluralForms,
-} from "@asmblyr-collaborative/contracts/translations";
-import type { UiLocale } from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts/translations";
+import type { UiLocale } from "@asmblyr/quorum-contracts";
 
 export type UiCopy = ((
   source: string,

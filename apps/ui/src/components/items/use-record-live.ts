@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { RealtimeConnectionState } from "@asmblyr-collaborative/contracts";
-import { ApiError } from "@asmblyr-collaborative/sdk";
+import type { RealtimeConnectionState } from "@asmblyr/quorum-contracts";
+import { ApiError } from "@asmblyr/quorum-sdk";
 import { getRealtimeLocks, subscribeRealtime } from "@/lib/realtime-scope";
 import { useUiCopy } from "@/lib/ui-copy";
 import { createCollectionLiveController } from "./collection-live-controller";

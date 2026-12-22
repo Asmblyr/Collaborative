@@ -1,20 +1,20 @@
 "use client";
 
-import type { FieldPresentation } from "@asmblyr-collaborative/contracts";
+import type { FieldPresentation } from "@asmblyr/quorum-contracts";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+} from "@asmblyr/quorum-kit/ui/select";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { useFieldInterfaces } from "@/components/plugins/field-registry";
 import { PluginUiHost as FieldBoundary } from "@/components/plugins/ui-host";
 import {
   PortalContainerContext,
   usePortalContainer,
-} from "@asmblyr-collaborative/kit/ui/portal-container";
+} from "@asmblyr/quorum-kit/ui/portal-container";
 import { defaultRepeater } from "./repeater-settings";
 import { useUiCopy } from "@/lib/ui-copy";
 

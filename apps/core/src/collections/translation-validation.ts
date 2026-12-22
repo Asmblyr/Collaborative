@@ -1,7 +1,4 @@
-import {
-  uiLocales,
-  type LabelTranslations,
-} from "@asmblyr-collaborative/contracts";
+import { uiLocales, type LabelTranslations } from "@asmblyr/quorum-contracts";
 import { CollectionInputError } from "./validation.js";
 
 export function parseLabelTranslations(

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { parseTags } from "@asmblyr-collaborative/contracts";
+import { parseTags } from "@asmblyr/quorum-contracts";
 import { tagErrorMessage } from "@/components/items/tag-values";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api-request";

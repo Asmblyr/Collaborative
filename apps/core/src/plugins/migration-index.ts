@@ -5,8 +5,8 @@ import { createHash } from "node:crypto";
 import {
   scanMigrationFiles,
   migrationNamePattern,
-} from "@asmblyr-collaborative/kit/node";
-import type { MigrationDefinition } from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit/node";
+import type { MigrationDefinition } from "@asmblyr/quorum-kit";
 import { isRecord } from "./definition.js";
 
 export interface PluginMigration extends MigrationDefinition {

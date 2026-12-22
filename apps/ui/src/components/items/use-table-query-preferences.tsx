@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { replaceShallowHistory } from "@/lib/history-state";
 import { requestJson } from "@/lib/http-request";
 import { useUiCopy } from "@/lib/ui-copy";
@@ -13,7 +13,7 @@ import type {
 import type { ItemPage } from "./types";
 import { tableQuerySnapshot } from "@/lib/table-preferences";
 import { readFilter } from "./item-filter-options";
-import type { ItemFilterGroup } from "@asmblyr-collaborative/contracts";
+import type { ItemFilterGroup } from "@asmblyr/quorum-contracts";
 
 const writers = new Map<string, TablePreferenceWriter>();
 

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Plus, Settings2, SlidersHorizontal, X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import { PolicyActionDialog } from "./policy-action-dialog";
 import { conditionSummary, permissionFields } from "./policy-condition-model";
 import {

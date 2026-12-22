@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowRight, Database, LayoutGrid, Puzzle } from "lucide-react";
-import type { CollectionIconStyle } from "@asmblyr-collaborative/contracts";
+import type { CollectionIconStyle } from "@asmblyr/quorum-contracts";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import {
   Popover,
   PopoverContent,

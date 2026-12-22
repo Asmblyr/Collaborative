@@ -2,7 +2,7 @@ import "./support/require-test-database.js";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import test from "node:test";
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 import { readBody } from "h3";
 import knex from "knex";
 import { createApp } from "../src/app.js";

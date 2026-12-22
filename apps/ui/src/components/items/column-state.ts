@@ -1,7 +1,7 @@
 import {
   reconcileColumnWidths,
   type ColumnPreferences,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export function reconcileColumns(
   raw: string,

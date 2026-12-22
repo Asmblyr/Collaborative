@@ -4,8 +4,8 @@ import { ChevronRight, LockKeyhole } from "lucide-react";
 import type {
   SystemCollection,
   UserFormConfiguration,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import type { Collection } from "@/components/items/types";
 import { apiRequest } from "@/lib/api-request";
 import { useUiCopy } from "@/lib/ui-copy";

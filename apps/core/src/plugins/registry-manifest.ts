@@ -1,4 +1,4 @@
-import { z } from "@asmblyr-collaborative/kit/actions";
+import { z } from "@asmblyr/quorum-kit/actions";
 import semver from "semver";
 
 const packageName = z

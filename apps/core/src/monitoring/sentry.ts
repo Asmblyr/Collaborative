@@ -3,7 +3,7 @@ import type { NodeOptions, Event } from "@sentry/node";
 import {
   sanitizeMonitoringEvent,
   type MonitoringConnection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export interface RequestMeasurement {
   route: string;

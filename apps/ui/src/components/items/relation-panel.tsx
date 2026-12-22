@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import { RelationPanelHeader } from "./relation-panel-header";
 import { RelationPanelPagination } from "./relation-panel-pagination";
 import { RelationRows } from "./relation-rows";

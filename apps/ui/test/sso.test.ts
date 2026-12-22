@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   copyTranslationKey,
   coreTranslations,
-} from "@asmblyr-collaborative/contracts/translations";
+} from "@asmblyr/quorum-contracts/translations";
 import { HttpError } from "../src/lib/http-request";
 import {
   parseSsoAuthorizationUrl,

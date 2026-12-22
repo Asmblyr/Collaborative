@@ -1,5 +1,5 @@
 import * as oidc from "openid-client";
-import type { GoogleConnection } from "@asmblyr-collaborative/contracts";
+import type { GoogleConnection } from "@asmblyr/quorum-contracts";
 
 export const googleScopes = [
   "openid",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import type { Collection } from "./types";
 import { availableColumns } from "./item-columns";
 export type { ItemColumn } from "./item-columns";
@@ -9,7 +9,7 @@ import type {
   TablePreferences,
   ColumnPreferences,
 } from "@/lib/table-preferences";
-import { isColumnWidth } from "@asmblyr-collaborative/contracts";
+import { isColumnWidth } from "@asmblyr/quorum-contracts";
 import { reconcileColumns as reconcile } from "./column-state";
 import { defaultHiddenColumnNames } from "./table-column-defaults";
 import {

@@ -4,9 +4,9 @@ import { useEditorDraft } from "@/components/ui/editor-lifecycle";
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import type { CollectionFolder } from "@/components/items/types";
 import { useUiCopy } from "@/lib/ui-copy";
 import { requestErrorMessage, requestJson } from "@/lib/http-request";

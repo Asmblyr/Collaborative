@@ -3,7 +3,7 @@ import {
   defineModelAnnotation,
   defineModelContext,
   defineHandler,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import { readBody } from "h3";
 import type {
   CalculationInput,

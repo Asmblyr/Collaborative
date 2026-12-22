@@ -1,16 +1,16 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { PortalContainerContext } from "@asmblyr-collaborative/kit/ui/portal-container";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { PortalContainerContext } from "@asmblyr/quorum-kit/ui/portal-container";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import { EditorDialog } from "@/components/ui/editor-dialog";
 import { showToast } from "@/components/ui/toast";
 import { accessRequest } from "@/lib/access-request";

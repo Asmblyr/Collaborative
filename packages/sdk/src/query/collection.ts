@@ -1,7 +1,7 @@
 import type {
   ItemListOptions,
   ItemListResult,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { ReadableItem } from "../items.js";
 import type { RequestOptions } from "../options.js";
 import type { FieldDefinition } from "./definition.js";

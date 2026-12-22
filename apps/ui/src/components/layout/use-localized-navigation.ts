@@ -3,12 +3,12 @@
 import {
   resolveLocalizedText,
   type LabelTranslations,
-} from "@asmblyr-collaborative/contracts";
-import { translationMessages } from "@asmblyr-collaborative/contracts/translations";
+} from "@asmblyr/quorum-contracts";
+import { translationMessages } from "@asmblyr/quorum-contracts/translations";
 import {
   useTranslations,
   useTranslationCatalogs,
-} from "@asmblyr-collaborative/kit/ui/i18n";
+} from "@asmblyr/quorum-kit/ui/i18n";
 
 export function useLocalizedNavigation<
   T extends {

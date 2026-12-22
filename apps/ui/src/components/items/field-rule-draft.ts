@@ -1,7 +1,7 @@
 import {
   fieldConditionMatches,
   relationFilterDependencies,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { inputValue } from "./item-input-values";
 import type { Item, CollectionField } from "./types";
 

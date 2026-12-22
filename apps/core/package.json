@@ -23,8 +23,8 @@
     "test:unit": "node ../../scripts/test.mjs core-unit"
   },
   "dependencies": {
-    "@asmblyr-collaborative/contracts": "workspace:*",
-    "@asmblyr-collaborative/kit": "workspace:*",
+    "@asmblyr/quorum-contracts": "workspace:*",
+    "@asmblyr/quorum-kit": "workspace:*",
     "@aws-sdk/client-s3": "^3.1141.0",
     "@fastify/middie": "9.3.4",
     "@modelcontextprotocol/sdk": "1.30.1",
@@ -45,7 +45,7 @@
     "semver": "^7.8.5"
   },
   "devDependencies": {
-    "@asmblyr-collaborative/sdk": "workspace:*",
+    "@asmblyr/quorum-sdk": "workspace:*",
     "@types/node": "^20.19.43",
     "@types/oidc-provider": "9.12.1",
     "@types/pg": "^8.23.1",

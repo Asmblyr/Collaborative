@@ -8,7 +8,7 @@ import {
   requestJson,
 } from "../src/lib/http-request";
 import { apiRequest } from "../src/lib/api-request";
-import { translateCopy } from "@asmblyr-collaborative/contracts/translations";
+import { translateCopy } from "@asmblyr/quorum-contracts/translations";
 import type { UiCopy } from "../src/lib/ui-copy-types";
 
 test("permission errors preserve HTTP details and have a localized access message", async (t) => {

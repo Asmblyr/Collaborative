@@ -1,9 +1,9 @@
 "use client";
 
-import { usePluginTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { usePluginTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import type { Comment } from "../../shared/comments.js";
 
 function dateLabel(value: string, locale: string) {

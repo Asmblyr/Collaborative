@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { MonitoringConnection } from "@asmblyr-collaborative/contracts";
+import type { MonitoringConnection } from "@asmblyr/quorum-contracts";
 import type { DatabaseSpans } from "./database.js";
 import type { RollingMetrics } from "./metrics.js";
 import {

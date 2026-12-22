@@ -2,11 +2,11 @@ import type {
   FormLayout,
   FieldPresentation,
   CollectionState,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 export type {
   FieldPresentation,
   RelationPresentation,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export interface CollectionField {
   managed?: boolean;
@@ -15,9 +15,7 @@ export interface CollectionField {
   required: boolean;
   nullable: boolean;
   defaultValue?: ItemValue;
-  searchPriority?:
-    | import("@asmblyr-collaborative/contracts").SearchPriority
-    | null;
+  searchPriority?: import("@asmblyr/quorum-contracts").SearchPriority | null;
   searchable?: boolean;
   searchIndexed?: boolean;
   presentation?: FieldPresentation;
@@ -43,7 +41,7 @@ export interface Collection {
   sourceKind?: "table" | "materialized-view";
   name: string;
   displayName?: string | null;
-  translations?: import("@asmblyr-collaborative/contracts").LabelTranslations;
+  translations?: import("@asmblyr/quorum-contracts").LabelTranslations;
   hidden?: boolean;
   mcp?: { enabled: boolean; description: string | null };
   displayField?: string | null;
@@ -85,7 +83,7 @@ export interface ItemPage {
   total: string;
   sort: string;
   direction: "asc" | "desc";
-  order?: import("@asmblyr-collaborative/contracts").ItemOrder;
+  order?: import("@asmblyr/quorum-contracts").ItemOrder;
 }
 
 export interface ItemList {

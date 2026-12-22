@@ -1,5 +1,5 @@
 import type { ValueDisplay } from "./presentation-types";
-import type { UiLocale } from "@asmblyr-collaborative/contracts";
+import type { UiLocale } from "@asmblyr/quorum-contracts";
 
 // Decimal values remain strings: no conversion through IEEE-754, even for rounding.
 export function trimTrailingDecimalZeros(value: string): string {

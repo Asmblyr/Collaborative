@@ -1,16 +1,16 @@
 "use client";
 
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import type { FormLayout } from "@/components/items/presentation-types";
 import type { CollectionField } from "@/components/items/types";
 import { fieldsInNodes } from "@/components/items/form-layout-model";

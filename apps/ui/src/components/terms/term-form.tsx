@@ -1,15 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type {
-  TermDefinition,
-  TermInput,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+import type { TermDefinition, TermInput } from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import { useEditorState } from "@/components/ui/editor-lifecycle";
 import { apiRequest } from "@/lib/api-request";
 import { localizedRequestError } from "@/lib/http-request";

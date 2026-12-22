@@ -10,7 +10,7 @@ import type {
   AssistantSelection,
   AssistantSkillDetail,
   AssistantDataAccess,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { assistantDataEnabled } from "./data-access.js";
 import { captureSelection, validateSelection } from "./selections.js";
 import { captureAggregateSelections } from "./aggregate-selections.js";

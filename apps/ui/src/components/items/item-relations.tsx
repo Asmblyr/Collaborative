@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { RelationPanel } from "./relation-panel";
 import type { Collection } from "./types";
 import type { RecordEditorRequest } from "./record-editor-types";

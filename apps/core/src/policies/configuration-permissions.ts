@@ -6,7 +6,7 @@ import {
   parseRowFilter,
   validateRowFilter,
 } from "../permissions/row-filter.js";
-import type { PermissionFilter } from "@asmblyr-collaborative/contracts";
+import type { PermissionFilter } from "@asmblyr/quorum-contracts";
 import type { CollectionPermissionInput } from "../permissions/validation.js";
 import type { Knex } from "knex";
 import {

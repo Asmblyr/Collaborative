@@ -1,7 +1,4 @@
-import type {
-  AsmblyrContext,
-  EndpointLogger,
-} from "@asmblyr-collaborative/kit";
+import type { AsmblyrContext, EndpointLogger } from "@asmblyr/quorum-kit";
 import type { Knex } from "knex";
 import type { IntegrationService } from "../integrations/service.js";
 import { requireGrant, type Access } from "../permissions/access.js";

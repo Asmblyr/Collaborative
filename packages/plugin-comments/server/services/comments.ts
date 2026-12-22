@@ -6,7 +6,7 @@ import {
   type AsmblyrContext,
   type CollectionStorage,
   type NotificationActionBinding,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import {
   COMMENTS_PAGE_SIZE,
   type Comment,

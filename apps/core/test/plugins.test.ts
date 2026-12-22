@@ -6,7 +6,7 @@ import {
   EndpointError,
   useAsmblyr,
   type EndpointHandler,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import { getQuery, getRouterParam, readBody } from "h3";
 import { registerErrorHandler } from "../src/http/error-handler.js";
 import { registerPluginBoundary } from "../src/plugins/routing.js";

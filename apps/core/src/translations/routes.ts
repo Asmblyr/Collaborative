@@ -3,12 +3,12 @@ import type { Knex } from "knex";
 import {
   type TranslationsResult,
   type UiLocale,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   coreTranslations,
   translationMessages,
   collectionLabels,
-} from "@asmblyr-collaborative/contracts/translations";
+} from "@asmblyr/quorum-contracts/translations";
 import { loadAccess } from "../permissions/access.js";
 import { AuthInputError } from "../auth/validation.js";
 import { visibleCatalog } from "../collections/visible-catalog.js";

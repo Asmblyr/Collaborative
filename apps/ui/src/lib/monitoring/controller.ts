@@ -1,4 +1,4 @@
-import type { BrowserMonitoringConfig } from "@asmblyr-collaborative/contracts";
+import type { BrowserMonitoringConfig } from "@asmblyr/quorum-contracts";
 
 export const MONITORING_SETTINGS_CHANGED =
   "asmblyr:monitoring-settings-changed";

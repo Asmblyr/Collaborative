@@ -3,7 +3,7 @@ import type {
   AssistantSkillAdminMeta,
   AssistantSkillAudience,
   AssistantSkillScope,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { AccessDeniedError } from "../permissions/access.js";
 import { effectiveSettingsAccess } from "../settings/access.js";
 

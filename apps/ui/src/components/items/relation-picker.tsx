@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { resolveRelationChoiceFilter } from "@asmblyr-collaborative/contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { resolveRelationChoiceFilter } from "@asmblyr/quorum-contracts";
 import { RecordChooser } from "./record-chooser";
 import type { Collection, CollectionField } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";

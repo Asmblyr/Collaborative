@@ -3,7 +3,7 @@ import type { Knex } from "knex";
 import type {
   AssistantSelection,
   AssistantSelectionQuery,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Access } from "../permissions/access.js";
 import {
   collectionData,

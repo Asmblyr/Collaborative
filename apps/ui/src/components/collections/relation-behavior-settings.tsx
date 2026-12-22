@@ -1,16 +1,16 @@
 "use client";
 
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
-import { TabsContent } from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/select";
+import { TabsContent } from "@asmblyr/quorum-kit/ui/tabs";
 import type { RelationEditor, Kind, DeleteAction } from "./use-relation-editor";
 import { useUiCopy } from "@/lib/ui-copy";
 

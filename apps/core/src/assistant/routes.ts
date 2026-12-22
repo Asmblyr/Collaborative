@@ -7,7 +7,7 @@ import {
 } from "../permissions/access.js";
 import { AssistantProviderError } from "./provider.js";
 import type { AssistantService } from "./service.js";
-import type { AssistantConversationReceipt } from "@asmblyr-collaborative/contracts";
+import type { AssistantConversationReceipt } from "@asmblyr/quorum-contracts";
 import {
   resolveRuntime,
   type RuntimeSource,

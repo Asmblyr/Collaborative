@@ -1,7 +1,7 @@
 import type {
   AssistantDataAccess,
   AssistantSkillSummary,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { retryDataAccess, type PageContext } from "./assistant-context-types";
 import type { AssistantSettings } from "./assistant-types";
 

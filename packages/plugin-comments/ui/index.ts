@@ -3,7 +3,7 @@
 import ru from "../locales/ru.json" with { type: "json" };
 import en from "../locales/en.json" with { type: "json" };
 
-import { defineUiPlugin } from "@asmblyr-collaborative/kit/ui";
+import { defineUiPlugin } from "@asmblyr/quorum-kit/ui";
 import { CommentsPanel } from "./components/comments-panel.tsx";
 import { supportsComments } from "../shared/comments.ts";
 

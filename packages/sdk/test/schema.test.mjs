@@ -156,7 +156,7 @@ test("generated source compiles with standard TypeScript and rejects invalid wri
     await writeFile(
       path.join(directory, "consumer.ts"),
       `
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 import type { Schema } from "./schema";
 import { schema } from "./schema";
 const client = createClient<Schema>({ baseUrl: "https://example.test" });
@@ -217,7 +217,7 @@ client.items.get("other", "id");
           moduleResolution: "Bundler",
           skipLibCheck: true,
           paths: {
-            "@asmblyr-collaborative/sdk": [
+            "@asmblyr/quorum-sdk": [
               fileURLToPath(new URL("../dist/index.d.ts", import.meta.url)),
             ],
           },

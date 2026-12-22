@@ -1,8 +1,5 @@
 import type { Knex } from "knex";
-import type {
-  JsonValue,
-  UserFormResult,
-} from "@asmblyr-collaborative/contracts";
+import type { JsonValue, UserFormResult } from "@asmblyr/quorum-contracts";
 import type { AuthenticatedUser } from "./tokens.js";
 import { readUserFormConfiguration } from "../system-collections/user-form-config.js";
 import {

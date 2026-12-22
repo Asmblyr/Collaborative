@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type {
   UserFormConfiguration,
   UserFieldSelfAccess,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Collection } from "@/components/items/types";
 import { apiRequest } from "@/lib/api-request";
 import { useUiCopy } from "@/lib/ui-copy";
@@ -16,7 +16,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 
 export function UserFormDesigner({
   model,

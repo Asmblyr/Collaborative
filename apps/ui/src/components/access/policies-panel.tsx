@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { PolicyCollection } from "./types";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Table,
   TableBody,

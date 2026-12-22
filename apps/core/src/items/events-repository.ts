@@ -2,7 +2,7 @@ import { sensitiveFields, redactItemValues } from "./sensitive-history.js";
 import type { Access } from "../permissions/access.js";
 import { isDeepStrictEqual } from "node:util";
 import type { Knex } from "knex";
-import type { HookEvents } from "@asmblyr-collaborative/kit";
+import type { HookEvents } from "@asmblyr/quorum-kit";
 import { findCollectionSettings } from "../collections/settings-repository.js";
 import { ItemError, parseCollectionName, parseItemId } from "./validation.js";
 import { publishRealtime, realtimeEvent } from "../realtime/publish.js";

@@ -2,7 +2,7 @@ import type {
   TranslationsResult,
   UiLocale,
   SchemaResult,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   createItemsClient,
   type DynamicSchema,

@@ -1,8 +1,8 @@
-import type { FieldPresentation } from "@asmblyr-collaborative/contracts";
+import type { FieldPresentation } from "@asmblyr/quorum-contracts";
 import {
   relationFilterDependencies,
   resolveRelationChoiceFilter,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Knex } from "knex";
 import { collectionSchema } from "../items/schema-repository.js";
 import { parseItemFilters } from "../items/filter-input.js";

@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { NotificationRecord } from "@asmblyr-collaborative/kit";
+import type { NotificationRecord } from "@asmblyr/quorum-kit";
 import {
   grantFor,
   loadPrincipalAccess,

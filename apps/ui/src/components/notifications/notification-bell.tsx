@@ -9,9 +9,9 @@ import {
   Layers,
   Settings2,
 } from "lucide-react";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
-import type { NotificationItem } from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
+import type { NotificationItem } from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Popover,
   PopoverContent,

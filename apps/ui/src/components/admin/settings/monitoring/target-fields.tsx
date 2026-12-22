@@ -5,15 +5,15 @@ import { Monitor, Server } from "lucide-react";
 import type {
   IntegrationSecret,
   MonitoringConnection,
-} from "@asmblyr-collaborative/contracts";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+} from "@asmblyr/quorum-contracts";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@asmblyr-collaborative/kit/ui/tabs";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+} from "@asmblyr/quorum-kit/ui/tabs";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { useUiCopy } from "@/lib/ui-copy";
 import { SecretFields } from "../integrations/secret-fields";
 

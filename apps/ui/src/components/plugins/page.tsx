@@ -9,7 +9,7 @@ import { PreparedPluginPage } from "./prepared-page";
 import { PluginHostRouterProvider } from "./plugin-router-host";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUiCopy } from "@/lib/ui-copy";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 
 function PluginPageSkeleton({ label }: { label: string }) {
   return (

@@ -1,4 +1,4 @@
-import type { UiPluginDefinition } from "@asmblyr-collaborative/kit/ui";
+import type { UiPluginDefinition } from "@asmblyr/quorum-kit/ui";
 
 export interface LoadedUiPlugin {
   packageName: string;

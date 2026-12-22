@@ -11,7 +11,7 @@
 `server/migrations/YYYYMMDDHHmmss_name.ts` files export defineMigration. `package.json` needs "./migrations": "./dist/migrations.json".
 
 ```ts
-import { defineMigration } from "@asmblyr-collaborative/kit";
+import { defineMigration } from "@asmblyr/quorum-kit";
 
 export default defineMigration({
   operations: [
@@ -54,7 +54,7 @@ Direct /items/plugin\_… remains an administrative path under ordinary grants. 
 Use the declaration for typed access:
 
 ```ts
-import { useStorage } from "@asmblyr-collaborative/kit";
+import { useStorage } from "@asmblyr/quorum-kit";
 import entries from "./server/collections/entries.js";
 
 const comments = useStorage(context, entries);
@@ -70,7 +70,7 @@ Dates normalize to ISO strings; decimal/bigint remain strings. Read values incon
 
 ## Record-editor tabs
 
-Ui/index.ts exports defineUiPlugin({ recordPanels: [...] }) from @asmblyr-collaborative/kit/ui, with its build exported as ./ui. Do not import root Kit/plugin.ts into browsers. Panels define id, title, React component, and optional supports(record).
+Ui/index.ts exports defineUiPlugin({ recordPanels: [...] }) from @asmblyr/quorum-kit/ui, with its build exported as ./ui. Do not import root Kit/plugin.ts into browsers. Panels define id, title, React component, and optional supports(record).
 
 RecordPanelProps includes:
 
@@ -93,7 +93,7 @@ Packages/plugin-comments is the complete example. Server packages must never ent
 Examples/plugins/overview demonstrates pages, which can coexist with record panels.
 
 ```ts
-import { defineUiPlugin } from "@asmblyr-collaborative/kit/ui";
+import { defineUiPlugin } from "@asmblyr/quorum-kit/ui";
 import { OverviewPage } from "./pages/overview-page.tsx";
 
 export default defineUiPlugin({

@@ -1,5 +1,5 @@
-import type { UiLocale } from "@asmblyr-collaborative/contracts";
-import { collectionLabels } from "@asmblyr-collaborative/contracts/translations";
+import type { UiLocale } from "@asmblyr/quorum-contracts";
+import { collectionLabels } from "@asmblyr/quorum-contracts/translations";
 import type { Collection, CollectionField } from "./types";
 
 export interface ItemColumn {

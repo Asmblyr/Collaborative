@@ -4,4 +4,4 @@ export type {
   SchemaSnapshot,
   SchemaCollection,
   SchemaField,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import type { BrowserMonitoringConfig } from "@asmblyr-collaborative/contracts";
+import type { BrowserMonitoringConfig } from "@asmblyr/quorum-contracts";
 import { requestJson } from "@/lib/http-request";
 import {
   BrowserMonitorController,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { AssistantSkillDetail } from "@asmblyr-collaborative/contracts";
+import type { AssistantSkillDetail } from "@asmblyr/quorum-contracts";
 import type { Access } from "../src/permissions/access.js";
 import { AccessDeniedError } from "../src/permissions/access.js";
 import {

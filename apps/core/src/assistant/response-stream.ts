@@ -1,5 +1,5 @@
 import type { FastifyReply } from "fastify";
-import type { AssistantStreamEvent } from "@asmblyr-collaborative/contracts";
+import type { AssistantStreamEvent } from "@asmblyr/quorum-contracts";
 import type { AssistantWriteProposalCard } from "./write-proposals.js";
 import type { AssistantFormCard, AssistantRecordCard } from "./widgets.js";
 

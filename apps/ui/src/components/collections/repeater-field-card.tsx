@@ -1,16 +1,16 @@
 "use client";
 
 import { ArrowDown, ArrowUp, X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import type { RepeaterField } from "@/components/items/presentation-types";
 import { FieldChoiceSettings } from "./field-choice-settings";
 import { defaultPresentation } from "./field-presentation-defaults";

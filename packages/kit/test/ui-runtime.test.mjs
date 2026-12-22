@@ -9,7 +9,7 @@ import {
   pluginHref,
   usePluginRouter,
 } from "../dist/ui/router.js";
-import * as routerAlias from "@asmblyr-collaborative/kit/router";
+import * as routerAlias from "@asmblyr/quorum-kit/router";
 import { StatusBadge, Badge } from "../dist/ui/badge.js";
 import { EmptyState } from "../dist/ui/empty-state.js";
 import { Skeleton } from "../dist/ui/skeleton.js";

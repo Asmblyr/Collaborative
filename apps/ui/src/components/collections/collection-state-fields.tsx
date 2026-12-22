@@ -3,19 +3,19 @@
 import {
   defaultCollectionState,
   type CollectionState,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { Plus, Trash2 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import type { Collection } from "@/components/items/types";
 import { useUiCopy } from "@/lib/ui-copy";
 

@@ -2,17 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import type { PermissionFilter } from "@asmblyr-collaborative/contracts";
-import { PortalContainerContext } from "@asmblyr-collaborative/kit/ui/portal-container";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import type { PermissionFilter } from "@asmblyr/quorum-contracts";
+import { PortalContainerContext } from "@asmblyr/quorum-kit/ui/portal-container";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { EditorDialog } from "@/components/ui/editor-dialog";
 import { accessRequest } from "@/lib/access-request";
 import { PolicyConditionGroup } from "./policy-condition-group";

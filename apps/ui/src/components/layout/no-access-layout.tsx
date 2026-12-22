@@ -2,7 +2,7 @@
 
 import { LockKeyhole } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { useUiCopy } from "@/lib/ui-copy";
 

@@ -7,7 +7,7 @@ import type {
   PermissionFilter,
   SettingsPermissionInput,
   SettingsSection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { ensureSettingsPermission } from "./settings-permissions.js";
 import type { Knex } from "knex";
 import { findCollectionSettings } from "../collections/settings-repository.js";

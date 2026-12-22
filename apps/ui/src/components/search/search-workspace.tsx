@@ -1,8 +1,8 @@
 "use client";
 
 import { Search, SearchX } from "lucide-react";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
 import { useLocalizedCatalog } from "@/components/items/use-localized-catalog";
 import type { Collection } from "@/components/items/types";

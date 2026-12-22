@@ -58,7 +58,7 @@ export async function generateUiRegistry(
       `@source ${JSON.stringify(cssPath.startsWith(".") ? cssPath : `./${cssPath}`)};`,
     );
   }
-  const content = `// Generated from configured package exports. Activation is checked before load.\n"use client";\nimport type { UiPluginDefinition } from "@asmblyr-collaborative/kit/ui";\nexport const uiPluginModules: { packageName: string; namespace: string; load: () => Promise<{ default: UiPluginDefinition }> }[] = [${entries.join(",\n")}];\n`;
+  const content = `// Generated from configured package exports. Activation is checked before load.\n"use client";\nimport type { UiPluginDefinition } from "@asmblyr/quorum-kit/ui";\nexport const uiPluginModules: { packageName: string; namespace: string; load: () => Promise<{ default: UiPluginDefinition }> }[] = [${entries.join(",\n")}];\n`;
   await mkdir(path.dirname(output), { recursive: true });
   const previous = await readFile(output, "utf8").catch(() => "");
   if (previous !== content) await writeFile(output, content);

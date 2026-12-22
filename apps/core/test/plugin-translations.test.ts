@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { readPluginTranslations } from "@asmblyr-collaborative/kit/node";
+import { readPluginTranslations } from "@asmblyr/quorum-kit/node";
 import { loadPlugins } from "../src/plugins/load.js";
 
 test("plugin catalogs load equally from source and built packages", async () => {

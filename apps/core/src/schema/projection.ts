@@ -4,7 +4,7 @@ import type {
   SchemaField,
   SchemaValueType,
   SchemaPluginMethod,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Collection } from "../collections/types.js";
 import { grantFor, type Access } from "../permissions/access.js";
 

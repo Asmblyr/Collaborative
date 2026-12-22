@@ -6,9 +6,9 @@ import {
   isLocalPluginPackage,
   parsePluginNamespace,
   readPluginTranslations,
-} from "@asmblyr-collaborative/kit/node";
-import type { TranslationCatalogs } from "@asmblyr-collaborative/contracts";
-import type { PluginCapability } from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit/node";
+import type { TranslationCatalogs } from "@asmblyr/quorum-contracts";
+import type { PluginCapability } from "@asmblyr/quorum-kit";
 import {
   approvedCapabilities,
   validatePluginCapabilities,

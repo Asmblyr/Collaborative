@@ -1,7 +1,7 @@
 "use client";
 
 import { LoaderCircle, RotateCcw } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { useUiCopy } from "@/lib/ui-copy";
 import type { AssistantStatusState } from "./assistant-status-state";
 

@@ -6,7 +6,7 @@ import {
   type AssistantContext,
 } from "./context-input.js";
 import { assistantLimits } from "./validation.js";
-import type { AssistantDataAccess } from "@asmblyr-collaborative/contracts";
+import type { AssistantDataAccess } from "@asmblyr/quorum-contracts";
 import {
   parseAssistantDataAccess,
   assistantDataEnabled,

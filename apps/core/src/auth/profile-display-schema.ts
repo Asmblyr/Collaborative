@@ -3,7 +3,7 @@ import type { Knex } from "knex";
 import type {
   ProfileDisplaySource,
   ProfileDisplayValueType,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { listCollections } from "../collections/catalog-repository.js";
 import type { Collection } from "../collections/types.js";
 import { customFields } from "../system-collections/repository.js";

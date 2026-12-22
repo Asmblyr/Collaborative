@@ -3,7 +3,7 @@ import {
   settingsSections,
   type PresenceScope,
   type SettingsSection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   AccessDeniedError,
   requireGrant,

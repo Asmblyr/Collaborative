@@ -27,7 +27,7 @@ See the working [color example](plugin-color.md). Server plugin.ts remains defin
 
 ## Component contract
 
-Types from @asmblyr-collaborative/kit/ui:
+Types from @asmblyr/quorum-kit/ui:
 
 - FieldEditorProps: id, label, value, options, disabled, required, placeholder, describedBy, onChange(value).
 - FieldDisplayProps: value:string|null, options.
@@ -39,7 +39,7 @@ Editors receive string drafts; empty string means no input. Core's form owns nul
 
 Use native required, pattern, and setCustomValidity on Input/Textarea. The form checks changed fields before save and shows errors at the field. Server validation remains essential; UI constraints are not API authorization.
 
-Import shadcn components from @asmblyr-collaborative/kit/ui/&lt;component&gt;. PortalContainerContext keeps nested Select portals inside the native dialog. Components must support React SSR: access DOM in handlers/effects, not imports or render.
+Import shadcn components from @asmblyr/quorum-kit/ui/&lt;component&gt;. PortalContainerContext keeps nested Select portals inside the native dialog. Components must support React SSR: access DOM in handlers/effects, not imports or render.
 
 <a id="хранение-и-отключение"></a>
 

@@ -1,9 +1,9 @@
 "use client";
 
-import { usePluginTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { usePluginTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import type { RecordPanelProps } from "@asmblyr-collaborative/kit/ui";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import type { RecordPanelProps } from "@asmblyr/quorum-kit/ui";
 import { useComments } from "../hooks/use-comments.ts";
 import { useCommentComposer } from "../hooks/use-comment-composer.ts";
 import { CommentComposer } from "./comment-composer.tsx";

@@ -2,7 +2,7 @@
 import type {
   NotificationItem,
   PushSubscriptionInput,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 const SW_PATH = "/notification-sw.js";
 

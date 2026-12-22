@@ -13,13 +13,13 @@
 Kit owns shared shadcn sources under src/ui. Admin and plugins import one implementation. Components need no PluginUiProvider; ordinary props, events, refs, asChild, and shadcn variants work directly.
 
 ```tsx
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import {
   Card,
   CardHeader,
@@ -27,20 +27,20 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from "@asmblyr-collaborative/kit/ui/card";
+} from "@asmblyr/quorum-kit/ui/card";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 ```
 
 `buttonVariants` from kit/ui/button and `badgeVariants` from kit/ui/badge style links and other elements. `kit/ui` contains plugin registration/UI contracts. Never import the server root into browsers. React/ReactDOM are compatible peer dependencies shared with the host. Server consumers need not import UI.
@@ -52,12 +52,12 @@ import {
 The host uses Tailwind 4, shadcn animations, and shared theme variables. Global CSS already imports:
 
 ```css
-@import "@asmblyr-collaborative/kit/ui/styles.css";
+@import "@asmblyr/quorum-kit/ui/styles.css";
 ```
 
 This entry points Tailwind at built package components. Plugins need not repeat it; generated plugin-ui.css includes their own classes. Colors, radii, and light/dark themes belong to the host.
 
-After Kit changes run pnpm --filter @asmblyr-collaborative/kit build. Pnpm dev/build also builds Kit first.
+After Kit changes run pnpm --filter @asmblyr/quorum-kit build. Pnpm dev/build also builds Kit first.
 
 <a id="выпадающие-списки-внутри-нативного-dialog"></a>
 
@@ -80,28 +80,21 @@ SelectContent uses an explicit container or inherited context. Admin popovers sh
 Pages, overlays and feedback share the host look and semantic status tokens:
 
 ```tsx
-import { StatusBadge } from "@asmblyr-collaborative/kit/ui/badge";
+import { StatusBadge } from "@asmblyr/quorum-kit/ui/badge";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetBody,
-} from "@asmblyr-collaborative/kit/ui/sheet";
-import {
-  Dialog,
-  AlertDialog,
-  useConfirm,
-} from "@asmblyr-collaborative/kit/ui/dialog";
-import { useToast } from "@asmblyr-collaborative/kit/ui/toast";
-import { Tooltip } from "@asmblyr-collaborative/kit/ui/tooltip";
-import { Skeleton } from "@asmblyr-collaborative/kit/ui/skeleton";
-import { CopyButton } from "@asmblyr-collaborative/kit/ui/copy-button";
-import { EmptyState } from "@asmblyr-collaborative/kit/ui/empty-state";
-import {
-  usePluginRouter,
-  PluginLink,
-} from "@asmblyr-collaborative/kit/ui/router";
+} from "@asmblyr/quorum-kit/ui/sheet";
+import { Dialog, AlertDialog, useConfirm } from "@asmblyr/quorum-kit/ui/dialog";
+import { useToast } from "@asmblyr/quorum-kit/ui/toast";
+import { Tooltip } from "@asmblyr/quorum-kit/ui/tooltip";
+import { Skeleton } from "@asmblyr/quorum-kit/ui/skeleton";
+import { CopyButton } from "@asmblyr/quorum-kit/ui/copy-button";
+import { EmptyState } from "@asmblyr/quorum-kit/ui/empty-state";
+import { usePluginRouter, PluginLink } from "@asmblyr/quorum-kit/ui/router";
 
 function Incidents() {
   const router = usePluginRouter();

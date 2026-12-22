@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { ApiErrorBody } from "@asmblyr-collaborative/contracts";
+import type { ApiErrorBody } from "@asmblyr/quorum-contracts";
 import { MaterializedViewNotPopulatedError } from "../collections/source-access.js";
 
 export function describeRequestError(

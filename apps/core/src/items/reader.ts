@@ -1,7 +1,4 @@
-import type {
-  ItemListResult,
-  ItemResult,
-} from "@asmblyr-collaborative/contracts";
+import type { ItemListResult, ItemResult } from "@asmblyr/quorum-contracts";
 import type { Knex } from "knex";
 import { requireGrant, type Access } from "../permissions/access.js";
 import type { ItemListQuery } from "./list-query.js";

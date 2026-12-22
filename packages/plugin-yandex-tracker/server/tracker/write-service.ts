@@ -2,7 +2,7 @@ import {
   EndpointError,
   useStorage,
   type AsmblyrContext,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type {
   CreateTrackerIssueInput,
   CreateTrackerIssueOutput,
@@ -322,7 +322,7 @@ export async function createTrackerIssue(
     source_item_id: input.sourceRecord?.itemId ?? null,
     unique_key: input.uniqueKey ?? null,
     metadata: (input.metadata ?? null) as
-      | import("@asmblyr-collaborative/kit").JsonRecord
+      | import("@asmblyr/quorum-kit").JsonRecord
       | null,
   });
 

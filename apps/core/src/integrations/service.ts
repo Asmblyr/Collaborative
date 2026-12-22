@@ -5,7 +5,7 @@ import type {
   IntegrationValues,
   IntegrationsSnapshot,
   IntegrationUpdate,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { securityEvent } from "../auth/security-events.js";
 import { environmentLocked, environmentValues } from "./environment.js";
 import {

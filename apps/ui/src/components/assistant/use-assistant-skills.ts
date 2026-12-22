@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { AssistantSkillSummary } from "@asmblyr-collaborative/contracts";
+import type { AssistantSkillSummary } from "@asmblyr/quorum-contracts";
 import { apiRequest } from "@/lib/api-request";
 import {
   buildAssistantSkillsUrl,

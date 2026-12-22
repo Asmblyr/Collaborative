@@ -3,7 +3,7 @@ import {
   monitoringBrowserRoute,
   sanitizeMonitoringEvent,
   type BrowserMonitoringConfig,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 function randomHex(bytes: number) {
   return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (value) =>

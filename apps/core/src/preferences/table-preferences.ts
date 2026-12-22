@@ -8,14 +8,14 @@ import { collectionSchema } from "../items/schema-repository.js";
 import { AuthInputError } from "../auth/validation.js";
 import { objectInput } from "../shared/input.js";
 import { defaultTableView } from "./table-view-service.js";
-import type { ColumnPreferences as Columns } from "@asmblyr-collaborative/contracts";
+import type { ColumnPreferences as Columns } from "@asmblyr/quorum-contracts";
 import { columnWidths } from "./column-widths.js";
 import { tableFilter } from "./table-filter.js";
 
 interface Sort {
   field: string;
   direction: "asc" | "desc";
-  order?: import("@asmblyr-collaborative/contracts").ItemOrder;
+  order?: import("@asmblyr/quorum-contracts").ItemOrder;
 }
 const table = "asmblyr_table_preferences";
 

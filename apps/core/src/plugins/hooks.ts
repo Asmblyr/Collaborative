@@ -3,7 +3,7 @@ import type {
   HookEventName,
   HookEvents,
   EndpointLogger,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type { Knex } from "knex";
 import type { Access } from "../permissions/access.js";
 import { mutationContext } from "../items/mutation-context.js";

@@ -1,5 +1,5 @@
 {
-  "name": "@asmblyr-collaborative/cli",
+  "name": "@asmblyr/quorum-cli",
   "version": "0.1.0-beta.2",
   "type": "module",
   "bin": {
@@ -13,7 +13,7 @@
     "test:unit": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@asmblyr-collaborative/sdk": "workspace:*"
+    "@asmblyr/quorum-sdk": "workspace:*"
   },
   "license": "MIT",
   "description": "Connect to Quorum and generate typed collection and plugin clients",

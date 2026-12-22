@@ -1,4 +1,4 @@
-import type { SchemaPluginMethod } from "@asmblyr-collaborative/contracts";
+import type { SchemaPluginMethod } from "@asmblyr/quorum-contracts";
 function jsonType(node: Record<string, unknown>): string {
   if ("const" in node) {
     return JSON.stringify(node.const);

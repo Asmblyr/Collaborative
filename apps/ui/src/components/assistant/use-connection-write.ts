@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ConnectionWriteProposal } from "@asmblyr-collaborative/contracts";
+import type { ConnectionWriteProposal } from "@asmblyr/quorum-contracts";
 import {
   connectionWriteReadFailure,
   decideConnectionWrite,

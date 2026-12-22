@@ -1,7 +1,7 @@
 import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
-import type { TranslationCatalogs } from "@asmblyr-collaborative/contracts";
-import { uiLocales } from "@asmblyr-collaborative/contracts";
+import type { TranslationCatalogs } from "@asmblyr/quorum-contracts";
+import { uiLocales } from "@asmblyr/quorum-contracts";
 
 /** Optional flat JSON catalogs live next to package.json in source and published packages. */
 export async function readPluginTranslations(

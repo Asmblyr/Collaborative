@@ -6,7 +6,7 @@ import {
   fieldConditionMatches,
   resolveRelationChoiceFilter,
   type RelationChoiceFilter,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   changeFieldDraft,
   effectiveFieldDraft,

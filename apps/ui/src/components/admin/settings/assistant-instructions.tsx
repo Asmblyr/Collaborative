@@ -1,17 +1,17 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@asmblyr-collaborative/kit/ui/card";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
+} from "@asmblyr/quorum-kit/ui/card";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export function AssistantInstructions({

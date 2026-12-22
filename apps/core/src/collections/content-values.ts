@@ -1,6 +1,6 @@
-import { richTextSanitizerOptions } from "@asmblyr-collaborative/contracts";
-import type { FieldConstraints } from "@asmblyr-collaborative/contracts";
-export type { FieldConstraints } from "@asmblyr-collaborative/contracts";
+import { richTextSanitizerOptions } from "@asmblyr/quorum-contracts";
+import type { FieldConstraints } from "@asmblyr/quorum-contracts";
+export type { FieldConstraints } from "@asmblyr/quorum-contracts";
 import sanitizeHtml from "sanitize-html";
 import { decodeHTML } from "entities";
 import { CollectionInputError } from "./validation.js";

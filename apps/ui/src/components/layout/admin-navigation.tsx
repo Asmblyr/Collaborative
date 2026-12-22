@@ -6,8 +6,8 @@ import { Database, Files, Home, Settings2 } from "lucide-react";
 import type {
   SettingsSection,
   LabelTranslations,
-} from "@asmblyr-collaborative/contracts";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+} from "@asmblyr/quorum-contracts";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import type { CollectionFolder } from "@/components/items/types";
 import type { SessionUser } from "@/lib/session";
 import { UserMenu } from "@/components/auth/user-menu";

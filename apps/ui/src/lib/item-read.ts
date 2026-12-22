@@ -2,7 +2,7 @@ import {
   ApiError,
   type ItemResult,
   type JsonRecord,
-} from "@asmblyr-collaborative/sdk";
+} from "@asmblyr/quorum-sdk";
 import { asmblyr } from "./asmblyr";
 import { requestJson } from "./http-request";
 

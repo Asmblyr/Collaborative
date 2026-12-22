@@ -2,7 +2,7 @@ import type { EventHandler } from "h3";
 import type { ItemsService } from "./items.js";
 import type { PluginStorage } from "./storage.js";
 import type { RecordNotifications } from "./notifications.js";
-import type { PluginSettingsValues } from "@asmblyr-collaborative/contracts";
+import type { PluginSettingsValues } from "@asmblyr/quorum-contracts";
 
 export interface EndpointActor {
   readonly id: string;

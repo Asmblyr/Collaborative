@@ -4,7 +4,7 @@ import {
   type AsmblyrContext,
   type EndpointLogger,
   type PluginInvoker,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type { Access } from "../permissions/access.js";
 import type { PluginActions } from "./actions.js";
 import { parseEndpointAction } from "./action-definition.js";

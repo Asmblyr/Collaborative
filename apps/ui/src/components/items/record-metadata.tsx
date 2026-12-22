@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import type { Collection, Item } from "./types";
 
 export function RecordMetadata({

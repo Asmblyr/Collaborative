@@ -1,4 +1,4 @@
-import type { ConnectionWriteProposal } from "@asmblyr-collaborative/contracts";
+import type { ConnectionWriteProposal } from "@asmblyr/quorum-contracts";
 import { HttpError, requestJson } from "@/lib/http-request";
 import {
   canDecideWrite,

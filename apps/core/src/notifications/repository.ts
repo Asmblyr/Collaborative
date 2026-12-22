@@ -2,8 +2,8 @@ import type { Knex } from "knex";
 import type {
   AdaptiveCard,
   NotificationCategory,
-} from "@asmblyr-collaborative/contracts";
-import type { NotificationActionBinding } from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-contracts";
+import type { NotificationActionBinding } from "@asmblyr/quorum-kit";
 import { publishRealtime, realtimeEvent } from "../realtime/publish.js";
 
 export const inboxTable = "asmblyr_notifications";

@@ -2,7 +2,7 @@ import {
   parseCalendarDate,
   parseBigintString,
   parseTags,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { CollectionField, Item, ItemValue } from "./types";
 import { originalCopy, type UiCopy } from "@/lib/ui-copy-types";
 import { tagErrorMessage } from "./tag-values";

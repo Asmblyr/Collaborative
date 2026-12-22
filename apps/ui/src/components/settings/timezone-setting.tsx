@@ -17,7 +17,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Popover,
   PopoverContent,

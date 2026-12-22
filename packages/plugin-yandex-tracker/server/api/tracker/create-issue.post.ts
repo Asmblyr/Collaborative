@@ -1,4 +1,4 @@
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 import { readBody } from "h3";
 import { createTrackerIssue } from "../../tracker/write-service.ts";
 

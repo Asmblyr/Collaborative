@@ -1,7 +1,7 @@
 import type {
   IntegrationSection,
   IntegrationValues,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { initialValues } from "./types.js";
 import { connectionURL } from "./validation.js";
 import {

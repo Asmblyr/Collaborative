@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { FileField } from "@/components/files/file-field";
 import { useFileLibraryAccess } from "@/components/files/file-access";
 import { RelationPicker, type OpenRelated } from "./relation-picker";

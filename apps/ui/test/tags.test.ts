@@ -7,8 +7,8 @@ import { TagsValue } from "../src/components/items/tags-value";
 import {
   copyTranslationKey,
   translateCopy,
-} from "@asmblyr-collaborative/contracts/translations";
-import { parseTags, TagValueError } from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts/translations";
+import { parseTags, TagValueError } from "@asmblyr/quorum-contracts";
 import { payloadValue } from "../src/components/items/item-input-values";
 import { tagsDraft, tagErrorMessage } from "../src/components/items/tag-values";
 import type { CollectionField } from "../src/components/items/types";

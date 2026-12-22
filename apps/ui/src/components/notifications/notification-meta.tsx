@@ -4,7 +4,7 @@ import type {
   AdaptiveCardElement,
   NotificationCategory,
   NotificationItem,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   AtSign,
   Bell,

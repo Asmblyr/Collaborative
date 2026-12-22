@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
 import { useUiCopy } from "@/lib/ui-copy";
 

@@ -8,7 +8,7 @@ import type {
   AssistantSkillPolicyRef,
   AssistantSkillScope,
   AssistantSkillStatus,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { securityEvent } from "../auth/security-events.js";
 import { ItemError } from "../items/validation.js";
 import { postgresCode } from "../shared/postgres-error.js";

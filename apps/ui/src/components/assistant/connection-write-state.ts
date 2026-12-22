@@ -2,7 +2,7 @@ import type {
   ConnectionWriteDetail,
   ConnectionWriteProposal,
   ConnectionWriteStatus,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export type WriteCardStatus =
   | ConnectionWriteStatus

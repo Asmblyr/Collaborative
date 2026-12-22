@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/sidebar";
 import { CollectionIcon } from "./lucide-icon";
 import { useNavigationSettings } from "./navigation-settings-provider";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { useUiCopy } from "@/lib/ui-copy";
 import { cn } from "@/lib/utils";
 

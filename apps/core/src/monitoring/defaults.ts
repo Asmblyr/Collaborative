@@ -1,4 +1,4 @@
-import type { MonitoringConnection } from "@asmblyr-collaborative/contracts";
+import type { MonitoringConnection } from "@asmblyr/quorum-contracts";
 
 export const monitoringDefaults: MonitoringConnection = {
   enabled: false,

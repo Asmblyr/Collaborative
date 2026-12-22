@@ -1,4 +1,4 @@
-import type { JsonValue } from "@asmblyr-collaborative/contracts";
+import type { JsonValue } from "@asmblyr/quorum-contracts";
 import type {
   CollectionDefinition,
   CollectionFieldDefinition,

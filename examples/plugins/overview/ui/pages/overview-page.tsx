@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import type { PluginPageProps } from "@asmblyr-collaborative/kit/ui";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import type { PluginPageProps } from "@asmblyr/quorum-kit/ui";
 import { useOverview } from "../hooks/use-overview.ts";
 
 const timeFormat = new Intl.DateTimeFormat("ru", {

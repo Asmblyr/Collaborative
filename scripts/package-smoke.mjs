@@ -43,7 +43,7 @@ for (const [name, folders] of Object.entries(allowed)) {
   version ??= metadata.version;
   assert.equal(metadata.version, version);
   assert.equal(metadata.private, undefined);
-  assert.equal(metadata.name, `@asmblyr-collaborative/${name}`);
+  assert.equal(metadata.name, `@asmblyr/quorum-${name}`);
   const archiveName = metadata.name.slice(1).replaceAll("/", "-");
   const tarball = path.join(archives, `${archiveName}-${version}.tgz`);
   await run([
@@ -204,10 +204,10 @@ try {
   );
   await writeFile(
     path.join(consumer, "client.ts"),
-    `import { createClient } from "@asmblyr-collaborative/sdk";
+    `import { createClient } from "@asmblyr/quorum-sdk";
 import { schema } from "./asmblyr.schema.js";
-import "@asmblyr-collaborative/kit/actions";
-import type { SchemaSnapshot } from "@asmblyr-collaborative/contracts";
+import "@asmblyr/quorum-kit/actions";
+import type { SchemaSnapshot } from "@asmblyr/quorum-contracts";
 const client = createClient({ baseUrl: "https://unused.example", schema, fetch: async (url) => {
   if (String(url).includes("/calculator/")) return Response.json({ data: { namespace: "calculator", actionId: "calculate", input: { value: 2 }, output: { result: 4 } } });
   return Response.json({ data: [{ id: "one", title: "Packed SDK" }], meta: { total: 1 } });
@@ -234,23 +234,20 @@ console.log("Packed runtime and generated types passed");
   assert.match(result.stdout, /Packed runtime/);
   const exports = JSON.parse(
     await readFile(
-      path.join(
-        consumer,
-        "node_modules/@asmblyr-collaborative/kit/package.json",
-      ),
+      path.join(consumer, "node_modules/@asmblyr/quorum-kit/package.json"),
     ),
   ).exports;
   for (const entry of Object.values(exports)) {
     const file = typeof entry === "string" ? entry : entry.default;
     await readFile(
-      path.join(consumer, "node_modules/@asmblyr-collaborative/kit", file),
+      path.join(consumer, "node_modules/@asmblyr/quorum-kit", file),
     );
   }
   await import(
     pathToFileURL(
       path.join(
         consumer,
-        "node_modules/@asmblyr-collaborative/kit/dist/node/build.js",
+        "node_modules/@asmblyr/quorum-kit/dist/node/build.js",
       ),
     ).href
   );

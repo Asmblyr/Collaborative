@@ -1,5 +1,5 @@
 import { TermsWorkspace } from "@/components/terms/terms-workspace";
-import type { TermDefinition } from "@asmblyr-collaborative/contracts";
+import type { TermDefinition } from "@asmblyr/quorum-contracts";
 import {
   requireSettingsSection,
   readSettingsResource,

@@ -3,7 +3,7 @@ import {
   parseSystemRelation,
   type CustomFieldDefinition,
 } from "./relations.js";
-import type { FieldPresentation } from "@asmblyr-collaborative/contracts";
+import type { FieldPresentation } from "@asmblyr/quorum-contracts";
 import { objectInput } from "../shared/input.js";
 import {
   parseField,

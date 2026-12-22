@@ -10,7 +10,7 @@ Bundled record discussions with real authors, self-editing, and a record-card ta
 
 ## Structure
 
-The old @asmblyr/kit workspace alias remains only for an immutable historical migration. New modules use @asmblyr-collaborative/kit.
+The old @asmblyr/kit workspace alias remains only for an immutable historical migration. New modules use @asmblyr/quorum-kit.
 
 | Location                                    | Responsibility                                 |
 | ------------------------------------------- | ---------------------------------------------- |

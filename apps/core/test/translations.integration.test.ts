@@ -5,7 +5,7 @@ import test from "node:test";
 import knex from "knex";
 import { createApp } from "../src/app.js";
 import { issueUserTokens } from "../src/auth/tokens.js";
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 
 test("translation API shares catalog permissions, excludes record/default values and supports SDK", async (t) => {
   const db = knex({ client: "pg", connection: process.env.DATABASE_URL });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { PresenceResult } from "@asmblyr-collaborative/contracts";
+import type { PresenceResult } from "@asmblyr/quorum-contracts";
 import { createPresenceSession } from "../src/components/presence/presence-session";
 
 const result: PresenceResult = {

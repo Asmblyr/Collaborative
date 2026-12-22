@@ -4,7 +4,7 @@ import {
   defineCollection,
   useStorage,
   type AsmblyrContext,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 
 const entries = defineCollection({
   name: "entries",

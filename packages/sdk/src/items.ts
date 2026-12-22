@@ -7,7 +7,7 @@ import type {
   ItemReadOptions,
   ItemResult,
   JsonRecord,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   collectionPath,
   itemListQuery,

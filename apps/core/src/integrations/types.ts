@@ -1,4 +1,4 @@
-import type { IntegrationValues } from "@asmblyr-collaborative/contracts";
+import type { IntegrationValues } from "@asmblyr/quorum-contracts";
 import type { Ciphertext } from "../secrets/cipher.js";
 import { monitoringDefaults } from "../monitoring/defaults.js";
 

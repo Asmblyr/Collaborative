@@ -59,7 +59,7 @@ export type {
   ItemReadOptions,
   ItemRecord,
   ItemResult,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 export type { ItemsReader, ItemsService } from "./items.js";
 export type { PluginStorage } from "./storage.js";
 export type {
@@ -90,12 +90,12 @@ export type {
   AdaptiveCardNavigateAction,
   AdaptiveCardTextBlock,
   NotificationCategory,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 export type {
   ItemFilterCondition,
   ItemFilterGroup,
   ItemFilterOperator,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export { defineAction, useActionContext, ActionInputError } from "./action.js";
 export type { ActionContext, PluginAction } from "./action.js";

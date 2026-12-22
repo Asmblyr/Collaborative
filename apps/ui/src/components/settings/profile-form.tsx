@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type {
-  CurrentUser,
-  UserFormResult,
-} from "@asmblyr-collaborative/contracts";
+import type { CurrentUser, UserFormResult } from "@asmblyr/quorum-contracts";
 import { ItemForm } from "@/components/items/item-form";
 import type { Collection } from "@/components/items/types";
 import { useLocalizedCatalog } from "@/components/items/use-localized-catalog";

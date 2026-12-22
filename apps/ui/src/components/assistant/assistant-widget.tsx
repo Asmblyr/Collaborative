@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PortalContainerContext } from "@asmblyr-collaborative/kit/ui/portal-container";
+import { PortalContainerContext } from "@asmblyr/quorum-kit/ui/portal-container";
 import {
   ChevronDown,
   CircleAlert,
@@ -10,7 +10,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import {

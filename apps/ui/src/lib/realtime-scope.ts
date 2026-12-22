@@ -2,8 +2,8 @@ import type {
   PresenceScope,
   RealtimeConnectionState,
   RealtimeEvent,
-} from "@asmblyr-collaborative/contracts";
-import type { RealtimeConnection } from "@asmblyr-collaborative/sdk";
+} from "@asmblyr/quorum-contracts";
+import type { RealtimeConnection } from "@asmblyr/quorum-sdk";
 import { asmblyr } from "./asmblyr";
 
 type Listener = (

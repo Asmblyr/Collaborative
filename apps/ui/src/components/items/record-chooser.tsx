@@ -65,9 +65,7 @@ export function RecordChooser({
   title?: string;
   previewColumns?: string[];
   candidatesEndpoint?: string;
-  candidateFilter?:
-    | import("@asmblyr-collaborative/contracts").ItemFilterGroup
-    | null;
+  candidateFilter?: import("@asmblyr/quorum-contracts").ItemFilterGroup | null;
   description?: string;
   emptyMessage?: string;
   excludedIds?: string[];

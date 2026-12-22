@@ -5,14 +5,14 @@ import {
   type AdaptiveCard,
   type AdaptiveCardElement,
   type NotificationCategory,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   EndpointError,
   type NotificationActionBinding,
   type NotificationAudience,
   type RecordNotificationInput,
   type RecordNotificationUpdate,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import { ItemError } from "../items/validation.js";
 
 const uuidPattern =

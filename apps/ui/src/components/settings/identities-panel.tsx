@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Link2 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { apiRequest } from "@/lib/api-request";
 import {
   ssoStartErrorMessage,

@@ -1,5 +1,5 @@
-import type { FieldPresentation } from "@asmblyr-collaborative/contracts";
-export type { FieldPresentation } from "@asmblyr-collaborative/contracts";
+import type { FieldPresentation } from "@asmblyr/quorum-contracts";
+export type { FieldPresentation } from "@asmblyr/quorum-contracts";
 import { parseLabelTranslations } from "./translation-validation.js";
 import { CollectionInputError } from "./validation.js";
 import { parseConstraints } from "./content-values.js";

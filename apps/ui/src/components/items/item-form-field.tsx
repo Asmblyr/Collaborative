@@ -1,5 +1,5 @@
 "use client";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { ItemReadonlyField } from "./item-readonly-field";
 import { ItemFieldInput } from "./item-field-input";
 import { displayValue } from "./item-display";

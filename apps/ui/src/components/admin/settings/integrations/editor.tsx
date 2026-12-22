@@ -7,9 +7,9 @@ import type {
   IntegrationValues,
   IntegrationsSnapshot,
   IntegrationSecret,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { PortalContainerContext } from "@asmblyr-collaborative/kit/ui/portal-container";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { PortalContainerContext } from "@asmblyr/quorum-kit/ui/portal-container";
 import { EditorDialog } from "@/components/ui/editor-dialog";
 import { ASSISTANT_SETTINGS_CHANGED } from "@/components/assistant/assistant-types";
 import { MONITORING_SETTINGS_CHANGED } from "@/lib/monitoring/controller";

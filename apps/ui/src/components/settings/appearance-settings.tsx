@@ -3,17 +3,17 @@
 import { Monitor, Moon, Sun, Check } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
-import { themeStyles } from "@asmblyr-collaborative/contracts";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { themeStyles } from "@asmblyr/quorum-contracts";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+} from "@asmblyr/quorum-kit/ui/select";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { useAppearance } from "./appearance-provider";
 import { useAccountTheme } from "./account-theme";
 import { useUiCopy } from "@/lib/ui-copy";

@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import {
   pluralizeCopy,
   translateCopy,
   type PluralForms,
-} from "@asmblyr-collaborative/contracts/translations";
+} from "@asmblyr/quorum-contracts/translations";
 
 /** Translate application-owned copy, keeping user labels and values untouched. */
 export function useUiCopy() {

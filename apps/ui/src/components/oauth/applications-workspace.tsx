@@ -5,8 +5,8 @@ import { SettingsReadOnlyNotice } from "@/components/admin/settings/read-only-no
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, AppWindow } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import {
   Table,
   TableBody,

@@ -1,4 +1,4 @@
-import type { AssistantSelectionQuery } from "@asmblyr-collaborative/contracts";
+import type { AssistantSelectionQuery } from "@asmblyr/quorum-contracts";
 
 export function selectionHref(selection: AssistantSelectionQuery): string {
   const query = new URLSearchParams({

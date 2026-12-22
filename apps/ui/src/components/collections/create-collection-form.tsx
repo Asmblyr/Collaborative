@@ -4,18 +4,18 @@ import { useEditorDraft } from "@/components/ui/editor-lifecycle";
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { defaultCollectionState } from "@asmblyr-collaborative/contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { defaultCollectionState } from "@asmblyr/quorum-contracts";
 import { CollectionSystemFields } from "./collection-system-fields";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import type { Collection, CollectionFolder } from "@/components/items/types";
 import { CollectionLocationSelect } from "./collection-location-select";
 import type { CollectionLocation } from "@/lib/collection-tree";
@@ -25,7 +25,7 @@ import {
   TabsList,
   TabsTrigger,
   TabsContent,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import {
   CollectionNameField,
   CollectionMcpFields,

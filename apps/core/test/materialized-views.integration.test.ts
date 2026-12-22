@@ -1,11 +1,11 @@
 import "./support/require-test-database.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 import {
   generateSchemaTypes,
   parseSchemaSnapshot,
-} from "@asmblyr-collaborative/sdk/schema";
+} from "@asmblyr/quorum-sdk/schema";
 import { materializedFixture } from "./support/materialized-fixture.js";
 import { lockedCollectionSchema } from "../src/items/schema-repository.js";
 

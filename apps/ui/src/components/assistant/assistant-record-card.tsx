@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, FileText } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { navigateWithEditorGuard } from "@/components/ui/use-editor-navigation-guard";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
 import { useUiCopy } from "@/lib/ui-copy";

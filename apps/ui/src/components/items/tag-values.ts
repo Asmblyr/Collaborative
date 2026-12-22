@@ -1,8 +1,4 @@
-import {
-  parseTags,
-  tagLimits,
-  TagValueError,
-} from "@asmblyr-collaborative/contracts";
+import { parseTags, tagLimits, TagValueError } from "@asmblyr/quorum-contracts";
 import { originalCopy, type UiCopy } from "@/lib/ui-copy-types";
 
 export function tagErrorMessage(

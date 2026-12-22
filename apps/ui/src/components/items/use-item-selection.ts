@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api-request";
 import { asmblyr } from "@/lib/asmblyr";
-import { ApiError } from "@asmblyr-collaborative/sdk";
+import { ApiError } from "@asmblyr/quorum-sdk";
 import type { Collection, Item, ItemPage, ItemValue } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";
 

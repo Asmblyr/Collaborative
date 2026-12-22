@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Lock } from "lucide-react";
-import type { SettingsAccess } from "@asmblyr-collaborative/contracts";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { PortalContainerContext } from "@asmblyr-collaborative/kit/ui/portal-container";
+import type { SettingsAccess } from "@asmblyr/quorum-contracts";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { PortalContainerContext } from "@asmblyr/quorum-kit/ui/portal-container";
 import { availableSettings } from "@/components/admin/settings/sections";
 import type { Collection } from "@/components/items/types";
 import { useLocalizedCatalog } from "@/components/items/use-localized-catalog";

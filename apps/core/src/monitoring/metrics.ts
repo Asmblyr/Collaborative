@@ -1,4 +1,4 @@
-import type { MonitoringRouteMetrics } from "@asmblyr-collaborative/contracts";
+import type { MonitoringRouteMetrics } from "@asmblyr/quorum-contracts";
 
 interface Observation {
   at: number;

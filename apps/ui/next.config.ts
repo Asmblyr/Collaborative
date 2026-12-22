@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { generateUiRegistry } from "@asmblyr-collaborative/kit/node";
+import { generateUiRegistry } from "@asmblyr/quorum-kit/node";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";

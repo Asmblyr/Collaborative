@@ -3,7 +3,7 @@
 import * as React from "react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { cn } from "cn";
-import { usePortalContainer } from "@asmblyr-collaborative/kit/ui/portal-container";
+import { usePortalContainer } from "@asmblyr/quorum-kit/ui/portal-container";
 
 function DropdownMenu(
   props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>,

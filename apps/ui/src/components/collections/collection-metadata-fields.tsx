@@ -1,9 +1,9 @@
 "use client";
 
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export function CollectionNameField({

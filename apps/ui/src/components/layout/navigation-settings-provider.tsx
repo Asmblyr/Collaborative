@@ -11,7 +11,7 @@ import {
 import {
   initialNavigationSettings,
   type NavigationSettings,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 interface NavigationSettingsContextValue {
   readonly settings: NavigationSettings;

@@ -7,7 +7,7 @@ import type {
   Timestamps,
 } from "./types.js";
 import type { FormLayout } from "./form-layout.js";
-import type { CollectionState } from "@asmblyr-collaborative/contracts";
+import type { CollectionState } from "@asmblyr/quorum-contracts";
 import { CollectionNotFoundError } from "./validation.js";
 import { postgresCode } from "../shared/postgres-error.js";
 
@@ -15,7 +15,7 @@ export interface CollectionSettings {
   sourceKind?: "table" | "materialized-view";
   mode: CollectionMode;
   displayName?: string | null;
-  translations?: import("@asmblyr-collaborative/contracts").LabelTranslations;
+  translations?: import("@asmblyr/quorum-contracts").LabelTranslations;
   hidden?: boolean;
   mcp?: { enabled: boolean; description: string | null };
   displayField?: string | null;
@@ -32,7 +32,7 @@ interface SettingsRow {
   id: string;
   name: string;
   display_name?: string | null;
-  translations?: import("@asmblyr-collaborative/contracts").LabelTranslations;
+  translations?: import("@asmblyr/quorum-contracts").LabelTranslations;
   hidden?: boolean;
   mcp_enabled?: boolean;
   mcp_description?: string | null;

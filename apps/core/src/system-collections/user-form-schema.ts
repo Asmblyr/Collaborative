@@ -2,7 +2,7 @@ import type { Knex } from "knex";
 import type {
   SystemCollectionField,
   FieldPresentation,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { customFields } from "./repository.js";
 import { storedProfileDisplay } from "../auth/profile-display-config.js";
 import { profileDisplaySchema } from "../auth/profile-display-schema.js";

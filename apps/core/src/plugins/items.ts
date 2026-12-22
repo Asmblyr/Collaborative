@@ -1,4 +1,4 @@
-import type { ItemsService } from "@asmblyr-collaborative/kit";
+import type { ItemsService } from "@asmblyr/quorum-kit";
 import type { Knex } from "knex";
 import { readItem, readItemList } from "../items/reader.js";
 import {

@@ -1,4 +1,4 @@
-import type { ItemFilterOperator } from "@asmblyr-collaborative/contracts";
+import type { ItemFilterOperator } from "@asmblyr/quorum-contracts";
 import type { FieldDefinition } from "./definition.js";
 import { Predicate } from "./predicate.js";
 declare const valueType: unique symbol;

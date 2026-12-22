@@ -5,7 +5,7 @@ import {
   sign,
   type KeyObject,
 } from "node:crypto";
-import { EndpointError } from "@asmblyr-collaborative/kit";
+import { EndpointError } from "@asmblyr/quorum-kit";
 import type { TrackerAuthMode, TrackerOrgType } from "../../shared/types.ts";
 
 const IAM_TOKEN_ENDPOINT = "https://iam.api.cloud.yandex.net/iam/v1/tokens";

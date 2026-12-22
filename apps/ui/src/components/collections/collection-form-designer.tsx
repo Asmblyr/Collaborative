@@ -5,13 +5,13 @@ import { useEditorDraft } from "@/components/ui/editor-lifecycle";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, FolderPlus, PanelTop, Plus, Settings2 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import {
   DropdownMenu,
   DropdownMenuContent,

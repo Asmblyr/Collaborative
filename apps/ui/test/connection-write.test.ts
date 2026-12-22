@@ -3,7 +3,7 @@ import test from "node:test";
 import type {
   ConnectionWriteDetail,
   ConnectionWriteStatus,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   canDecideWrite,
   parseConnectionWriteDetail,

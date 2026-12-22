@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   monitoringBrowserRoute,
   sanitizeMonitoringEvent,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { RollingMetrics } from "../src/monitoring/metrics.js";
 import {
   monitoringDefaults,

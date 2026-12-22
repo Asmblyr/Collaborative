@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import { showToast } from "@/components/ui/toast";
 import { useUiCopy } from "@/lib/ui-copy";
 

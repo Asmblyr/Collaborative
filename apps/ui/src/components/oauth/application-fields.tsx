@@ -1,9 +1,9 @@
 "use client";
 
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import { ApplicationAccess } from "./application-access";
 import { ApplicationIntegration } from "./application-integration";
 import {
@@ -12,13 +12,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import type { ApplicationDraft, OAuthUser } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";
 

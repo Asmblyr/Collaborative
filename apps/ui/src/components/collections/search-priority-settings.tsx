@@ -1,15 +1,15 @@
 "use client";
 
-import type { SearchPriority } from "@asmblyr-collaborative/contracts";
+import type { SearchPriority } from "@asmblyr/quorum-contracts";
 import { useId } from "react";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export function SearchPrioritySettings({

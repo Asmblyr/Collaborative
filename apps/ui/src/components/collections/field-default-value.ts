@@ -1,7 +1,7 @@
 import {
   parseCalendarDate,
   parseBigintString,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { ItemValue } from "@/components/items/types";
 import { originalCopy, type UiCopy } from "@/lib/ui-copy-types";
 

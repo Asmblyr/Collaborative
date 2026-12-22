@@ -6,7 +6,7 @@ import type {
   AssistantSkillSummary,
   AssistantTurnSummary,
   AssistantDataAccess,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { FilterProposal } from "./assistant-context-types";
 import { AssistantRequest, AssistantResponseError } from "./assistant-stream";
 import {

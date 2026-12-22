@@ -1,4 +1,4 @@
-import { columnWidthLimits } from "@asmblyr-collaborative/contracts";
+import { columnWidthLimits } from "@asmblyr/quorum-contracts";
 import type { ItemColumn } from "./item-columns";
 
 export function clampColumnWidth(width: number) {

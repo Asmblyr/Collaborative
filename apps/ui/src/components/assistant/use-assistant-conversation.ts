@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { AssistantConversationDetail } from "@asmblyr-collaborative/contracts";
+import type { AssistantConversationDetail } from "@asmblyr/quorum-contracts";
 import { AssistantDraftStore } from "./assistant-draft-store";
 import {
   prependAssistantHistory,

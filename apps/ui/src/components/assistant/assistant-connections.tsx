@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Plug } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { EditorDialog } from "@/components/ui/editor-dialog";
 import { GoogleConnectionPanel } from "../settings/google-connection-panel";
 import { useUiCopy } from "@/lib/ui-copy";
