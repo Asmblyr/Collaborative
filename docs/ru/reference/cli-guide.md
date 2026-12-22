@@ -1,13 +1,13 @@
 <!-- Generated from packages/cli/README.ru.md; edit the source. -->
 
-# @asmblyr-collaborative/cli
+# @asmblyr/quorum-cli
 
 Подключает TypeScript-проект к Collaborative и генерирует типы коллекций/плагинов
 по доступу вошедшего пользователя. Нужен Node.js 22+. Установите CLI рядом с SDK:
 
 ```sh
-npm install @asmblyr-collaborative/sdk@beta
-npm install --save-dev @asmblyr-collaborative/cli@beta
+npm install @asmblyr/quorum-sdk@beta
+npm install --save-dev @asmblyr/quorum-cli@beta
 npx asm connect --url https://asmblyr.example.test
 ```
 
@@ -49,7 +49,7 @@ Asm generate (также asm schema generate) пересоздаёт TypeScript 
 хешем снимку без сети и токенов.
 
 ```ts
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 import { schema } from "./asmblyr.schema.js";
 
 const client = createClient({

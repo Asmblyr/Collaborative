@@ -3,7 +3,7 @@ import type {
   AssistantSkillInput,
   AssistantSkillScope,
   AssistantSkillStatus,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { parseCollectionName } from "../items/validation.js";
 import { InputError, objectInput, textInput } from "../shared/input.js";
 

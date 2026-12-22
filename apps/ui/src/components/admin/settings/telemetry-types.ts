@@ -2,7 +2,7 @@ import type {
   AssistantTurnSummary,
   AssistantUsage,
   UiLocale,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 export type AssistantRequestUsage = AssistantUsage;
 
 export interface AssistantRequest {

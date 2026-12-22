@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Link2 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { itemHref } from "@/lib/item-location";
 import { useUiCopy } from "@/lib/ui-copy";
 

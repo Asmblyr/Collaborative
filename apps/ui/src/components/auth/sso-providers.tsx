@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   ssoStartErrorMessage,
   startBrowserSso,

@@ -1,14 +1,14 @@
 "use client";
 
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export type PrimaryKeyType = "uuid" | "serial" | "bigserial" | "text";

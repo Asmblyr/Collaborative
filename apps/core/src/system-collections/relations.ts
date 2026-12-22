@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Knex } from "knex";
-import type { SystemCollectionRelation } from "@asmblyr-collaborative/contracts";
+import type { SystemCollectionRelation } from "@asmblyr/quorum-contracts";
 import type {
   CollectionField,
   FieldType,

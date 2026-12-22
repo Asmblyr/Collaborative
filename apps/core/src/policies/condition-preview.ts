@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { PermissionFilter } from "@asmblyr-collaborative/contracts";
+import type { PermissionFilter } from "@asmblyr/quorum-contracts";
 import type { Principal } from "../auth/principal.js";
 import { applyItemFilters } from "../items/filter-query.js";
 import { collectionSchema } from "../items/schema-repository.js";

@@ -16,13 +16,13 @@ Kit содержит исходники общих shadcn-компонентов
 обычные props, события, ref, `asChild` и варианты shadcn доступны напрямую.
 
 ```tsx
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import {
   Card,
   CardHeader,
@@ -30,25 +30,25 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from "@asmblyr-collaborative/kit/ui/card";
+} from "@asmblyr/quorum-kit/ui/card";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 ```
 
-`buttonVariants` экспортируется из `@asmblyr-collaborative/kit/ui/button`, а `badgeVariants` — из `@asmblyr-collaborative/kit/ui/badge` для ссылок и других
-элементов, которым нужен стиль кнопки или плашки. `@asmblyr-collaborative/kit/ui` содержит регистрацию
-плагина и контракты его UI. Серверный entry `@asmblyr-collaborative/kit` в браузер не импортируется.
+`buttonVariants` экспортируется из `@asmblyr/quorum-kit/ui/button`, а `badgeVariants` — из `@asmblyr/quorum-kit/ui/badge` для ссылок и других
+элементов, которым нужен стиль кнопки или плашки. `@asmblyr/quorum-kit/ui` содержит регистрацию
+плагина и контракты его UI. Серверный entry `@asmblyr/quorum-kit` в браузер не импортируется.
 React и ReactDOM — совместимые peer dependencies: плагины используют экземпляры
 хоста. Серверные потребители Kit не обязаны импортировать UI.
 
@@ -60,7 +60,7 @@ React и ReactDOM — совместимые peer dependencies: плагины �
 CSS уже подключено:
 
 ```css
-@import "@asmblyr-collaborative/kit/ui/styles.css";
+@import "@asmblyr/quorum-kit/ui/styles.css";
 ```
 
 Этот entry указывает Tailwind на собранные компоненты внутри пакета, поэтому их
@@ -68,7 +68,7 @@ CSS уже подключено:
 его собственные классы хост сканирует через сгенерированный `plugin-ui.css`.
 Цвета, радиусы и светлая/тёмная тема принадлежат хосту.
 
-После изменения Kit выполните из корня `pnpm --filter @asmblyr-collaborative/kit build`.
+После изменения Kit выполните из корня `pnpm --filter @asmblyr/quorum-kit build`.
 `pnpm dev` и `pnpm build` также собирают Kit перед приложениями.
 
 <a id="dropdowns-inside-native-dialogs"></a>
@@ -77,7 +77,7 @@ CSS уже подключено:
 
 Radix-портал должен находиться в том же диалоге, чтобы не попасть под его backdrop.
 В `SelectContent` можно передать `container={dialogElement}`. Для вложенных контролов
-есть общий контекст из `@asmblyr-collaborative/kit/ui/portal-container`:
+есть общий контекст из `@asmblyr/quorum-kit/ui/portal-container`:
 
 ```tsx
 <PortalContainerContext.Provider value={dialogElement}>
@@ -95,28 +95,21 @@ Popover админки использует этот же контекст. За
 Страницы, оверлеи и уведомления используют оформление хоста и семантические токены статусов:
 
 ```tsx
-import { StatusBadge } from "@asmblyr-collaborative/kit/ui/badge";
+import { StatusBadge } from "@asmblyr/quorum-kit/ui/badge";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetBody,
-} from "@asmblyr-collaborative/kit/ui/sheet";
-import {
-  Dialog,
-  AlertDialog,
-  useConfirm,
-} from "@asmblyr-collaborative/kit/ui/dialog";
-import { useToast } from "@asmblyr-collaborative/kit/ui/toast";
-import { Tooltip } from "@asmblyr-collaborative/kit/ui/tooltip";
-import { Skeleton } from "@asmblyr-collaborative/kit/ui/skeleton";
-import { CopyButton } from "@asmblyr-collaborative/kit/ui/copy-button";
-import { EmptyState } from "@asmblyr-collaborative/kit/ui/empty-state";
-import {
-  usePluginRouter,
-  PluginLink,
-} from "@asmblyr-collaborative/kit/ui/router";
+} from "@asmblyr/quorum-kit/ui/sheet";
+import { Dialog, AlertDialog, useConfirm } from "@asmblyr/quorum-kit/ui/dialog";
+import { useToast } from "@asmblyr/quorum-kit/ui/toast";
+import { Tooltip } from "@asmblyr/quorum-kit/ui/tooltip";
+import { Skeleton } from "@asmblyr/quorum-kit/ui/skeleton";
+import { CopyButton } from "@asmblyr/quorum-kit/ui/copy-button";
+import { EmptyState } from "@asmblyr/quorum-kit/ui/empty-state";
+import { usePluginRouter, PluginLink } from "@asmblyr/quorum-kit/ui/router";
 
 function Incidents() {
   const router = usePluginRouter();

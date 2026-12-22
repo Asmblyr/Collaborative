@@ -6,7 +6,7 @@ import { yandexKmsCipher } from "../src/secrets/yandex-kms.js";
 import { storageFromEnv } from "../src/files/storage/config.js";
 import { storageLocation } from "../src/integrations/providers.js";
 import { valueInput } from "../src/integrations/validation.js";
-import type { StorageConnection } from "@asmblyr-collaborative/contracts";
+import type { StorageConnection } from "@asmblyr/quorum-contracts";
 import {
   environmentLocked,
   environmentValues,

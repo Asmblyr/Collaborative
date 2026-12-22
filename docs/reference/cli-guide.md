@@ -1,14 +1,14 @@
 <!-- Generated from packages/cli/README.md; edit the source. -->
 
-# @asmblyr-collaborative/cli
+# @asmblyr/quorum-cli
 
 Connect a TypeScript project to an Asmblyr installation and generate collection
 and plugin types from the access available to the signed-in user. Node.js 22+.
 Install the preview CLI alongside the SDK:
 
 ```sh
-npm install @asmblyr-collaborative/sdk@beta
-npm install --save-dev @asmblyr-collaborative/cli@beta
+npm install @asmblyr/quorum-sdk@beta
+npm install --save-dev @asmblyr/quorum-cli@beta
 npx asm connect --url https://asmblyr.example.test
 ```
 
@@ -49,7 +49,7 @@ asm generate (also asm schema generate) rebuilds the TypeScript file from the
 saved, hash-verified snapshot without network or credentials.
 
 ```ts
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 import { schema } from "./asmblyr.schema.js";
 
 const client = createClient({

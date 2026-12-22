@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { collectionLabels } from "@asmblyr-collaborative/contracts/translations";
+import { collectionLabels } from "@asmblyr/quorum-contracts/translations";
 import {
   useTranslations,
   useTranslationCatalogs,
-} from "@asmblyr-collaborative/kit/ui/i18n";
+} from "@asmblyr/quorum-kit/ui/i18n";
 import { defaultPresentation } from "@/components/collections/field-presentation-defaults";
-import type { TranslatableCollection } from "@asmblyr-collaborative/contracts/translations";
+import type { TranslatableCollection } from "@asmblyr/quorum-contracts/translations";
 
 /** View-only copies. Structure editors keep original metadata when saving settings. */
 export function useLocalizedCatalog<T extends TranslatableCollection>(

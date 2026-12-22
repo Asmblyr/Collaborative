@@ -2,14 +2,14 @@
 
 import { useRef } from "react";
 import { X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { ItemFilterFieldPicker } from "./item-filter-field-picker";
 import { ItemFilterOperator } from "./item-filter-operator";
 import { changeFilterOperator } from "./item-filter-model";

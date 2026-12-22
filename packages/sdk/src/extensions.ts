@@ -2,7 +2,7 @@ import type {
   ExtensionEntry,
   ExtensionHistoryEntry,
   ExtensionListResult,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { RequestOptions } from "./options.js";
 import type { Transport } from "./transport.js";
 

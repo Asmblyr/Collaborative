@@ -1,4 +1,4 @@
-import { ActionInputError, EndpointError } from "@asmblyr-collaborative/kit";
+import { ActionInputError, EndpointError } from "@asmblyr/quorum-kit";
 import { InputError } from "../shared/input.js";
 import { ItemError } from "../items/validation.js";
 import { AccessDeniedError } from "../permissions/access.js";

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
-import { TabsContent } from "@asmblyr-collaborative/kit/ui/tabs";
+import { TabsContent } from "@asmblyr/quorum-kit/ui/tabs";
 import type { OpenRelated } from "./relation-picker";
 import type { RecordEditorRequest } from "./record-editor-types";
 import { RecordMetadata } from "./record-metadata";

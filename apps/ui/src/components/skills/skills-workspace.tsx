@@ -17,11 +17,11 @@ import type {
   AssistantSkillAdminMeta,
   AssistantSkillCollectionRef,
   AssistantSkillPolicyRef,
-} from "@asmblyr-collaborative/contracts";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+} from "@asmblyr/quorum-contracts";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { SettingsReadOnlyNotice } from "@/components/admin/settings/read-only-notice";
 import { useUiCopy } from "@/lib/ui-copy";
 import { SkillForm } from "./skill-form";

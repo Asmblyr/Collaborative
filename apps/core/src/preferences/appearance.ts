@@ -2,7 +2,7 @@ import {
   themeStyles,
   uiLocales,
   type UserPreferences,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Knex } from "knex";
 import { objectInput } from "../shared/input.js";
 import { AuthInputError } from "../auth/validation.js";

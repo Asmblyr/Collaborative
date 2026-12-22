@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import type {
   IntegrationsSnapshot,
   MonitoringMetrics,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { Activity } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { requestJson } from "@/lib/http-request";
 import { useUiCopy } from "@/lib/ui-copy";
 import { IntegrationEditor } from "../integrations/editor";

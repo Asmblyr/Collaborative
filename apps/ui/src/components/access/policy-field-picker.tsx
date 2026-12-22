@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import { ChevronDown, Check } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import {
   Popover,
   PopoverContent,

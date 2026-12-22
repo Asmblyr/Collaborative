@@ -1,7 +1,7 @@
 import type {
   ItemFilterCondition,
   ItemFilterGroup,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 export type FilterNode = ItemFilterCondition | ItemFilterGroup;
 const nodes = new WeakMap<Predicate, FilterNode>();
 export class Predicate {

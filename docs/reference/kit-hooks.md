@@ -13,7 +13,7 @@
 Each direct server/hooks file exports one handler:
 
 ```ts
-import { defineHook } from "@asmblyr-collaborative/kit";
+import { defineHook } from "@asmblyr/quorum-kit";
 
 export default defineHook("items.delete", async (event, context) => {
   context.logger.info("Record removed", {
@@ -57,7 +57,7 @@ It requires items.read and is unavailable in model handlers. Do not perform slow
 `server/settings.ts`:
 
 ```ts
-import { defineSettings } from "@asmblyr-collaborative/kit";
+import { defineSettings } from "@asmblyr/quorum-kit";
 
 export default defineSettings({
   title: "Comments",

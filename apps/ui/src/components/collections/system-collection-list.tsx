@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useState } from "react";
 import { ChevronRight, Table2 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import type { Collection } from "@/components/items/types";
 import { useUiCopy } from "@/lib/ui-copy";

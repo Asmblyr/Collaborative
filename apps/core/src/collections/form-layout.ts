@@ -2,12 +2,12 @@ import type {
   FormCondition,
   FormNode,
   FormLayout,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 export type {
   FormCondition,
   FormNode,
   FormLayout,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { CollectionInputError } from "./validation.js";
 
 type Field = { name: string; type: string };

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { GoogleWriteInput } from "@asmblyr-collaborative/kit";
+import type { GoogleWriteInput } from "@asmblyr/quorum-kit";
 import { GoogleClient, fileId } from "./client.js";
 
 export async function executeGoogleWrite(

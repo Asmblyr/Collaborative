@@ -1,4 +1,4 @@
-import type { PluginSettingsSnapshot } from "@asmblyr-collaborative/contracts";
+import type { PluginSettingsSnapshot } from "@asmblyr/quorum-contracts";
 import type {
   RemoteTrackerQueue,
   TrackerConnectionTestResult,

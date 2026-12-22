@@ -13,7 +13,7 @@ export interface AssistantContext {
     size: number;
     sort: string;
     direction: "asc" | "desc";
-    order?: import("@asmblyr-collaborative/contracts").ItemOrder;
+    order?: import("@asmblyr/quorum-contracts").ItemOrder;
     q: string;
     filter: string;
     selectedCount: number;

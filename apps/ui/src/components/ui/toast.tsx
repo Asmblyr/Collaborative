@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { useUiCopy } from "@/lib/ui-copy";
 import { cn } from "@/lib/utils";
 

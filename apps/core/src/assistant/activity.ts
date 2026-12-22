@@ -1,4 +1,4 @@
-import type { AssistantActivity } from "@asmblyr-collaborative/contracts";
+import type { AssistantActivity } from "@asmblyr/quorum-contracts";
 
 /** Bounded public annotations only; private reasoning and tool payloads stay elsewhere. */
 export function createAssistantActivity(

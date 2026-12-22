@@ -17,9 +17,7 @@ interface ColumnRow {
   required: boolean | null;
   default_value: JsonValue;
   searchable: boolean | null;
-  search_priority:
-    | import("@asmblyr-collaborative/contracts").SearchPriority
-    | null;
+  search_priority: import("@asmblyr/quorum-contracts").SearchPriority | null;
   presentation: FieldPresentation;
   relation_target: string | null;
   relation_key_type: "uuid" | "serial" | "bigserial" | "text" | null;

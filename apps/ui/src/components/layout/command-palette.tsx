@@ -23,8 +23,8 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import type { SettingsSection } from "@asmblyr-collaborative/contracts";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import type { SettingsSection } from "@asmblyr/quorum-contracts";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
 import { useOptionalAccountTheme } from "@/components/settings/account-theme";
 import {

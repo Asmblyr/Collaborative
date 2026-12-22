@@ -4,7 +4,7 @@ import {
   useAsmblyr,
   type ItemListOptions,
   type ItemReadOptions,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import { readBody } from "h3";
 import knex from "knex";
 import { createApp } from "../../src/app.js";

@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   RecordPanelDefinition,
   RecordPanelProps,
-} from "@asmblyr-collaborative/kit/ui";
-import { TabsContent, TabsTrigger } from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui";
+import { TabsContent, TabsTrigger } from "@asmblyr/quorum-kit/ui/tabs";
 import { pluginRequest } from "./request";
 import { useUiPlugins } from "./registry";
 import { PluginUiHost } from "./ui-host";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { useUiCopy } from "@/lib/ui-copy";
 
 interface Panel extends RecordPanelDefinition {

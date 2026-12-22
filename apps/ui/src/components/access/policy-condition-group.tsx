@@ -5,15 +5,15 @@ import { X, Plus, ChevronDown } from "lucide-react";
 import type {
   PermissionCondition,
   PermissionFilter,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import {
   Popover,
   PopoverContent,

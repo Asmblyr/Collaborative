@@ -1,7 +1,7 @@
 import "./support/require-test-database.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { MonitoringConnection } from "@asmblyr-collaborative/contracts";
+import type { MonitoringConnection } from "@asmblyr/quorum-contracts";
 import { IntegrationService } from "../src/integrations/service.js";
 import { monitoringDefaults } from "../src/monitoring/config.js";
 import { monitoringSecretSlots } from "../src/monitoring/dsn.js";

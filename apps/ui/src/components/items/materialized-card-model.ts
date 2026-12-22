@@ -1,5 +1,5 @@
 import { defaultPresentation } from "@/components/collections/field-presentation-defaults";
-import type { UiLocale } from "@asmblyr-collaborative/contracts";
+import type { UiLocale } from "@asmblyr/quorum-contracts";
 import type { CollectionField } from "./types";
 import { formatExactNumber } from "./value-format";
 

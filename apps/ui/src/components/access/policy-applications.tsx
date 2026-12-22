@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import { useUiCopy } from "@/lib/ui-copy";
 import { apiRequest } from "@/lib/api-request";
 

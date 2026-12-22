@@ -69,9 +69,7 @@ export function useRelationItems(
   template?: string | null,
   candidatesEndpoint?: string,
   canonicalLabels = true,
-  candidateFilter?:
-    | import("@asmblyr-collaborative/contracts").ItemFilterGroup
-    | null,
+  candidateFilter?: import("@asmblyr/quorum-contracts").ItemFilterGroup | null,
 ) {
   const copy = useUiCopy();
 

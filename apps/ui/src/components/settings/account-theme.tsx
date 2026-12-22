@@ -6,8 +6,8 @@ import type {
   ThemeStyle,
   UiLocale,
   UserPreferences,
-} from "@asmblyr-collaborative/contracts";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+} from "@asmblyr/quorum-contracts";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { useAppearance } from "./appearance-provider";
 import { useToast } from "@/components/ui/toast";
 

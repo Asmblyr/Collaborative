@@ -3,7 +3,7 @@ import type { Knex } from "knex";
 import type {
   AssistantConversationReceipt,
   AssistantStreamEvent,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { AssistantProviderError } from "./provider.js";
 import {
   conversationScope,

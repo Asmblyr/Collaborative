@@ -3,9 +3,9 @@
 import type {
   RelationChoiceFilter,
   ItemFilterOperator,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { ItemFilterFieldPicker } from "@/components/items/item-filter-field-picker";
 import { ItemFilterOperator as OperatorPicker } from "@/components/items/item-filter-operator";
 import { ItemFilterValue } from "@/components/items/item-filter-value";

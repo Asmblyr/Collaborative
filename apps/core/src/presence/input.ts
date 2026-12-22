@@ -2,7 +2,7 @@ import {
   presencePages,
   type PresenceInput,
   type PresenceScope,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { ItemError, parseCollectionName } from "../items/validation.js";
 
 export function parsePresenceClient(value: unknown): string {

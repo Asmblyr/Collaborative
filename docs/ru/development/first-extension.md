@@ -26,7 +26,7 @@
 Обязательный `plugin.ts` минимален:
 
 ```ts
-import { definePlugin } from "@asmblyr-collaborative/kit";
+import { definePlugin } from "@asmblyr/quorum-kit";
 
 export default definePlugin({});
 ```
@@ -41,7 +41,7 @@ export default definePlugin({});
 `GET /hello/session`. Сохраните тело обработчика overview и общий тип ответа:
 
 ```ts
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 import type { Overview } from "../../../shared/overview.js";
 
 export default defineHandler((event): Overview => {
@@ -74,7 +74,7 @@ Core требует аутентификацию до вызова обрабо�
 ```ts
 "use client";
 
-import { defineUiPlugin } from "@asmblyr-collaborative/kit/ui";
+import { defineUiPlugin } from "@asmblyr/quorum-kit/ui";
 import { OverviewPage } from "./pages/overview-page.tsx";
 
 export default defineUiPlugin({

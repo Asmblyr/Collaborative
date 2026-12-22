@@ -7,9 +7,9 @@ import {
   useState,
   type ComponentType,
 } from "react";
-import type { PluginPageProps } from "@asmblyr-collaborative/kit/ui";
-import type { PluginPreparedAction } from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import type { PluginPageProps } from "@asmblyr/quorum-kit/ui";
+import type { PluginPreparedAction } from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { loadPreparedAction } from "./action-client";
 import {
   clearPluginPageState,

@@ -2,13 +2,13 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import type { CollectionField } from "./types";
 import type { FormLayout, FormNode } from "./presentation-types";
 import {

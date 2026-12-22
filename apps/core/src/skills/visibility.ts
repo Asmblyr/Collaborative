@@ -7,7 +7,7 @@ import type {
   AssistantSkillScope,
   AssistantSkillStatus,
   AssistantSkillSummary,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { grantFor, type Access } from "../permissions/access.js";
 import { availableTerms } from "../terms/filters.js";
 import { collectionData } from "../tools/collection-data.js";

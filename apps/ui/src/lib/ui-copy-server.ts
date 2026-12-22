@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { translateCopy } from "@asmblyr-collaborative/contracts/translations";
+import { translateCopy } from "@asmblyr/quorum-contracts/translations";
 
 /** Read per-request locale; never use mutable global state during SSR. */
 export async function getUiCopy() {

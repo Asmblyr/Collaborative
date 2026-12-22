@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { SettingsSection } from "@asmblyr-collaborative/contracts";
+import type { SettingsSection } from "@asmblyr/quorum-contracts";
 import { ArrowUpRight } from "lucide-react";
 import { settingsHref } from "./sections";
 import { useSettingsPages } from "./use-settings-pages";

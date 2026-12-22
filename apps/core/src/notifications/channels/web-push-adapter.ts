@@ -1,6 +1,6 @@
 import type { Knex } from "knex";
 import { lookup } from "node:dns/promises";
-import type { PushTestResult } from "@asmblyr-collaborative/contracts";
+import type { PushTestResult } from "@asmblyr/quorum-contracts";
 import { isBlockedIp } from "../../auth/sso/avatar-validation.js";
 import { canReadNotification, recipientAccess } from "../access.js";
 import { getNotificationPreferences } from "./preferences.js";

@@ -11,7 +11,7 @@ import {
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import { collectionHref } from "@/lib/item-location";
 import { useUiCopy } from "@/lib/ui-copy";
 

@@ -5,9 +5,9 @@ import {
   startRegistration,
   type PublicKeyCredentialCreationOptionsJSON,
 } from "@simplewebauthn/browser";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { requestJson as apiRequest } from "@/lib/http-request";
 import { useUiCopy } from "@/lib/ui-copy";
 

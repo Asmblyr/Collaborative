@@ -1,8 +1,8 @@
-import type { ItemRecord, JsonValue } from "@asmblyr-collaborative/contracts";
+import type { ItemRecord, JsonValue } from "@asmblyr/quorum-contracts";
 import {
   parseCalendarDate,
   parseBigintString,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { CollectionDefinition } from "./collection.js";
 import type { CollectionRow } from "./collection-types.js";
 

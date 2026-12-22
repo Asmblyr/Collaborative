@@ -1,7 +1,7 @@
 "use client";
 
 import { SettingsReadOnlyNotice } from "./read-only-notice";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { AssistantTabs } from "./assistant-tabs";
 import type { AssistantSystemSettings } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";

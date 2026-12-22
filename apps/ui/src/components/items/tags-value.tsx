@@ -1,7 +1,7 @@
 "use client";
 
-import { parseTags } from "@asmblyr-collaborative/contracts";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { parseTags } from "@asmblyr/quorum-contracts";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export function TagsValue({

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { cookies } from "next/headers";
-import { themeStyles, type ThemeStyle } from "@asmblyr-collaborative/contracts";
+import { themeStyles, type ThemeStyle } from "@asmblyr/quorum-contracts";
 import { AppearanceProvider } from "@/components/settings/appearance-provider";
 import { Toaster } from "@/components/ui/toast";
 import { defaultThemeStyle } from "@/lib/default-style";

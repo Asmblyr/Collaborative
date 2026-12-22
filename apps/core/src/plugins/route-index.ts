@@ -1,13 +1,13 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { EndpointDefinition } from "@asmblyr-collaborative/kit";
-import { bindModelDefinition } from "@asmblyr-collaborative/kit";
-import type { ModelDefinition } from "@asmblyr-collaborative/kit/model";
+import type { EndpointDefinition } from "@asmblyr/quorum-kit";
+import { bindModelDefinition } from "@asmblyr/quorum-kit";
+import type { ModelDefinition } from "@asmblyr/quorum-kit/model";
 import {
   scanApiRoutes,
   sourceModelDefinitions,
-} from "@asmblyr-collaborative/kit/node";
+} from "@asmblyr/quorum-kit/node";
 import { isRecord, parseEndpoint, parseEndpointAddress } from "./definition.js";
 
 export interface PendingEndpoint {

@@ -1,4 +1,4 @@
-import { themeStyles, type ThemeStyle } from "@asmblyr-collaborative/contracts";
+import { themeStyles, type ThemeStyle } from "@asmblyr/quorum-contracts";
 
 /**
  * Installation-level default style preset for users with no saved preference.

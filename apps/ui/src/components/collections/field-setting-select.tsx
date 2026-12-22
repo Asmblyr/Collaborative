@@ -4,7 +4,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 
 export function FieldSettingSelect({
   label,

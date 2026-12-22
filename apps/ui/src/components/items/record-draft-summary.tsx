@@ -1,7 +1,7 @@
 "use client";
 
 import { Undo2 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { draftChanges, type RecordDraft } from "./record-draft-model";
 import type { RecordEditorRequest } from "./record-editor-types";
 import { useUiCopy } from "@/lib/ui-copy";

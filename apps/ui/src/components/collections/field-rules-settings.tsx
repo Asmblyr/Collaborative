@@ -1,11 +1,8 @@
 "use client";
 
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import type {
-  FieldRules,
-  FieldPresentation,
-} from "@asmblyr-collaborative/contracts";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import type { FieldRules, FieldPresentation } from "@asmblyr/quorum-contracts";
 import type { Collection, CollectionField } from "@/components/items/types";
 import { FormConditionSettings } from "./form-condition-settings";
 import { FieldSettingSelect } from "./field-setting-select";

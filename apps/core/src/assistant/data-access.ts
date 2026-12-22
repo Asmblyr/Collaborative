@@ -1,4 +1,4 @@
-import type { AssistantDataAccess } from "@asmblyr-collaborative/contracts";
+import type { AssistantDataAccess } from "@asmblyr/quorum-contracts";
 import { objectInput, InputError } from "../shared/input.js";
 import { parseId } from "../policies/validation.js";
 import type { AssistantContext } from "./context-input.js";

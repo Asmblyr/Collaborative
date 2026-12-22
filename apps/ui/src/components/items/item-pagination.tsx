@@ -17,7 +17,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import type { ItemPage } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";

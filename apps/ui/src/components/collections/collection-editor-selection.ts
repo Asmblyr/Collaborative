@@ -1,4 +1,4 @@
-import type { MaterializedViewCandidate } from "@asmblyr-collaborative/contracts";
+import type { MaterializedViewCandidate } from "@asmblyr/quorum-contracts";
 import type { Collection, CollectionFolder } from "@/components/items/types";
 import type { UiCopy } from "@/lib/ui-copy-types";
 import type { FieldChoice } from "./field-type-picker";

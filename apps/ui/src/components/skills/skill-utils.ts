@@ -5,7 +5,7 @@ import type {
   AssistantSkillInput,
   AssistantSkillScope,
   AssistantSkillStatus,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export const SKILL_SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 export const MAX_SKILLS = 200;

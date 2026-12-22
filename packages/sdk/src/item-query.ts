@@ -1,7 +1,7 @@
 import type {
   ItemListOptions,
   ItemReadOptions,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export function collectionPath(collection: string): string {
   if (

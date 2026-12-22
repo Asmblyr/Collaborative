@@ -1,7 +1,4 @@
-import type {
-  PresenceInput,
-  PresenceResult,
-} from "@asmblyr-collaborative/contracts";
+import type { PresenceInput, PresenceResult } from "@asmblyr/quorum-contracts";
 import type { RequestOptions } from "./options.js";
 import type { Transport } from "./transport.js";
 

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import type {
   SettingsAccess,
   SettingsSection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { requireSession } from "./session";
 import { readCoreResource } from "./core-resource";
 

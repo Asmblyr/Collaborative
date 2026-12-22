@@ -1,13 +1,13 @@
 "use client";
 
-import type { SettingsPermissionInput } from "@asmblyr-collaborative/contracts";
+import type { SettingsPermissionInput } from "@asmblyr/quorum-contracts";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { settingsCatalog } from "@/components/admin/settings/sections";
 import { useUiCopy } from "@/lib/ui-copy";
 

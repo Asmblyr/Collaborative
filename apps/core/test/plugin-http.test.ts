@@ -6,7 +6,7 @@ import {
   definePlugin,
   useAsmblyr,
   type EndpointDefinition,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import {
   getRouterParam,
   HTTPError,

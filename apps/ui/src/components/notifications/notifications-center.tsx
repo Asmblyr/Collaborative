@@ -13,10 +13,10 @@ import {
   notificationCategories,
   type NotificationCategory,
   type NotificationItem,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { useUiCopy } from "@/lib/ui-copy";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
 import { AdaptiveCardRenderer } from "./adaptive-card-renderer";

@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDays, CircleCheck, Database, Hash, Type } from "lucide-react";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { useUiCopy } from "@/lib/ui-copy";
 import { ConfiguredFieldLayout } from "./configured-field-layout";
 import { inputValue } from "./item-input-values";

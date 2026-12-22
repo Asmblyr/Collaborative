@@ -1,8 +1,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { ApiError, createClient } from "@asmblyr-collaborative/sdk";
-import type { CurrentUser } from "@asmblyr-collaborative/contracts";
+import { ApiError, createClient } from "@asmblyr/quorum-sdk";
+import type { CurrentUser } from "@asmblyr/quorum-contracts";
 import { uniqueSessionCookie } from "./session-cookie";
 export { safeNext } from "./safe-next";
 

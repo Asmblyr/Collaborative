@@ -8,7 +8,7 @@ import {
   Folder,
   GripVertical,
 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import {
   DropdownMenu,

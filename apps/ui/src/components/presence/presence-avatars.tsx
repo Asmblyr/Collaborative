@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
-import type { PresenceScope } from "@asmblyr-collaborative/contracts";
+import type { PresenceScope } from "@asmblyr/quorum-contracts";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,

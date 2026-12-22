@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { BrowserMonitoringConfig } from "@asmblyr-collaborative/contracts";
+import type { BrowserMonitoringConfig } from "@asmblyr/quorum-contracts";
 import { BrowserMonitorController } from "../src/lib/monitoring/controller";
 
 const disabled: BrowserMonitoringConfig = {

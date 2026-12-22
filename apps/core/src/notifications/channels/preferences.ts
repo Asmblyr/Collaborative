@@ -6,7 +6,7 @@ import {
   type NotificationCategoryPreferences,
   type NotificationPreferences,
   type NotificationPreferencesPatch,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { ItemError } from "../../items/validation.js";
 
 export const preferencesTable = "asmblyr_notification_preferences";

@@ -2,7 +2,7 @@ import type {
   FieldRules,
   RelationChoiceFilter,
   FormCondition,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { objectInput } from "../shared/input.js";
 import { CollectionInputError } from "./validation.js";
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { AssistantHistoryMessage } from "@asmblyr-collaborative/contracts";
+import type { AssistantHistoryMessage } from "@asmblyr/quorum-contracts";
 import {
   restoreAssistantMessages,
   prependAssistantHistory,

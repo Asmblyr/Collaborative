@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { RecordPanelProps } from "@asmblyr-collaborative/kit/ui";
+import type { RecordPanelProps } from "@asmblyr/quorum-kit/ui";
 import type { Comment } from "../../shared/comments.js";
 import { createCommentsClient } from "../api/comments.ts";
 

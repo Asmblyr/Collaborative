@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { AssistantTurnSummary } from "@asmblyr-collaborative/contracts";
+import type { AssistantTurnSummary } from "@asmblyr/quorum-contracts";
 import { telemetryCursor, type TelemetryQuery } from "./query.js";
 
 interface RequestRow {

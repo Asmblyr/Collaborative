@@ -1,8 +1,8 @@
 "use client";
 
 import { SlidersHorizontal } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Popover,
   PopoverContent,
@@ -14,8 +14,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+} from "@asmblyr/quorum-kit/ui/select";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import {
   effortLabels,
   type AssistantSettings as Settings,

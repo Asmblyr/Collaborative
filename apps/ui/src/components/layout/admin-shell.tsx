@@ -3,8 +3,8 @@
 import type {
   NavigationSettings,
   SettingsSection,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { useLocalizedNavigation } from "./use-localized-navigation";
 import { isCollectionPath } from "@/lib/item-location";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";

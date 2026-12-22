@@ -1,5 +1,5 @@
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 const namePattern = "[a-z][a-z0-9_]*";
 export function NameInput({
   id,

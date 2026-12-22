@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import type {
   ProfileDisplayConfiguration,
   ProfileDisplayEntry,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { ProfileDisplaySourcePicker } from "@/components/access/profile-display-source";
 import { apiRequest } from "@/lib/api-request";
 import { useUiCopy } from "@/lib/ui-copy";

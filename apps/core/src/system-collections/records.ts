@@ -2,7 +2,7 @@ import type { Knex } from "knex";
 import type {
   SystemCollectionRecord,
   SystemRecordPage,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { parseItem, parseItemId, ItemError } from "../items/validation.js";
 import { databaseValues } from "../items/database-values.js";
 import type { ItemField } from "../items/types.js";

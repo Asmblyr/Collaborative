@@ -2,7 +2,7 @@ import {
   EndpointError,
   type ActionContext,
   type EndpointActor,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type {
   GetTrackerIssueInput,
   GetTrackerIssueOutput,

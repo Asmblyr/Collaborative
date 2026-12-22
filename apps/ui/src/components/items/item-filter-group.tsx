@@ -1,14 +1,14 @@
 "use client";
 
 import { X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { ItemFilterCondition } from "./item-filter-condition";
 import { ItemFilterFieldPicker } from "./item-filter-field-picker";
 import type { FilterPath } from "./item-filter-model";

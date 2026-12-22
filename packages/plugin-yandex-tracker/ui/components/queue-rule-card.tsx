@@ -1,18 +1,18 @@
 "use client";
 
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+} from "@asmblyr/quorum-kit/ui/select";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import type { TrackerQueueRule, TrackerReadScope } from "../../shared/types.ts";
 import type { CollaborativePolicyOption } from "../api/tracker.ts";
 

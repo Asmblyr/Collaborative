@@ -2,7 +2,7 @@ import {
   fieldConditionMatches,
   relationFilterDependencies,
   resolveRelationChoiceFilter,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Knex } from "knex";
 import type { MutationContext } from "./events-repository.js";
 import { changedFields } from "./events-repository.js";

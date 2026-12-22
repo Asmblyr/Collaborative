@@ -3,13 +3,13 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Collection } from "@/components/items/types";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import { CollectionDisplayFields } from "./collection-display-form";
 import {
   CollectionMcpFields,

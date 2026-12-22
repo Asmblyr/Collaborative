@@ -6,10 +6,10 @@ import {
   defineHandler,
   definePlugin,
   useActionContext,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import { readValidatedBody } from "h3";
-import { defineActionContract, z } from "@asmblyr-collaborative/kit/actions";
-import type { PluginPreparedAction } from "@asmblyr-collaborative/contracts";
+import { defineActionContract, z } from "@asmblyr/quorum-kit/actions";
+import type { PluginPreparedAction } from "@asmblyr/quorum-contracts";
 import { loadPlugins } from "../src/plugins/load.js";
 import { PluginActions } from "../src/plugins/actions.js";
 import { ActionDrafts } from "../src/plugins/action-drafts.js";

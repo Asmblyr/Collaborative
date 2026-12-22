@@ -1,7 +1,7 @@
 "use client";
 
-import type { RelationChoiceFilter } from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import type { RelationChoiceFilter } from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import type { Collection, CollectionField } from "@/components/items/types";
 import { filterScopes } from "@/components/items/item-filter-options";
 import { FieldSettingSelect } from "./field-setting-select";

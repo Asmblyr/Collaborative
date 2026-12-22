@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowDownWideNarrow, Check } from "lucide-react";
-import type { ItemOrder } from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import type { ItemOrder } from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,

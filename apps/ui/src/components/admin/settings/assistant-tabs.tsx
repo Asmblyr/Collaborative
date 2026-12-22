@@ -6,7 +6,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import { AssistantForm } from "./assistant-form";
 import { AssistantTelemetry } from "./assistant-telemetry";
 import type { AssistantSystemSettings } from "./types";

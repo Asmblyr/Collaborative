@@ -1,4 +1,4 @@
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 import { readCommentTarget } from "../../../../schemas/comments.js";
 import { CommentsService } from "../../../../services/comments.js";
 

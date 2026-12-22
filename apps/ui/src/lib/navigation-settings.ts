@@ -2,7 +2,7 @@ import { cache } from "react";
 import {
   initialNavigationSettings,
   type NavigationSettings,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { coreAddress } from "./session";
 
 export const loadNavigationSettings = cache(

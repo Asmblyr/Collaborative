@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { SearchPriority } from "@asmblyr-collaborative/contracts";
+import type { SearchPriority } from "@asmblyr/quorum-contracts";
 import { CollectionInputError } from "./validation.js";
 import { templateFields } from "./label-template.js";
 

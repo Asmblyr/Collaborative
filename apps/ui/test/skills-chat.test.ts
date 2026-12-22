@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { AssistantSkillSummary } from "@asmblyr-collaborative/contracts";
+import type { AssistantSkillSummary } from "@asmblyr/quorum-contracts";
 import {
   buildAssistantSkillsUrl,
   cloneRetrySnapshot,

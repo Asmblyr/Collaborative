@@ -3,7 +3,7 @@ import type { Knex } from "knex";
 import {
   isNotificationCategory,
   type NotificationCategory,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { LoadedPlugin } from "../plugins/definition.js";
 import { loadAccess } from "../permissions/access.js";
 import { ItemError } from "../items/validation.js";

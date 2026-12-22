@@ -21,7 +21,7 @@
     "build": "asmblyr-plugin build"
   },
   "dependencies": {
-    "@asmblyr-collaborative/kit": "workspace:*"
+    "@asmblyr/quorum-kit": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19",

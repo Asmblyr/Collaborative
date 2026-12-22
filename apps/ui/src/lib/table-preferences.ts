@@ -1,15 +1,15 @@
-import type { ColumnPreferences } from "@asmblyr-collaborative/contracts";
-export type { ColumnPreferences } from "@asmblyr-collaborative/contracts";
+import type { ColumnPreferences } from "@asmblyr/quorum-contracts";
+export type { ColumnPreferences } from "@asmblyr/quorum-contracts";
 export interface TablePreferences {
   collectionId: string;
   columns: ColumnPreferences | null;
   pageSize: number;
   hasSaved?: boolean;
-  filter?: import("@asmblyr-collaborative/contracts").ItemFilterGroup | null;
+  filter?: import("@asmblyr/quorum-contracts").ItemFilterGroup | null;
   sort: {
     field: string;
     direction: "asc" | "desc";
-    order?: import("@asmblyr-collaborative/contracts").ItemOrder;
+    order?: import("@asmblyr/quorum-contracts").ItemOrder;
   };
 }
 

@@ -1,4 +1,4 @@
-import { EndpointError, type EndpointActor } from "@asmblyr-collaborative/kit";
+import { EndpointError, type EndpointActor } from "@asmblyr/quorum-kit";
 import type {
   TrackerLinkedIssueRef,
   TrackerQueueRule,

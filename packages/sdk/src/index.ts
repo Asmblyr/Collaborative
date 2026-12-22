@@ -66,4 +66,4 @@ export type {
   ItemResult,
   JsonRecord,
   JsonValue,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";

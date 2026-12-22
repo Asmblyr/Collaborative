@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from "@asmblyr-collaborative/contracts";
+import type { ApiErrorBody } from "@asmblyr/quorum-contracts";
 
 export class ApiError extends Error {
   constructor(

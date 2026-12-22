@@ -1,6 +1,6 @@
 "use client";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { FieldDefaultInput } from "./field-default-input";
 import type { useFieldEditor } from "./use-field-editor";
 import { useUiCopy } from "@/lib/ui-copy";

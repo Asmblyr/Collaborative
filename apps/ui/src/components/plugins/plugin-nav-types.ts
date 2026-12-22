@@ -5,7 +5,7 @@ import type {
   PluginPageDefinition,
   PluginPageProps,
   PluginStatusTone,
-} from "@asmblyr-collaborative/kit/ui";
+} from "@asmblyr/quorum-kit/ui";
 
 export type {
   PluginStatusTone,

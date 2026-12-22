@@ -1,7 +1,7 @@
 import type {
   SystemCollection,
   SystemCollectionName,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Collection } from "@/components/items/types";
 
 export const systemCollectionLabels: Record<SystemCollectionName, string> = {

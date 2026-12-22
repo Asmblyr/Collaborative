@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import type { PolicyCollection } from "./types";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import { actionName, type Action } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";
 

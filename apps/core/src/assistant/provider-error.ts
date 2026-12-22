@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import type {
   AssistantTurnSummary,
   AssistantActivity,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   responseMetadata,
   type AssistantResponseMetadata,

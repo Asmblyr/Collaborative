@@ -1,4 +1,4 @@
-import type { SettingsSection } from "@asmblyr-collaborative/contracts";
+import type { SettingsSection } from "@asmblyr/quorum-contracts";
 import { loadSettingsAccess } from "@/lib/settings-access";
 import { cookies } from "next/headers";
 import { AdminShell } from "@/components/layout/admin-shell";

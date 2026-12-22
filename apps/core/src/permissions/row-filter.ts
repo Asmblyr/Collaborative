@@ -2,7 +2,7 @@ import {
   permissionContextParameters,
   type PermissionFilter,
   type PermissionContextPath,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Knex } from "knex";
 import type { Principal } from "../auth/principal.js";
 import { parseItemFilters, type FilterGroup } from "../items/filter-input.js";

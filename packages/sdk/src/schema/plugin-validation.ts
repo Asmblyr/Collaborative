@@ -1,4 +1,4 @@
-import type { SchemaPluginMethod } from "@asmblyr-collaborative/contracts";
+import type { SchemaPluginMethod } from "@asmblyr/quorum-contracts";
 function isLiteral(value: unknown): boolean {
   if (typeof value === "number") {
     return Number.isFinite(value);

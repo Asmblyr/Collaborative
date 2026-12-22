@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Upload, UserRound, X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FilePicker } from "@/components/files/file-picker";
 import { userAvatarUrl } from "@/lib/user-profile";

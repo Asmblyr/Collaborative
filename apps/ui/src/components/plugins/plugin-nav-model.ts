@@ -2,7 +2,7 @@ import type {
   ExtensionNavMode,
   ExtensionPagePlacement,
   NavigationSettings,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { ResolvedPluginPage } from "./plugin-nav-types";
 import type { Workspace } from "@/lib/workspaces";
 import {

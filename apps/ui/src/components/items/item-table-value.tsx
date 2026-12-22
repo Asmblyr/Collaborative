@@ -1,7 +1,7 @@
 "use client";
 
 import { Paperclip, Link2, UserRound } from "lucide-react";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { displayValue } from "./item-display";
 import type { ItemValue } from "./types";
 import type { ItemColumn } from "./use-item-columns";

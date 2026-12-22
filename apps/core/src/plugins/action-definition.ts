@@ -1,8 +1,5 @@
-import type {
-  EndpointDefinition,
-  PluginAction,
-} from "@asmblyr-collaborative/kit";
-import { z } from "@asmblyr-collaborative/kit/actions";
+import type { EndpointDefinition, PluginAction } from "@asmblyr/quorum-kit";
+import { z } from "@asmblyr/quorum-kit/actions";
 
 const actionId = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
 const actionSchema = z.strictObject({

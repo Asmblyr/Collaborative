@@ -1,7 +1,4 @@
-import type {
-  EndpointActor,
-  PluginCapability,
-} from "@asmblyr-collaborative/kit";
+import type { EndpointActor, PluginCapability } from "@asmblyr/quorum-kit";
 import type { Knex } from "knex";
 import type { Principal } from "../auth/principal.js";
 

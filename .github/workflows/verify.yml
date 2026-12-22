@@ -79,8 +79,8 @@ jobs:
         run: pnpm publication:check && pnpm format:check && pnpm -r typecheck && pnpm -r lint
       - name: Package and unit tests
         run: >-
-          pnpm --filter @asmblyr-collaborative/sdk test &&
-          pnpm --filter @asmblyr-collaborative/cli test &&
+          pnpm --filter @asmblyr/quorum-sdk test &&
+          pnpm --filter @asmblyr/quorum-cli test &&
           node scripts/test.mjs core-unit &&
           node scripts/test.mjs ui-unit
 

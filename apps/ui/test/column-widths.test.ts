@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   isColumnWidth,
   reconcileColumnWidths,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { reconcileColumns } from "../src/components/items/column-state";
 import { beginColumnResize } from "../src/components/items/column-width";
 import { ColumnResizeHandle } from "../src/components/items/column-resize-handle";

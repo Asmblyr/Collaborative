@@ -2,7 +2,7 @@ import type { FieldType } from "./types.js";
 import {
   parseCalendarDate,
   parseBigintString,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   parseDecimal,
   parseFileIds,

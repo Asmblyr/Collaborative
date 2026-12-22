@@ -4,8 +4,8 @@ import type {
   AssistantFilterProposal,
   AssistantStreamEvent,
   AssistantActivity,
-} from "@asmblyr-collaborative/contracts";
-import type { AssistantPluginResult } from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
+import type { AssistantPluginResult } from "@asmblyr/quorum-contracts";
 import type { AssistantWriteProposalCard } from "./write-proposals.js";
 import type { AssistantFormCard, AssistantRecordCard } from "./widgets.js";
 import {
@@ -19,7 +19,7 @@ export type FilterProposal = AssistantFilterProposal;
 export type AssistantToolDefinition = ToolDefinition;
 
 export interface AssistantTools {
-  connectionWrites?: import("@asmblyr-collaborative/contracts").ConnectionWriteProposal[];
+  connectionWrites?: import("@asmblyr/quorum-contracts").ConnectionWriteProposal[];
   context: object;
   definitions: AssistantToolDefinition[];
   proposals: FilterProposal[];

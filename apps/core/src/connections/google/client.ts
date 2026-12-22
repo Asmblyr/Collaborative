@@ -4,7 +4,7 @@ import type {
   GoogleFileList,
   GoogleSheet,
   GoogleText,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import { integrationError } from "../../integrations/types.js";
 import type { GoogleConnections } from "./connections.js";
 

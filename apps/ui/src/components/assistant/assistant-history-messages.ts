@@ -1,7 +1,7 @@
 import type {
   AssistantConversation,
   AssistantHistoryMessage,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { AssistantMessage } from "./assistant-types";
 
 export const MAX_CONVERSATION_TITLE_LENGTH = 120;

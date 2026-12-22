@@ -2,7 +2,7 @@
 
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
 import { usePathname } from "next/navigation";
-import type { SettingsSection } from "@asmblyr-collaborative/contracts";
+import type { SettingsSection } from "@asmblyr/quorum-contracts";
 import {
   Users,
   ShieldCheck,
@@ -18,7 +18,7 @@ import {
   ChevronDown,
   Activity,
 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { settingsHref } from "./sections";
 import { useSettingsPages } from "./use-settings-pages";
 import {

@@ -1,4 +1,4 @@
-import type { PresenceResult } from "@asmblyr-collaborative/contracts";
+import type { PresenceResult } from "@asmblyr/quorum-contracts";
 
 /** Do not overlap heartbeats or let a late response resurrect a closed view. */
 export function createPresenceSession(

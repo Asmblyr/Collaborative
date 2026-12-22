@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, SquareFunction } from "lucide-react";
-import type { AssistantPluginResult } from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import type { AssistantPluginResult } from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   loadPreparedAction,
   preparedActionHref,

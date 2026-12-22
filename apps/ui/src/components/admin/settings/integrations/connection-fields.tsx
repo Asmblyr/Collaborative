@@ -3,7 +3,7 @@
 import type {
   IntegrationSection,
   IntegrationValues,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { useUiCopy } from "@/lib/ui-copy";
 import {
   ConnectionEnabled,

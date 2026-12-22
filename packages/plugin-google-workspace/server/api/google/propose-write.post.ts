@@ -3,9 +3,9 @@ import {
   defineHandler,
   defineModelAnnotation,
   defineModelContext,
-} from "@asmblyr-collaborative/kit";
-import type { ConnectionWriteProposal } from "@asmblyr-collaborative/contracts";
-import type { GoogleWriteInput } from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
+import type { ConnectionWriteProposal } from "@asmblyr/quorum-contracts";
+import type { GoogleWriteInput } from "@asmblyr/quorum-kit";
 import { google } from "../../connection.ts";
 
 export default defineModelContext<GoogleWriteInput>(

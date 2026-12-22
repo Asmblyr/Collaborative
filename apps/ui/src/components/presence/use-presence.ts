@@ -1,9 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import type {
-  PresenceResult,
-  PresenceScope,
-} from "@asmblyr-collaborative/contracts";
+import type { PresenceResult, PresenceScope } from "@asmblyr/quorum-contracts";
 import { subscribeRealtime } from "@/lib/realtime-scope";
 
 export function usePresence(

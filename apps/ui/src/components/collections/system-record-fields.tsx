@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type {
   SystemCollection,
   SystemCollectionRecord,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { ItemForm } from "@/components/items/item-form";
 import type { Collection } from "@/components/items/types";
 import { useLocalizedCatalog } from "@/components/items/use-localized-catalog";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { apiRequest } from "@/lib/api-request";
 import { showToast } from "@/components/ui/toast";
 import { ApplicationConnectionCard } from "./application-connection-card";

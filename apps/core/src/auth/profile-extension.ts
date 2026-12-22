@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { UserProfileExtensionResult } from "@asmblyr-collaborative/contracts";
+import type { UserProfileExtensionResult } from "@asmblyr/quorum-contracts";
 import {
   grantFor,
   requireGrant,

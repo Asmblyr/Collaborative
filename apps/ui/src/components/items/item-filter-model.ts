@@ -1,7 +1,7 @@
 import {
   parseCalendarDate,
   parseBigintString,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   fieldOperators,
   hasMultipleValues,

@@ -2,7 +2,7 @@ import type {
   FieldExtension,
   JsonRecord,
   JsonValue,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { CollectionInputError } from "./validation.js";
 
 /** A disabled plugin's settings remain readable and editable without its code. */

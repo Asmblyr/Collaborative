@@ -3,11 +3,11 @@ import test from "node:test";
 import type {
   AssistantSkill,
   AssistantSkillAdminMeta,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   copyTranslationKey,
   coreTranslations,
-} from "@asmblyr-collaborative/contracts/translations";
+} from "@asmblyr/quorum-contracts/translations";
 import { settingsCatalog } from "../src/components/admin/settings/sections";
 import {
   canSubmitSkillValues,

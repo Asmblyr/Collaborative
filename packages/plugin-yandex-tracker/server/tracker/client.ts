@@ -1,4 +1,4 @@
-import { EndpointError } from "@asmblyr-collaborative/kit";
+import { EndpointError } from "@asmblyr/quorum-kit";
 import type {
   RemoteTrackerQueue,
   TrackerAuthMode,

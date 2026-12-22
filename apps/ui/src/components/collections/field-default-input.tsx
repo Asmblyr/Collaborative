@@ -1,14 +1,14 @@
 "use client";
 
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { useUiCopy } from "@/lib/ui-copy";
 
 interface FieldDefaultInputProps {

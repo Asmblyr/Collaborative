@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PortalContainerContext } from "@asmblyr-collaborative/kit/ui/portal-container";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { PortalContainerContext } from "@asmblyr/quorum-kit/ui/portal-container";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { EditorDialog } from "@/components/ui/editor-dialog";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { PluginSettingsForm } from "./settings-form";
 import { ExtensionHistory } from "./extension-history";
 import { capabilityLabels, type PluginSettingsEntry } from "./types";
 import type {
   ExtensionEntry,
   ExtensionHistoryEntry,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export function PluginEditorDialog({

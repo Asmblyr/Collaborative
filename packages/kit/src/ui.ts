@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
-import type { PluginPreparedAction } from "@asmblyr-collaborative/contracts";
-import type { TranslationCatalogs } from "@asmblyr-collaborative/contracts";
+import type { PluginPreparedAction } from "@asmblyr/quorum-contracts";
+import type { TranslationCatalogs } from "@asmblyr/quorum-contracts";
 import type { FieldInterfaceDefinition } from "./field-interface.js";
 export type {
   FieldInterfaceDefinition,

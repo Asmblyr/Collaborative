@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import type {
   IntegrationsSnapshot,
   MonitoringMetrics,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { requireSession } from "@/lib/session";
 import { readSettingsResource } from "@/lib/settings-access";
 import { MonitoringWorkspace } from "@/components/admin/settings/monitoring/workspace";

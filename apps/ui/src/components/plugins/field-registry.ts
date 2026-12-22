@@ -1,7 +1,7 @@
 "use client";
 
 import { useUiPlugins } from "./registry";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 
 export function useFieldInterfaces(type: string) {
   const { translate } = useTranslations();

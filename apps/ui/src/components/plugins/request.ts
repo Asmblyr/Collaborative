@@ -1,4 +1,4 @@
-import type { PluginRequest } from "@asmblyr-collaborative/kit/ui";
+import type { PluginRequest } from "@asmblyr/quorum-kit/ui";
 import { originalCopy, type UiCopy } from "@/lib/ui-copy-types";
 
 export function pluginRequest(

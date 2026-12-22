@@ -3,7 +3,7 @@ import type { GoogleWorkspaceFixture } from "./google-workspace.js";
 import assert from "node:assert/strict";
 import { initialValues } from "../../src/integrations/types.js";
 import { GoogleClient } from "../../src/connections/google/client.js";
-import type { GoogleWriteInput } from "@asmblyr-collaborative/kit";
+import type { GoogleWriteInput } from "@asmblyr/quorum-kit";
 
 export async function googleWritesCases(
   t: TestContext,

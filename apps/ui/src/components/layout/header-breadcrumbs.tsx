@@ -2,7 +2,7 @@
 
 import { ChevronRight, Puzzle } from "lucide-react";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
 import {
   CollectionIcon,

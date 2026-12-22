@@ -9,8 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import type { ThemeStyle, UiLocale } from "@asmblyr-collaborative/contracts";
-import { TranslationProvider } from "@asmblyr-collaborative/kit/ui/i18n";
+import type { ThemeStyle, UiLocale } from "@asmblyr/quorum-contracts";
+import { TranslationProvider } from "@asmblyr/quorum-kit/ui/i18n";
 
 const AppearanceContext = createContext({
   style: "neutral" as ThemeStyle,

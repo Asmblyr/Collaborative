@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { ArrowDown, ArrowUp, Ellipsis, Settings2, Unlink } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,

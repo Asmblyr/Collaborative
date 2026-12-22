@@ -1,5 +1,5 @@
 import type { TestContext } from "node:test";
-import { useAsmblyr } from "@asmblyr-collaborative/kit";
+import { useAsmblyr } from "@asmblyr/quorum-kit";
 import { loadPlugins } from "../../src/plugins/load.js";
 import { pluginItemsFixture } from "./plugin-items-fixture.js";
 import { CommentsService } from "../../../../packages/plugin-comments/server/services/comments.js";

@@ -1,9 +1,9 @@
 import { readFile, stat } from "node:fs/promises";
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 import {
   generateSchemaTypes,
   parseSchemaSnapshot,
-} from "@asmblyr-collaborative/sdk/schema";
+} from "@asmblyr/quorum-sdk/schema";
 import { createHash } from "node:crypto";
 import { apiUrl, outputPath, readConfig, writeOutput } from "./config.mjs";
 import { parseArguments } from "./arguments.mjs";

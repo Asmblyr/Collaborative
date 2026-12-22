@@ -2,8 +2,8 @@
 
 import type { KeyboardEvent } from "react";
 import { Check, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import type { ItemColumn } from "./item-columns";
 import { ItemFilterMenu } from "./item-filter-menu";
 import { PresentedValue } from "./presented-value";

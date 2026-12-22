@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, Link2, Plus } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { RecordChooser } from "./record-chooser";
 import type { RelationDraft } from "./record-draft-model";
 import type { RecordEditorRequest } from "./record-editor-types";

@@ -1,7 +1,7 @@
 import type {
   PluginSettingsDefinition,
   PluginSettingsValues,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export type SettingsValues<D extends PluginSettingsDefinition> = {
   readonly [K in keyof D["fields"] as D["fields"][K]["type"] extends "secret"

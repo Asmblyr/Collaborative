@@ -3,8 +3,8 @@ import {
   defineHandler,
   defineModelAnnotation,
   defineModelContext,
-} from "@asmblyr-collaborative/kit";
-import type { GoogleText } from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
+import type { GoogleText } from "@asmblyr/quorum-kit";
 
 import { google } from "../../connection.ts";
 interface Input {

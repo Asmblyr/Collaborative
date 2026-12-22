@@ -4,9 +4,9 @@ import { useState } from "react";
 import type {
   IntegrationSection,
   IntegrationsSnapshot,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { ChevronRight, Cloud, ShieldCheck, Sparkles } from "lucide-react";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { useUiCopy } from "@/lib/ui-copy";
 import { IntegrationEditor } from "./editor";
 import { integrationTitles } from "./titles";

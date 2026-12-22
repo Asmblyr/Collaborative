@@ -7,14 +7,14 @@ import type {
   FieldType,
   PrimaryKey,
   Timestamps,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 export type {
   CollectionMode,
   FieldType,
   PrimaryKey,
   PrimaryKeyType,
   Timestamps,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export interface CollectionField {
   name: string;
@@ -22,9 +22,7 @@ export interface CollectionField {
   required: boolean;
   nullable: boolean;
   defaultValue?: JsonValue;
-  searchPriority?:
-    | import("@asmblyr-collaborative/contracts").SearchPriority
-    | null;
+  searchPriority?: import("@asmblyr/quorum-contracts").SearchPriority | null;
   searchable?: boolean;
 }
 
@@ -48,7 +46,7 @@ export interface Collection {
   sourceKind?: "table" | "materialized-view";
   name: string;
   displayName?: string | null;
-  translations?: import("@asmblyr-collaborative/contracts").LabelTranslations;
+  translations?: import("@asmblyr/quorum-contracts").LabelTranslations;
   hidden?: boolean;
   mcp?: { enabled: boolean; description: string | null };
   displayField?: string | null;
@@ -66,9 +64,7 @@ export interface Collection {
     required: boolean;
     nullable: boolean;
     defaultValue?: JsonValue;
-    searchPriority?:
-      | import("@asmblyr-collaborative/contracts").SearchPriority
-      | null;
+    searchPriority?: import("@asmblyr/quorum-contracts").SearchPriority | null;
     searchable?: boolean;
     searchIndexed?: boolean;
     presentation?: FieldPresentation;

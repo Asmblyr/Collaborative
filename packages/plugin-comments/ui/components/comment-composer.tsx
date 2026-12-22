@@ -1,10 +1,10 @@
 "use client";
 
-import { usePluginTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { usePluginTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 
 import { useId, type Ref } from "react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
 
 interface CommentComposerProps {
   text: string;

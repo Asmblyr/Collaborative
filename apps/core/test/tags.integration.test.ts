@@ -1,11 +1,11 @@
 import "./support/require-test-database.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { tagLimits } from "@asmblyr-collaborative/contracts";
+import { tagLimits } from "@asmblyr/quorum-contracts";
 import {
   generateSchemaTypes,
   parseSchemaSnapshot,
-} from "@asmblyr-collaborative/sdk/schema";
+} from "@asmblyr/quorum-sdk/schema";
 import { featureFixture } from "./support/feature-fixture.js";
 
 test("tags: validated JSON writes, legacy preservation and freeform SDK types", async (t) => {

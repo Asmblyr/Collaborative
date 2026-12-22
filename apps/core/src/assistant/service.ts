@@ -19,7 +19,7 @@ import type {
   AssistantProgress,
   AssistantActivity,
   AssistantDataAccess,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { createAssistantActivity } from "./activity.js";
 import { createProgress } from "./progress.js";
 import { checkAssistantSignal } from "./provider-error.js";

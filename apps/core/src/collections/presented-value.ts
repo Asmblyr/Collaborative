@@ -1,5 +1,5 @@
 import { assertChoiceValue } from "./choice-values.js";
-import { parseTags } from "@asmblyr-collaborative/contracts";
+import { parseTags } from "@asmblyr/quorum-contracts";
 import { parseContentValue } from "./content-values.js";
 import { parseRepeaterValue } from "./repeater.js";
 import type { FieldPresentation } from "./field-presentation-validation.js";

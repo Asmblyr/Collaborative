@@ -1,4 +1,4 @@
-# @asmblyr-collaborative/kit
+# @asmblyr/quorum-kit
 
 <!-- languages -->
 
@@ -12,12 +12,12 @@ Typed API for Collaborative plugins.
 
 Plugins can also supply [text-field editors](FIELDS.md), field settings, and table displays. See examples/plugins/color.
 
-Kit contains server context, H3 handlers, and the plugin builder. The browser/Node HTTP client is the separate [SDK](../sdk/README.md). Shared request/response types belong to @asmblyr-collaborative/contracts; Kit re-exports those needed by handler authors.
+Kit contains server context, H3 handlers, and the plugin builder. The browser/Node HTTP client is the separate [SDK](../sdk/README.md). Shared request/response types belong to @asmblyr/quorum-contracts; Kit re-exports those needed by handler authors.
 
 The required root plugin.ts currently stays minimal:
 
 ```ts
-import { definePlugin } from "@asmblyr-collaborative/kit";
+import { definePlugin } from "@asmblyr/quorum-kit";
 
 export default definePlugin({});
 ```
@@ -31,7 +31,7 @@ Routes are discovered under server/api and are not listed manually in plugin.ts.
 server/api/comments/status.get.ts:
 
 ```ts
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 
 export default defineHandler((event) => {
   const { actor, logger } = useAsmblyr(event);
@@ -57,7 +57,7 @@ These are trusted in-process server packages, not sandboxed code.
 ## Reading data
 
 ```ts
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 
 export default defineHandler(async (event) => {
   const { items } = useAsmblyr(event);
@@ -133,7 +133,7 @@ Core installs plugin-owned collections on first startup; declaration/update rule
 ### POST body validation
 
 ```ts
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 import { readValidatedBody } from "h3";
 
 export default defineHandler(async (event) => {
@@ -184,7 +184,7 @@ The first path segment belongs to the plugin. Core rejects collisions with built
 Comments' server/collections/entries.ts demonstrates defineCollection. Core validates declarations and creates tables/metadata on initial startup. Files sit directly under server/collections and match local collection names. Subdirectories/symlinks are forbidden.
 
 ```ts
-import { defineCollection } from "@asmblyr-collaborative/kit";
+import { defineCollection } from "@asmblyr/quorum-kit";
 
 export default defineCollection({
   name: "entries",
@@ -260,7 +260,7 @@ Workspace builds link Kit and bundled plugins. Pnpm build:plugins builds them; p
 
 ```sh
 pnpm build:plugins
-pnpm --filter @asmblyr-collaborative/kit --filter @asmblyr-collaborative/plugin-comments typecheck
+pnpm --filter @asmblyr/quorum-kit --filter @asmblyr-collaborative/plugin-comments typecheck
 ```
 
 <a id="локализация-расширения"></a>
@@ -272,7 +272,7 @@ Optional flat locales/ru.json and locales/en.json sit beside package.json. Publi
 UI uses defineUiPlugin({ translations: { ru, en }, ... }). Enable resolveJsonModule for JSON imports. Pages, record panels, and field interfaces support titleKey with title fallback.
 
 ```tsx
-import { usePluginTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { usePluginTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 
 function Panel() {
   const { t, locale } = usePluginTranslations("comments");

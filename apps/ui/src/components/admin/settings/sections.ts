@@ -1,4 +1,4 @@
-import type { SettingsSection } from "@asmblyr-collaborative/contracts";
+import type { SettingsSection } from "@asmblyr/quorum-contracts";
 
 export const settingsCatalog: readonly {
   id: SettingsSection;

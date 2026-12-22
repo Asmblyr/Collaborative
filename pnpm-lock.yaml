@@ -21,9 +21,6 @@ importers:
         specifier: workspace:*
         version: link:packages/plugin-yandex-tracker
     devDependencies:
-      '@asmblyr-collaborative/cli':
-        specifier: workspace:*
-        version: link:packages/cli
       '@asmblyr-collaborative/plugin-calculator':
         specifier: workspace:*
         version: link:examples/plugins/calculator
@@ -33,6 +30,9 @@ importers:
       '@asmblyr-collaborative/plugin-overview':
         specifier: workspace:*
         version: link:examples/plugins/overview
+      '@asmblyr/quorum-cli':
+        specifier: workspace:*
+        version: link:packages/cli
       prettier:
         specifier: 3.6.2
         version: 3.6.2
@@ -51,10 +51,10 @@ importers:
 
   apps/core:
     dependencies:
-      '@asmblyr-collaborative/contracts':
+      '@asmblyr/quorum-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@asmblyr-collaborative/kit':
+      '@asmblyr/quorum-kit':
         specifier: workspace:*
         version: link:../../packages/kit
       '@aws-sdk/client-s3':
@@ -112,7 +112,7 @@ importers:
         specifier: ^7.8.5
         version: 7.8.5
     devDependencies:
-      '@asmblyr-collaborative/sdk':
+      '@asmblyr/quorum-sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
       '@types/node':
@@ -145,13 +145,13 @@ importers:
 
   apps/ui:
     dependencies:
-      '@asmblyr-collaborative/contracts':
+      '@asmblyr/quorum-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@asmblyr-collaborative/kit':
+      '@asmblyr/quorum-kit':
         specifier: workspace:*
         version: link:../../packages/kit
-      '@asmblyr-collaborative/sdk':
+      '@asmblyr/quorum-sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
       '@sentry/browser':
@@ -239,7 +239,7 @@ importers:
 
   examples/plugins/calculator:
     dependencies:
-      '@asmblyr-collaborative/kit':
+      '@asmblyr/quorum-kit':
         specifier: workspace:*
         version: link:../../../packages/kit
       h3:
@@ -258,7 +258,7 @@ importers:
 
   examples/plugins/color:
     dependencies:
-      '@asmblyr-collaborative/kit':
+      '@asmblyr/quorum-kit':
         specifier: workspace:*
         version: link:../../../packages/kit
       react:
@@ -274,7 +274,7 @@ importers:
 
   examples/plugins/overview:
     dependencies:
-      '@asmblyr-collaborative/kit':
+      '@asmblyr/quorum-kit':
         specifier: workspace:*
         version: link:../../../packages/kit
       h3:
@@ -293,7 +293,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@asmblyr-collaborative/sdk':
+      '@asmblyr/quorum-sdk':
         specifier: workspace:*
         version: link:../sdk
 
@@ -301,7 +301,7 @@ importers:
 
   packages/kit:
     dependencies:
-      '@asmblyr-collaborative/contracts':
+      '@asmblyr/quorum-contracts':
         specifier: workspace:*
         version: link:../contracts
       class-variance-authority:
@@ -347,11 +347,11 @@ importers:
 
   packages/plugin-comments:
     dependencies:
-      '@asmblyr-collaborative/kit':
-        specifier: workspace:*
-        version: link:../kit
       '@asmblyr/kit':
-        specifier: workspace:@asmblyr-collaborative/kit@*
+        specifier: workspace:@asmblyr/quorum-kit@*
+        version: link:../kit
+      '@asmblyr/quorum-kit':
+        specifier: workspace:*
         version: link:../kit
       h3:
         specifier: 2.0.1-rc.32
@@ -369,10 +369,10 @@ importers:
 
   packages/plugin-google-workspace:
     dependencies:
-      '@asmblyr-collaborative/contracts':
+      '@asmblyr/quorum-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@asmblyr-collaborative/kit':
+      '@asmblyr/quorum-kit':
         specifier: workspace:*
         version: link:../kit
       h3:
@@ -385,10 +385,10 @@ importers:
 
   packages/plugin-yandex-tracker:
     dependencies:
-      '@asmblyr-collaborative/contracts':
+      '@asmblyr/quorum-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@asmblyr-collaborative/kit':
+      '@asmblyr/quorum-kit':
         specifier: workspace:*
         version: link:../kit
       h3:
@@ -410,7 +410,7 @@ importers:
 
   packages/sdk:
     dependencies:
-      '@asmblyr-collaborative/contracts':
+      '@asmblyr/quorum-contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
@@ -6190,6 +6190,7 @@ packages:
 
   tw-animate-css@1.4.0:
     resolution: {integrity: sha512-7bziOlRqH0hJx80h/3mbicLW7o8qLsH5+RaLR2t+OHM3D0JlWGODQKQ4cxbK7WlvmUxpcj6Kgu6EKqjrGFe3QQ==}
+    deprecated: Versions prior to 1.5.0 are no longer maintained. Please update to version 1.5.0+
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}

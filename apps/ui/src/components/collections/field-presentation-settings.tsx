@@ -1,15 +1,15 @@
 "use client";
 
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import type { FieldPresentation } from "@/components/items/types";
 import { FieldChoiceSettings } from "./field-choice-settings";
 import { FieldConstraintSettings } from "./field-constraint-settings";

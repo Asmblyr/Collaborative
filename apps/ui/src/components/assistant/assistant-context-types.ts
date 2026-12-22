@@ -2,7 +2,7 @@ import type { FilterGroup } from "@/components/items/item-filter-options";
 import type {
   AssistantFilterProposal,
   AssistantDataAccess,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { originalCopy, type UiCopy } from "@/lib/ui-copy-types";
 
 export interface PageContext {
@@ -15,7 +15,7 @@ export interface PageContext {
     size: number;
     sort: string;
     direction: "asc" | "desc";
-    order?: import("@asmblyr-collaborative/contracts").ItemOrder;
+    order?: import("@asmblyr/quorum-contracts").ItemOrder;
     q: string;
     filter: string;
     selectedCount: number;

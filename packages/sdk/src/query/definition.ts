@@ -1,4 +1,4 @@
-import type { SchemaFilterKind } from "@asmblyr-collaborative/contracts";
+import type { SchemaFilterKind } from "@asmblyr/quorum-contracts";
 import type { ReadRow } from "../collection-schema.js";
 import { copyPluginPaths, type PluginPaths } from "../plugins.js";
 export interface FieldDefinition {

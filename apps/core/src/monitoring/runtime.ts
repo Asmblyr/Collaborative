@@ -4,7 +4,7 @@ import type {
   BrowserMonitoringConfig,
   MonitoringMetrics,
   MonitoringConnection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { IntegrationService } from "../integrations/service.js";
 import {
   monitoringDefaults,

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import type { IntegrationsSnapshot } from "@asmblyr-collaborative/contracts";
+import type { IntegrationsSnapshot } from "@asmblyr/quorum-contracts";
 import { requireSession } from "@/lib/session";
 import { readSettingsResource } from "@/lib/settings-access";
 import { IntegrationsWorkspace } from "@/components/admin/settings/integrations/workspace";

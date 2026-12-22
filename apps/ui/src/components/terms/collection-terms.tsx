@@ -3,17 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
-import type { TermDefinition } from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import type { TermDefinition } from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
-import { PortalContainerContext } from "@asmblyr-collaborative/kit/ui/portal-container";
+} from "@asmblyr/quorum-kit/ui/select";
+import { PortalContainerContext } from "@asmblyr/quorum-kit/ui/portal-container";
 import { useEditorState } from "@/components/ui/editor-lifecycle";
 import {
   filterScopes,

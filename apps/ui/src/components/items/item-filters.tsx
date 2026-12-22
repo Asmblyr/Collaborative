@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Bookmark, ListFilter, X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Popover,
   PopoverContent,
@@ -13,7 +13,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@asmblyr-collaborative/kit/ui/tabs";
+} from "@asmblyr/quorum-kit/ui/tabs";
 import { ItemFilterGroup } from "./item-filter-group";
 import { ItemFilterPresets } from "./item-filter-presets";
 import {

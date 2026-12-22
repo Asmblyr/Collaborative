@@ -2,7 +2,7 @@ import type { Knex } from "knex";
 import type {
   UserFormConfiguration,
   UserFieldSelfAccess,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { parseFormLayout, reconcileForm } from "../collections/form-layout.js";
 import { objectInput, InputError } from "../shared/input.js";
 import { lockSystemCollection } from "./repository.js";

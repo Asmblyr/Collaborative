@@ -1,11 +1,11 @@
 <!-- Generated from packages/sdk/README.ru.md; edit the source. -->
 
-# @asmblyr-collaborative/sdk
+# @asmblyr/quorum-sdk
 
 Типизированный HTTP-клиент Asmblyr для браузера и Node.js 22+.
 Каждая операция вызывает основной API. В пакете нет H3, Knex, PostgreSQL,
 компилятора TypeScript или загрузчика плагинов во время исполнения.
-Для разработки расширений используется отдельный `@asmblyr-collaborative/kit`.
+Для разработки расширений используется отдельный `@asmblyr/quorum-kit`.
 
 `client.extensions` читает реестр доверенных расширений методами `list`, `get`,
 `versions`, `dependencies`, `permissions`, `health` и `history`. Методы
@@ -60,12 +60,12 @@ Core хранит последние 200 событий пользователя
 Предварительная версия устанавливается с тегом `beta`:
 
 ```sh
-npm install @asmblyr-collaborative/sdk@beta
-npm install --save-dev @asmblyr-collaborative/cli@beta
+npm install @asmblyr/quorum-sdk@beta
+npm install --save-dev @asmblyr/quorum-cli@beta
 ```
 
 ```ts
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 
 // В браузере: сессия админки остаётся в HttpOnly cookies.
 const client = createClient({ baseUrl: "/api" });
@@ -299,7 +299,7 @@ SDK не валидирует структуру ответов во время 
 JSON-контракт без вывода типов связанных коллекций.
 
 `CurrentUser`, контракты записей, страниц, фильтров и ошибок переэкспортируются
-из `@asmblyr-collaborative/contracts`. Core использует этот же пакет. Строки БД, хеши паролей
+из `@asmblyr/quorum-contracts`. Core использует этот же пакет. Строки БД, хеши паролей
 и внутренние модели Core не являются публичными типами SDK.
 
 <a id="errors-and-cancellation"></a>
@@ -307,7 +307,7 @@ JSON-контракт без вывода типов связанных колл
 ## Ошибки и отмена
 
 ```ts
-import { ApiError } from "@asmblyr-collaborative/sdk";
+import { ApiError } from "@asmblyr/quorum-sdk";
 
 try {
   await client.items.get("articles", 4, undefined, {
@@ -352,9 +352,9 @@ SDK не повторяет запросы автоматически и отк�
 из npm без локальных алиасов зависимостей.
 
 ```sh
-pnpm --filter @asmblyr-collaborative/sdk build
-pnpm --filter @asmblyr-collaborative/sdk typecheck
-pnpm --filter @asmblyr-collaborative/sdk test
+pnpm --filter @asmblyr/quorum-sdk build
+pnpm --filter @asmblyr/quorum-sdk typecheck
+pnpm --filter @asmblyr/quorum-sdk test
 node scripts/test.mjs core-sdk
 ```
 
@@ -400,13 +400,13 @@ Defaults, записи, секреты и условия политик искл
 
 Файл содержит обычные TS-типы и небольшое описание для браузера. Особый компилятор
 или плагин сборщика не требуется. Node-only генератор изолирован в
-@asmblyr-collaborative/sdk/schema.
+@asmblyr/quorum-sdk/schema.
 
 JSON с interface:tags экспортируется как свободный string[] (либо string[] | null),
 без закрытого enum. После смены редактора выполните asm schema pull и asm generate.
 
 ```ts
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 import { schema } from "./asmblyr.schema.js";
 
 const client = createClient({ baseUrl: "/api", schema });

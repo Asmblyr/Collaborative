@@ -1,7 +1,7 @@
 "use client";
 
 import { flushSync } from "react-dom";
-import { ApiError } from "@asmblyr-collaborative/sdk";
+import { ApiError } from "@asmblyr/quorum-sdk";
 import { readEditorItem } from "@/lib/item-read";
 import { saveEditorDraft } from "@/lib/item-write";
 import { showToast } from "@/components/ui/toast";

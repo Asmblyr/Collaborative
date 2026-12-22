@@ -2,7 +2,7 @@ import { parseRowFilter } from "./row-filter.js";
 import type {
   PermissionFilter,
   SettingsPermissionInput,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { parseSettingsPermission } from "./settings-permissions.js";
 import {
   parseMutableCollectionName,

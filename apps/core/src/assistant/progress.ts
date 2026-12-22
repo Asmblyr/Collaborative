@@ -1,4 +1,4 @@
-import type { AssistantProgress } from "@asmblyr-collaborative/contracts";
+import type { AssistantProgress } from "@asmblyr/quorum-contracts";
 
 const toolLabels: Record<string, string> = {
   my_permissions: "Проверяю доступные права",

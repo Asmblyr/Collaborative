@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { AssistantSkillChannel } from "@asmblyr-collaborative/contracts";
+import type { AssistantSkillChannel } from "@asmblyr/quorum-contracts";
 import {
   AccessDeniedError,
   requireHuman,

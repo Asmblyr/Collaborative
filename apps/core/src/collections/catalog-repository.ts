@@ -11,7 +11,7 @@ interface CollectionRow {
   source_kind: "table" | "materialized-view";
   name: string;
   display_name: string | null;
-  translations: import("@asmblyr-collaborative/contracts").LabelTranslations;
+  translations: import("@asmblyr/quorum-contracts").LabelTranslations;
   hidden: boolean;
   mcp_enabled: boolean;
   mcp_description: string | null;
@@ -34,9 +34,7 @@ interface CollectionRow {
   required: boolean | null;
   default_value: JsonValue;
   searchable: boolean | null;
-  search_priority:
-    | import("@asmblyr-collaborative/contracts").SearchPriority
-    | null;
+  search_priority: import("@asmblyr/quorum-contracts").SearchPriority | null;
   search_indexed: boolean;
   relation_target: string | null;
   relation_key_name: string | null;
@@ -55,9 +53,7 @@ interface AliasRow {
   through_field: string;
   related_field: string | null;
   searchable: boolean;
-  search_priority:
-    | import("@asmblyr-collaborative/contracts").SearchPriority
-    | null;
+  search_priority: import("@asmblyr/quorum-contracts").SearchPriority | null;
   presentation: FieldPresentation;
 }
 

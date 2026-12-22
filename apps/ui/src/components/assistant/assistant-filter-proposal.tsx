@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, ListFilter, LoaderCircle } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { describeFilter } from "@/components/items/item-filter-description";
 import {
   canApplyProposal,

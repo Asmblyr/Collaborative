@@ -3,10 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { EditorDialog } from "@/components/ui/editor-dialog";
 import { showToast } from "@/components/ui/toast";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
 import {
   Select,
@@ -14,7 +14,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { apiRequest } from "@/lib/api-request";
 import type { ColumnPreferences } from "@/lib/table-preferences";
 import type { FilterGroup } from "./item-filter-options";
@@ -27,7 +27,7 @@ export interface TableViewDefinition {
   sort: {
     field: string;
     direction: "asc" | "desc";
-    order?: import("@asmblyr-collaborative/contracts").ItemOrder;
+    order?: import("@asmblyr/quorum-contracts").ItemOrder;
   };
   pageSize: number;
 }

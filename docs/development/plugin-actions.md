@@ -16,7 +16,7 @@ import {
   defineHandler,
   defineModelAnnotation,
   defineModelContext,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type { CalculationInput } from "../../../shared/calculation.ts";
 
 const annotate = defineModelAnnotation({
@@ -77,7 +77,7 @@ Schemas go to .asmblyr/models/&lt;route-path&gt;.json and the production route i
 
 Core validates input before and output after the handler, using Zod from generated JSON Schema. A generic alone does not validate at runtime outside Core.
 
-Forms import JSON and use useAction&lt;Input, Output&gt;(model, props, options) from @asmblyr-collaborative/kit/ui/use-action. modelField from @asmblyr-collaborative/kit/model returns field label/description. Enable resolveJsonModule:true in tsconfig. Browser code must not import server handlers or root Kit. Run pnpm build:plugins for initial generation; pnpm dev already does this before UI startup.
+Forms import JSON and use useAction&lt;Input, Output&gt;(model, props, options) from @asmblyr/quorum-kit/ui/use-action. modelField from @asmblyr/quorum-kit/model returns field label/description. Enable resolveJsonModule:true in tsconfig. Browser code must not import server handlers or root Kit. Run pnpm build:plugins for initial generation; pnpm dev already does this before UI startup.
 
 <a id="права-и-данные"></a>
 

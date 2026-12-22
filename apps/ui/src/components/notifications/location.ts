@@ -1,4 +1,4 @@
-import type { NotificationItem } from "@asmblyr-collaborative/contracts";
+import type { NotificationItem } from "@asmblyr/quorum-contracts";
 import { itemHref } from "@/lib/item-location";
 
 export function notificationHref(

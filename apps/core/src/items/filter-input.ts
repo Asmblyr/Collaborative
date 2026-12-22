@@ -7,7 +7,7 @@ import {
 } from "./filter-fields.js";
 import type { collectionSchema } from "./schema-repository.js";
 import { ItemError, parseItemId } from "./validation.js";
-import type { ItemFilterOperator } from "@asmblyr-collaborative/contracts";
+import type { ItemFilterOperator } from "@asmblyr/quorum-contracts";
 
 export type FilterOperator = ItemFilterOperator;
 

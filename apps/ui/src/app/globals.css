@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@asmblyr-collaborative/kit/ui/styles.css";
+@import "@asmblyr/quorum-kit/ui/styles.css";
 @import "../generated/plugin-ui.css";
 @import "../styles/themes.css";
 @import "../styles/assistant.css";

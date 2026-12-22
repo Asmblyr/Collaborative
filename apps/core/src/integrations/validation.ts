@@ -2,7 +2,7 @@ import type {
   IntegrationSection,
   IntegrationUpdate,
   IntegrationValues,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { objectInput, textInput } from "../shared/input.js";
 import { assistantConfigFromEnv } from "../assistant/config.js";
 import { integrationError } from "./types.js";

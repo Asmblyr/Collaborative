@@ -5,7 +5,7 @@ import type {
   JsonValue,
   PrimaryKey,
   Timestamps,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export type CollectionFieldDefinition = {
   readonly type: FieldType;

@@ -2,13 +2,13 @@ import type {
   ActionContext,
   EndpointDefinition,
   PluginAction,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import { readBody, type H3Event } from "h3";
 import type {
   PluginActionResult,
   PluginPreparedAction,
   SchemaPluginMethod,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { AccessDeniedError, type Access } from "../permissions/access.js";
 import { ItemError } from "../items/validation.js";
 import type { ToolDefinition } from "../tools/tool-definitions.js";

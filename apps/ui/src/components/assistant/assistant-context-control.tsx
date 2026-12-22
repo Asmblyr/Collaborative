@@ -1,13 +1,13 @@
 "use client";
 
 import { useId } from "react";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import { useUiCopy } from "@/lib/ui-copy";
 import { contextLabel, type PageContext } from "./assistant-context-types";
 import type { AssistantMessage } from "./assistant-types";
 import { assistantContextState } from "./assistant-context-state";
 import { AssistantContextHelp } from "./assistant-context-help";
-import type { AssistantDataAccess } from "@asmblyr-collaborative/contracts";
+import type { AssistantDataAccess } from "@asmblyr/quorum-contracts";
 
 export function AssistantContextControl({
   context,

@@ -2,14 +2,11 @@
 
 import { useId } from "react";
 import { Languages, ChevronDown } from "lucide-react";
-import {
-  uiLocales,
-  type LabelTranslations,
-} from "@asmblyr-collaborative/contracts";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { uiLocales, type LabelTranslations } from "@asmblyr/quorum-contracts";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { useUiCopy } from "@/lib/ui-copy";
 
 const labelLimits = { label: 120, description: 1000, placeholder: 255 };

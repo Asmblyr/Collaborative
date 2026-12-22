@@ -1,6 +1,6 @@
 "use client";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import type { FieldPresentation } from "@/components/items/types";
 import { useUiCopy } from "@/lib/ui-copy";
 

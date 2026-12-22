@@ -1,8 +1,8 @@
-import type { RepeaterSettings } from "@asmblyr-collaborative/contracts";
+import type { RepeaterSettings } from "@asmblyr/quorum-contracts";
 export type {
   RepeaterField,
   RepeaterSettings,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { CollectionInputError } from "./validation.js";
 import { parseFieldValue } from "./field-values.js";
 import { parseContentValue } from "./content-values.js";

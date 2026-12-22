@@ -1,5 +1,5 @@
-import { EndpointError } from "@asmblyr-collaborative/kit";
-import type { ExtensionEntry } from "@asmblyr-collaborative/contracts";
+import { EndpointError } from "@asmblyr/quorum-kit";
+import type { ExtensionEntry } from "@asmblyr/quorum-contracts";
 
 export interface ExtensionListQuery {
   page: number;

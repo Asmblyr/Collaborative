@@ -5,7 +5,7 @@ import { googleWorkspaceFixture } from "./support/google-workspace.js";
 import { GoogleConnections } from "../src/connections/google/connections.js";
 import { GoogleWrites } from "../src/connections/google/writes.js";
 import { googleWriteResult } from "../src/connections/google/write-result.js";
-import type { GoogleWriteInput } from "@asmblyr-collaborative/kit";
+import type { GoogleWriteInput } from "@asmblyr/quorum-kit";
 
 test("Google write receipts preserve outcomes, ownership, expiry and one-use execution", async (t) => {
   const fixture = await googleWorkspaceFixture(t);

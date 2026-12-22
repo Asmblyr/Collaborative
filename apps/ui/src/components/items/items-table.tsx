@@ -2,7 +2,7 @@
 
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import {
   Table,
   TableBody,

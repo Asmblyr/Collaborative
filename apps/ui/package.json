@@ -12,9 +12,9 @@
     "test:unit": "node ../../scripts/test.mjs ui-unit"
   },
   "dependencies": {
-    "@asmblyr-collaborative/contracts": "workspace:*",
-    "@asmblyr-collaborative/kit": "workspace:*",
-    "@asmblyr-collaborative/sdk": "workspace:*",
+    "@asmblyr/quorum-contracts": "workspace:*",
+    "@asmblyr/quorum-kit": "workspace:*",
+    "@asmblyr/quorum-sdk": "workspace:*",
     "@sentry/browser": "11.4.0",
     "@simplewebauthn/browser": "14.0.0",
     "@tiptap/react": "^3.31.3",

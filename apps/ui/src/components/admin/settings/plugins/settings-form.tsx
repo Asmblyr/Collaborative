@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { PluginSettingsSnapshot } from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import type { PluginSettingsSnapshot } from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { SettingInput } from "./setting-input";
 import { useEditorState } from "@/components/ui/editor-lifecycle";
-import { usePluginTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { usePluginTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { apiRequest } from "@/lib/api-request";
 import {
   classifyRequestError,

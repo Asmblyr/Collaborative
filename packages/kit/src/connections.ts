@@ -1,4 +1,4 @@
-import type { ConnectionWriteProposal } from "@asmblyr-collaborative/contracts";
+import type { ConnectionWriteProposal } from "@asmblyr/quorum-contracts";
 
 export interface GoogleFile {
   id: string;

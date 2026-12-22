@@ -4,7 +4,7 @@ import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import knex from "knex";
-import { useAsmblyr } from "@asmblyr-collaborative/kit";
+import { useAsmblyr } from "@asmblyr/quorum-kit";
 import { setCookie } from "h3";
 import { createApp } from "../src/app.js";
 import { issueUserTokens } from "../src/auth/tokens.js";

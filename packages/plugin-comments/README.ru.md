@@ -11,7 +11,7 @@
 ## Устройство
 
 Зависимость `@asmblyr/kit` сохранена как workspace-алиас нового
-`@asmblyr-collaborative/kit` только для неизменяемого исходника существующей
+`@asmblyr/quorum-kit` только для неизменяемого исходника существующей
 миграции. Новые модули используют актуальное имя пакета.
 
 - `plugin.ts` — обязательный `definePlugin({})`.
@@ -34,8 +34,8 @@
 `useStorage(context, entries)` → presenter. Сервис создаётся на каждый запрос;
 он проверяет право чтения целевой записи и авторство перед обращением к хранилищу.
 Типы строк выводятся из `server/collections/entries.ts`, отдельной ручной модели БД нет.
-UI импортирует `Button` из `@asmblyr-collaborative/kit/ui/button` и `Textarea` из
-`@asmblyr-collaborative/kit/ui/textarea` и вызывает именованные операции
+UI импортирует `Button` из `@asmblyr/quorum-kit/ui/button` и `Textarea` из
+`@asmblyr/quorum-kit/ui/textarea` и вызывает именованные операции
 `createComment`, `updateComment`, `deleteComment`.
 
 Пакет включён через `asmblyr.plugins` корневого package.json. `pnpm dev` собирает

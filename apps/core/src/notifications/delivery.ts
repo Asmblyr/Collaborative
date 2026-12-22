@@ -1,9 +1,9 @@
 import type { Knex } from "knex";
-import type { NotificationCategory } from "@asmblyr-collaborative/contracts";
+import type { NotificationCategory } from "@asmblyr/quorum-contracts";
 import type {
   RecordNotificationInput,
   RecordNotificationUpdate,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type { Access } from "../permissions/access.js";
 import { pluginActor } from "../plugins/actor.js";
 import {

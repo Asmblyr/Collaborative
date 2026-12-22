@@ -7,12 +7,12 @@ import type {
   AdaptiveCardExecuteAction,
   AdaptiveCardIcon,
   AdaptiveCardSpacing,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
 import {
   AlertTriangle,
   AtSign,

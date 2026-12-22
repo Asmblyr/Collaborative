@@ -7,7 +7,7 @@ import type {
   AssistantHistoryMessage,
   AssistantTurnSummary,
   AssistantActivity,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { InputError } from "../shared/input.js";
 import { AssistantProviderError } from "./provider.js";
 

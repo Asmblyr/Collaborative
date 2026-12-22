@@ -1,7 +1,7 @@
 "use client";
 
 import { Puzzle } from "lucide-react";
-import type { CollectionIconStyle } from "@asmblyr-collaborative/contracts";
+import type { CollectionIconStyle } from "@asmblyr/quorum-contracts";
 import { WorkspaceLink as Link } from "@/components/workspaces/workspace-link";
 import {
   SidebarGroup,
@@ -18,7 +18,7 @@ import {
 import { badgeToneClasses } from "./use-plugin-badges";
 import type { PluginPageBadgeResponse } from "./plugin-nav-types";
 import type { ConfiguredPluginPage } from "./plugin-nav-model";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { cn } from "@/lib/utils";
 
 function PluginNavRow({

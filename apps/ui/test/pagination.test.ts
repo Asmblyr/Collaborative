@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { TranslationProvider } from "@asmblyr-collaborative/kit/ui/i18n";
+import { TranslationProvider } from "@asmblyr/quorum-kit/ui/i18n";
 import {
   Pagination,
   PaginationContent,

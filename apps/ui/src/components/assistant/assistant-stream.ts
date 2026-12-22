@@ -4,7 +4,7 @@ import type {
   AssistantTurnSummary,
   AssistantConversationReceipt,
   AssistantActivity,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { AssistantAnswerPayload } from "./assistant-types";
 import { originalCopy, type UiCopy } from "@/lib/ui-copy-types";
 

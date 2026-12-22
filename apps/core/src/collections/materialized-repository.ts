@@ -4,7 +4,7 @@ import type {
   FieldType,
   PrimaryKeyType,
   MaterializedViewCandidate,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { fieldTypeFromDatabase } from "./field-types.js";
 import { MaterializedViewNotPopulatedError } from "./source-access.js";
 

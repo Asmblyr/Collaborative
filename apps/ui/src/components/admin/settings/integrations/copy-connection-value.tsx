@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { usePortalContainer } from "@asmblyr-collaborative/kit/ui/portal-container";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { usePortalContainer } from "@asmblyr/quorum-kit/ui/portal-container";
 import {
   Tooltip,
   TooltipContent,

@@ -1,4 +1,4 @@
-import type { ExtensionHistoryEntry } from "@asmblyr-collaborative/contracts";
+import type { ExtensionHistoryEntry } from "@asmblyr/quorum-contracts";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export function ExtensionHistory({

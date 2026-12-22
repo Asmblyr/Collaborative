@@ -15,11 +15,11 @@ import {
   type NotificationCategory,
   type NotificationPreferences,
   type PushSubscriptionSummary,
-} from "@asmblyr-collaborative/contracts";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+} from "@asmblyr/quorum-contracts";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { asmblyr } from "@/lib/asmblyr";
 import { useUiCopy } from "@/lib/ui-copy";
 import {

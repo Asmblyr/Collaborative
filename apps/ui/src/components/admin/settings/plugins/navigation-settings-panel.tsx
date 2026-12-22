@@ -20,11 +20,11 @@ import {
   type ExtensionPageNavOverride,
   type ExtensionPagePlacement,
   type NavigationSettings,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { usePluginPages } from "@/components/plugins/registry";
 import { useWorkspace } from "@/components/workspaces/workspace-provider";
 import { useNavigationSettings } from "@/components/layout/navigation-settings-provider";

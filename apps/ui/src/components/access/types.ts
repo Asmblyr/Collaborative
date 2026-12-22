@@ -3,7 +3,7 @@ import type {
   PermissionRule,
   SettingsPermissionInput,
   SettingsSection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Collection } from "@/components/items/types";
 
 export type PolicyCollection = Pick<

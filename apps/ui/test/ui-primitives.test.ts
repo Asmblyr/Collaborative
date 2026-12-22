@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { TranslationProvider } from "@asmblyr-collaborative/kit/ui/i18n";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+import { TranslationProvider } from "@asmblyr/quorum-kit/ui/i18n";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import {
   Card,
   CardContent,
@@ -13,7 +13,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@asmblyr-collaborative/kit/ui/card";
+} from "@asmblyr/quorum-kit/ui/card";
 import { Toaster, dismissToast, showToast } from "../src/components/ui/toast";
 import {
   MessageScroller,

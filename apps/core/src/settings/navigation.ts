@@ -8,7 +8,7 @@ import {
   type ExtensionPageNavOverride,
   type ExtensionPagePlacement,
   type NavigationSettings,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { AuthInputError } from "../auth/validation.js";
 import { objectInput } from "../shared/input.js";
 

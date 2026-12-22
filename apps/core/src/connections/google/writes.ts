@@ -4,8 +4,8 @@ import type {
   ConnectionWriteDetail,
   ConnectionWriteResult,
   ConnectionWriteStatus,
-} from "@asmblyr-collaborative/contracts";
-import type { GoogleWriteInput } from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-contracts";
+import type { GoogleWriteInput } from "@asmblyr/quorum-kit";
 import { securityEvent } from "../../auth/security-events.js";
 import { integrationError } from "../../integrations/types.js";
 import { withConnectionVault } from "../vault.js";

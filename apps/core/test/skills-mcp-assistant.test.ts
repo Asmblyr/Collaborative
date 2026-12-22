@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { AssistantSkillDetail } from "@asmblyr-collaborative/contracts";
+import type { AssistantSkillDetail } from "@asmblyr/quorum-contracts";
 import { toolDefinitions } from "../src/tools/tool-definitions.js";
 import { strictToolSchema } from "../src/assistant/tool-strict-schema.js";
 import { assistantToolDefinitions } from "../src/assistant/tool-contract.js";

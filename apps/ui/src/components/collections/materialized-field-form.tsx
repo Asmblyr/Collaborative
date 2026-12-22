@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { CollectionField } from "@/components/items/types";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { FieldPresentationSettings } from "./field-presentation-settings";
 import { defaultPresentation } from "./field-presentation-defaults";
 import { useEditorState } from "@/components/ui/editor-lifecycle";

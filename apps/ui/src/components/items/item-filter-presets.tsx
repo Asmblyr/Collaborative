@@ -1,8 +1,8 @@
 "use client";
 
 import { BookmarkPlus, RotateCw, Trash2, Upload } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import { filterCount, type FilterGroup } from "./item-filter-options";
 import { useFilterPresets } from "./use-filter-presets";
 import { useUiCopy } from "@/lib/ui-copy";

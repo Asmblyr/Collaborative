@@ -1,26 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { PluginSettingsSnapshot } from "@asmblyr-collaborative/contracts";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import type { PluginSettingsSnapshot } from "@asmblyr/quorum-contracts";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@asmblyr-collaborative/kit/ui/card";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+} from "@asmblyr/quorum-kit/ui/card";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
-import { Textarea } from "@asmblyr-collaborative/kit/ui/textarea";
+} from "@asmblyr/quorum-kit/ui/select";
+import { Textarea } from "@asmblyr/quorum-kit/ui/textarea";
 import type {
   RemoteTrackerQueue,
   TrackerAuthMode,

@@ -7,7 +7,7 @@ import knex from "knex";
 import {
   settingsSections,
   type SettingsSection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { createApp } from "../src/app.js";
 import { issueUserTokens } from "../src/auth/tokens.js";
 

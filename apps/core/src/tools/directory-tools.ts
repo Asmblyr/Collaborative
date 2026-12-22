@@ -2,7 +2,7 @@ import type { Knex } from "knex";
 import {
   settingsSections,
   type SettingsSection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   AccessDeniedError,
   grantFor,

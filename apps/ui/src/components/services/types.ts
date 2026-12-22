@@ -1,5 +1,5 @@
-export type { ServiceKey } from "@asmblyr-collaborative/contracts";
-import type { ServiceKey } from "@asmblyr-collaborative/contracts";
+export type { ServiceKey } from "@asmblyr/quorum-contracts";
+import type { ServiceKey } from "@asmblyr/quorum-contracts";
 export interface ServiceAccount {
   id: string;
   name: string;

@@ -1,4 +1,4 @@
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 import { testTrackerConnection } from "../../../tracker/write-service.ts";
 
 export default defineHandler(async (event) => {

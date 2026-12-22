@@ -6,11 +6,11 @@ import { createHash } from "node:crypto";
 import knex from "knex";
 import { createApp } from "../src/app.js";
 import { issueUserTokens } from "../src/auth/tokens.js";
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 import {
   generateSchemaTypes,
   parseSchemaSnapshot,
-} from "@asmblyr-collaborative/sdk/schema";
+} from "@asmblyr/quorum-sdk/schema";
 
 test("schema export is permission scoped, hash stable, secret free and consumable by SDK", async (t) => {
   const db = knex({ client: "pg", connection: process.env.DATABASE_URL });

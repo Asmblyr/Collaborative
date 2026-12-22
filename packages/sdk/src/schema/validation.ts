@@ -2,7 +2,7 @@ import type {
   SchemaSnapshot,
   SchemaField,
   SchemaCollection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { parsePluginMethods } from "./plugin-validation.js";
 
 const identifier = /^[a-z][a-z0-9_]{0,62}$/;

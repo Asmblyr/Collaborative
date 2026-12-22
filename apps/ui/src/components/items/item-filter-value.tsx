@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { CalendarDays, Plus, X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import {
   Popover,
   PopoverContent,

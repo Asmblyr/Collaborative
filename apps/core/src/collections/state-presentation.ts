@@ -1,7 +1,7 @@
 import type {
   CollectionState,
   FieldPresentation,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 export function statePresentation(
   state: CollectionState,

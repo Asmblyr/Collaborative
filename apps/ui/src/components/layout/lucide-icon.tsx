@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, type CSSProperties } from "react";
-import type { CollectionIconStyle } from "@asmblyr-collaborative/contracts";
+import type { CollectionIconStyle } from "@asmblyr/quorum-contracts";
 import type { LucideIcon, LucideProps } from "lucide-react";
 import {
   Activity,

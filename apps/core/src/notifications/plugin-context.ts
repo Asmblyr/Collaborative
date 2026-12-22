@@ -2,7 +2,7 @@ import {
   EndpointError,
   type HookNotifications,
   type RecordNotifications,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type { Knex } from "knex";
 import { requireHuman, type Access } from "../permissions/access.js";
 import type { LoadedPlugin } from "../plugins/definition.js";

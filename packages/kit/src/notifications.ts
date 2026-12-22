@@ -1,7 +1,7 @@
 import type {
   AdaptiveCard,
   NotificationCategory,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 /** Request-bound inbox events. Core chooses recipients from record subscriptions and verified mentions. */
 export interface NotificationRecord {

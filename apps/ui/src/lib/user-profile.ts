@@ -1,4 +1,4 @@
-import type { CurrentUser } from "@asmblyr-collaborative/contracts";
+import type { CurrentUser } from "@asmblyr/quorum-contracts";
 
 export function userDisplayName(
   user: Pick<CurrentUser, "displayName" | "firstName" | "lastName" | "email">,

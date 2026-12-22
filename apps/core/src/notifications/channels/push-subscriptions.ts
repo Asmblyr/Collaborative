@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 import type {
   PushSubscriptionInput,
   PushSubscriptionSummary,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { isBlockedIp } from "../../auth/sso/avatar-validation.js";
 import { ItemError } from "../../items/validation.js";
 import {

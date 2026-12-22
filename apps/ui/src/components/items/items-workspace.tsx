@@ -11,7 +11,7 @@ import {
   ASSISTANT_FORM_PREFILL_EVENT,
   consumeFormPrefill,
 } from "@/components/assistant/assistant-form-handoff";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { showToast } from "@/components/ui/toast";
 import { ItemsWorkspaceCard } from "./items-workspace-card";
 import { ItemsWorkspaceDialogs } from "./items-workspace-dialogs";

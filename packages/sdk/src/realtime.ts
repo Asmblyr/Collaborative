@@ -2,7 +2,7 @@ import type {
   PresenceScope,
   RealtimeConnectionState,
   RealtimeEvent,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { ClientOptions } from "./options.js";
 import type { Transport } from "./transport.js";
 import { responseError } from "./error.js";

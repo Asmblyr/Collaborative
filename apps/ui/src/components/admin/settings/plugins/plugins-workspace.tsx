@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Puzzle, Search, SlidersHorizontal } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import { PageHeader } from "@/components/layout/page-header";
 import { SettingsReadOnlyNotice } from "@/components/admin/settings/read-only-notice";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import {
   Table,
   TableBody,
@@ -23,7 +23,7 @@ import {
   initialNavigationSettings,
   type ExtensionEntry,
   type NavigationSettings,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { PluginSettingsEntry } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";
 import { cn } from "@/lib/utils";

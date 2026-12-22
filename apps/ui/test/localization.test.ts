@@ -6,15 +6,12 @@ import {
   TranslationProvider,
   useTranslations,
   usePluginTranslations,
-} from "@asmblyr-collaborative/kit/ui/i18n";
+} from "@asmblyr/quorum-kit/ui/i18n";
 import {
   coreTranslations,
   collectionLabels,
-} from "@asmblyr-collaborative/contracts/translations";
-import type {
-  UiLocale,
-  TranslationCatalogs,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts/translations";
+import type { UiLocale, TranslationCatalogs } from "@asmblyr/quorum-contracts";
 import { useLocalizedCatalog } from "../src/components/items/use-localized-catalog";
 import type { Collection } from "../src/components/items/types";
 import { RecordMetadata } from "../src/components/items/record-metadata";

@@ -1,15 +1,15 @@
 "use client";
 
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import { ApplicationPermissions } from "./application-permissions";
 import type { ApplicationDraft } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";

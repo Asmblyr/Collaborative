@@ -1,10 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { randomUUID } from "node:crypto";
 import type { Knex } from "knex";
-import type {
-  PresenceScope,
-  RealtimeEvent,
-} from "@asmblyr-collaborative/contracts";
+import type { PresenceScope, RealtimeEvent } from "@asmblyr/quorum-contracts";
 import { loadAccess, requireGrant } from "../permissions/access.js";
 import { presenceKey } from "../presence/access.js";
 import { parsePresenceInput } from "../presence/input.js";

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type {
   IntegrationSection,
   IntegrationValues,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { SecretCipher } from "../secrets/cipher.js";
 import type { IntegrationProviders } from "./providers.js";
 import { integrationError } from "./types.js";

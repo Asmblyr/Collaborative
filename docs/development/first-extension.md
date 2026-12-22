@@ -15,7 +15,7 @@ Rename package.json name and asmblyr.manifest.namespace, then the first director
 Required plugin.ts is minimal:
 
 ```ts
-import { definePlugin } from "@asmblyr-collaborative/kit";
+import { definePlugin } from "@asmblyr/quorum-kit";
 
 export default definePlugin({});
 ```
@@ -29,7 +29,7 @@ Do not manually register routes, pages, or model handlers here.
 After renaming the namespace, server/api/hello/session.get.ts defines GET /hello/session. Keep the overview handler and shared response type:
 
 ```ts
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 import type { Overview } from "../../../shared/overview.js";
 
 export default defineHandler((event): Overview => {
@@ -56,7 +56,7 @@ ui/index.ts is a separate browser entry. It must not import plugin.ts or server 
 ```ts
 "use client";
 
-import { defineUiPlugin } from "@asmblyr-collaborative/kit/ui";
+import { defineUiPlugin } from "@asmblyr/quorum-kit/ui";
 import { OverviewPage } from "./pages/overview-page.tsx";
 
 export default defineUiPlugin({

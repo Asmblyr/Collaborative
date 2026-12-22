@@ -2,7 +2,7 @@ import type {
   ItemListOptions,
   ItemListResult,
   JsonRecord,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { AsmblyrContext } from "./endpoint.js";
 import type { CollectionDefinition } from "./collection.js";
 import type {

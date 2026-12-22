@@ -1,4 +1,4 @@
-import type { PersonalConnections } from "@asmblyr-collaborative/kit";
+import type { PersonalConnections } from "@asmblyr/quorum-kit";
 import { GoogleClient } from "./google/client.js";
 import type { GoogleConnections } from "./google/connections.js";
 import { GoogleWrites } from "./google/writes.js";
@@ -16,9 +16,8 @@ export function personalConnections(
       readText: (id: string) => client.readText(id),
       sheet: (id: string) => client.sheet(id),
       cells: (input: { fileId: string; range: string }) => client.cells(input),
-      proposeWrite: (
-        input: import("@asmblyr-collaborative/kit").GoogleWriteInput,
-      ) => new GoogleWrites(service).propose(owner, input, signal),
+      proposeWrite: (input: import("@asmblyr/quorum-kit").GoogleWriteInput) =>
+        new GoogleWrites(service).propose(owner, input, signal),
     }),
   });
 }

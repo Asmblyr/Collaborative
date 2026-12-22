@@ -2,7 +2,7 @@
 
 import type { Ref } from "react";
 import { LoaderCircle, Plus, Save } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import type { CollectionField } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";
 

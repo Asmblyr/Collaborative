@@ -11,7 +11,7 @@ import {
 import type {
   TranslationsResult,
   TranslationCatalogs,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { uiPluginModules } from "@/generated/plugin-ui";
 import { staticPluginPages } from "@/generated/plugin-nav-meta";
 import {
@@ -28,8 +28,8 @@ import type {
 import {
   TranslationProvider,
   useTranslations,
-} from "@asmblyr-collaborative/kit/ui/i18n";
-import { coreTranslations } from "@asmblyr-collaborative/contracts/translations";
+} from "@asmblyr/quorum-kit/ui/i18n";
+import { coreTranslations } from "@asmblyr/quorum-contracts/translations";
 import { useAppearance } from "@/components/settings/appearance-provider";
 
 const loader = createUiPluginLoader(uiPluginModules);

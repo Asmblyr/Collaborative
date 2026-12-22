@@ -1,6 +1,6 @@
 <!-- Generated from packages/kit/README.ru.md; edit the source. -->
 
-# @asmblyr-collaborative/kit
+# @asmblyr/quorum-kit
 
 Типизированный API для описания плагинов Asmblyr.
 
@@ -9,15 +9,15 @@
 Плагины также могут предоставлять [редакторы текстовых полей](kit-fields.md)
 с настройками и отображением в таблице. Пример — `examples/plugins/color`.
 
-`@asmblyr-collaborative/kit` содержит серверный контекст, H3-обработчики и сборщик плагинов.
-HTTP-клиент для браузера и Node находится в отдельном [@asmblyr-collaborative/sdk](sdk-guide.md).
-Общие типы запросов и ответов принадлежат `@asmblyr-collaborative/contracts`;
+`@asmblyr/quorum-kit` содержит серверный контекст, H3-обработчики и сборщик плагинов.
+HTTP-клиент для браузера и Node находится в отдельном [@asmblyr/quorum-sdk](sdk-guide.md).
+Общие типы запросов и ответов принадлежат `@asmblyr/quorum-contracts`;
 kit переэкспортирует типы, необходимые авторам обработчиков.
 
 Обязательный `plugin.ts` в корне пакета пока остаётся пустым описанием:
 
 ```ts
-import { definePlugin } from "@asmblyr-collaborative/kit";
+import { definePlugin } from "@asmblyr/quorum-kit";
 
 export default definePlugin({});
 ```
@@ -37,7 +37,7 @@ TypeScript; описание хранится рядом с обработчик
 Файл `server/api/comments/status.get.ts`:
 
 ```ts
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 
 export default defineHandler((event) => {
   const { actor, logger } = useAsmblyr(event);
@@ -84,7 +84,7 @@ export default defineHandler((event) => {
 ## Чтение данных
 
 ```ts
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 
 export default defineHandler(async (event) => {
   const { items } = useAsmblyr(event);
@@ -107,7 +107,7 @@ export default defineHandler(async (event) => {
 | `items.get(collection, id, options?)` | `{ data, label }`; отсутствующая запись — ошибка 404               |
 
 Контракты `ItemsReader`, `ItemListOptions`, `ItemReadOptions`, `ItemListResult`,
-`ItemResult`, `ItemRecord` и типы фильтров экспортируются из `@asmblyr-collaborative/kit`.
+`ItemResult`, `ItemRecord` и типы фильтров экспортируются из `@asmblyr/quorum-kit`.
 
 - `collection` и `fields` используют технические имена. Выбор полей относится
   к физическим столбцам, включая внешние ключи и системные даты. Разворачивания
@@ -205,7 +205,7 @@ await items.delete("articles", 4);
 ### Пример POST с проверкой тела
 
 ```ts
-import { defineHandler, useAsmblyr } from "@asmblyr-collaborative/kit";
+import { defineHandler, useAsmblyr } from "@asmblyr/quorum-kit";
 import { readValidatedBody } from "h3";
 
 export default defineHandler(async (event) => {
@@ -278,7 +278,7 @@ Core проверяет сессию и Origin для изменений.
 имя файла совпадает с локальным именем коллекции. Подкаталоги и симлинки запрещены.
 
 ```ts
-import { defineCollection } from "@asmblyr-collaborative/kit";
+import { defineCollection } from "@asmblyr/quorum-kit";
 
 export default defineCollection({
   name: "entries",
@@ -408,7 +408,7 @@ JavaScript. Сканирования исходников в этом режим
 
 ```sh
 pnpm build:plugins
-pnpm --filter @asmblyr-collaborative/kit --filter @asmblyr-collaborative/plugin-comments typecheck
+pnpm --filter @asmblyr/quorum-kit --filter @asmblyr-collaborative/plugin-comments typecheck
 ```
 
 <a id="plugin-localization"></a>
@@ -426,7 +426,7 @@ UI использует тот же каталог через `defineUiPlugin({ 
 и интерфейсов поля можно указать `titleKey`; `title` остаётся запасной подписью.
 
 ```tsx
-import { usePluginTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import { usePluginTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 
 function Panel() {
   const { t, locale } = usePluginTranslations("comments");

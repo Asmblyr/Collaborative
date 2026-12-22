@@ -4,7 +4,7 @@ import {
   parseBigintString,
   type PermissionCondition,
   type PermissionFilter,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import {
   fieldOperators,
   hasNoValue,

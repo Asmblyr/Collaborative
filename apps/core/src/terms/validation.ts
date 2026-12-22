@@ -1,4 +1,4 @@
-import type { TermInput } from "@asmblyr-collaborative/contracts";
+import type { TermInput } from "@asmblyr/quorum-contracts";
 import { InputError, objectInput, textInput } from "../shared/input.js";
 
 export function parseTermId(value: unknown): string {

@@ -16,7 +16,7 @@ import {
 } from "@/lib/history-state";
 import { recordIdFromPath } from "@/lib/item-location";
 import { EditorDialog } from "@/components/ui/editor-dialog";
-import { Tabs, TabsContent } from "@asmblyr-collaborative/kit/ui/tabs";
+import { Tabs, TabsContent } from "@asmblyr/quorum-kit/ui/tabs";
 import { ItemRecordLoading } from "./item-record-loading";
 import { ItemRecordFooter } from "./item-record-footer";
 import { ItemRecordDataSection } from "./item-record-data-section";

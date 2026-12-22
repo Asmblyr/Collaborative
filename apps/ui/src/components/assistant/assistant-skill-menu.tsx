@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { Check, Search, Sparkles } from "lucide-react";
-import type { AssistantSkillSummary } from "@asmblyr-collaborative/contracts";
+import type { AssistantSkillSummary } from "@asmblyr/quorum-contracts";
 import { cn } from "cn";
 import { useUiCopy } from "@/lib/ui-copy";
 

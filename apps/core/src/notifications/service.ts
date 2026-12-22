@@ -6,8 +6,8 @@ import type {
   NotificationListOptions,
   NotificationReadAllInput,
   NotificationResult,
-} from "@asmblyr-collaborative/contracts";
-import type { NotificationActionBinding } from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-contracts";
+import type { NotificationActionBinding } from "@asmblyr/quorum-kit";
 import type { Access } from "../permissions/access.js";
 import { requireHuman } from "../permissions/access.js";
 import { ItemError } from "../items/validation.js";

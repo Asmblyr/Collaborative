@@ -1,4 +1,4 @@
-import type { FieldPresentation } from "@asmblyr-collaborative/contracts";
+import type { FieldPresentation } from "@asmblyr/quorum-contracts";
 import { CollectionInputError } from "./validation.js";
 
 export function parseFieldChoices(

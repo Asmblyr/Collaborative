@@ -2,7 +2,7 @@ import {
   settingsSections,
   type SettingsPermissionInput,
   type SettingsSection,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { Knex } from "knex";
 import { PermissionInputError } from "./validation.js";
 

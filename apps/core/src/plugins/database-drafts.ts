@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Knex } from "knex";
-import type { PluginPreparedAction } from "@asmblyr-collaborative/contracts";
+import type { PluginPreparedAction } from "@asmblyr/quorum-contracts";
 import { ItemError } from "../items/validation.js";
 
 /** User-scoped prepared forms remain usable after balancing or restarting Core. */

@@ -18,9 +18,7 @@ import {
 interface SearchSettings {
   searchable: boolean;
   indexed: boolean;
-  searchPriority?:
-    | import("@asmblyr-collaborative/contracts").SearchPriority
-    | null;
+  searchPriority?: import("@asmblyr/quorum-contracts").SearchPriority | null;
 }
 
 function parseSettings(body: unknown): SearchSettings {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, GitCompareArrows } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { cn } from "@/lib/utils";
 import { displayValue } from "./item-display";
 import type { Collection } from "./types";

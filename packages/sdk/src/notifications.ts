@@ -10,7 +10,7 @@ import type {
   PushSubscriptionListResult,
   PushSubscriptionSummary,
   PushTestResult,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import type { RequestOptions } from "./options.js";
 import type { Transport } from "./transport.js";
 

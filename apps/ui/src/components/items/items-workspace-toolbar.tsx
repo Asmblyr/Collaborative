@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { ColumnPreferences } from "@/lib/table-preferences";
-import { Badge } from "@asmblyr-collaborative/kit/ui/badge";
+import { Badge } from "@asmblyr/quorum-kit/ui/badge";
 import { PresenceAvatars } from "@/components/presence/presence-avatars";
 import { ItemFilters } from "./item-filters";
 import { ItemFilterSummary } from "./item-filter-summary";

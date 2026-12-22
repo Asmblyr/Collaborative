@@ -4,12 +4,12 @@
 
 В npm доступны четыре MIT-пакета версии 0.1.0-beta.2:
 
-| Пакет                            | Назначение                                                        | Файлы             |
-| -------------------------------- | ----------------------------------------------------------------- | ----------------- |
-| @asmblyr-collaborative/contracts | Общие HTTP-контракты и каталоги переводов                         | src, locales      |
-| @asmblyr-collaborative/sdk       | HTTP-клиент, fluent-запросы, методы плагинов, отдельный генератор | dist              |
-| @asmblyr-collaborative/cli       | asm connect, generate, schema pull/check                          | src               |
-| @asmblyr-collaborative/kit       | Плагины, model-контракты, UI и сборщик                            | dist, bin, styles |
+| Пакет                     | Назначение                                                        | Файлы             |
+| ------------------------- | ----------------------------------------------------------------- | ----------------- |
+| @asmblyr/quorum-contracts | Общие HTTP-контракты и каталоги переводов                         | src, locales      |
+| @asmblyr/quorum-sdk       | HTTP-клиент, fluent-запросы, методы плагинов, отдельный генератор | dist              |
+| @asmblyr/quorum-cli       | asm connect, generate, schema pull/check                          | src               |
+| @asmblyr/quorum-kit       | Плагины, model-контракты, UI и сборщик                            | dist, bin, styles |
 
 Архивы также содержат package metadata, README и MIT-лицензию. Явные списки файлов
 исключают тесты, локальную конфигурацию и промежуточную работу. Используйте тег beta.
@@ -32,9 +32,9 @@ CI запускает эту проверку.
 Для потребителя:
 
 ```sh
-npm install @asmblyr-collaborative/sdk@beta
-npm install --save-dev @asmblyr-collaborative/cli@beta
-npx asm connect --url https://asmblyr.example.test
+npm install @asmblyr/quorum-sdk@beta
+npm install --save-dev @asmblyr/quorum-cli@beta
+npx asm connect --url https://quorum.example.test
 npx asm generate
 npx asm schema check --offline
 ```
@@ -51,13 +51,12 @@ npx asm schema check --offline
 опубликуйте contracts, затем sdk/kit, затем cli с тегом beta. Обновляйте четыре версии
 и lockfile вместе до упаковки. Не публикуйте бету как latest.
 
-Для автоматизации настройте trusted publisher каждого пакета на точный GitHub
-Actions workflow с id-token:write. Механизм npm требует Node 22.14+ и npm 11.5.1+
-и создаёт provenance для поддержанных запусков. Ручной publish-packages.yml
-проверяет и публикует согласованную бету по зависимостям из main; он не запускается
-при push/PR. Настройте доверие к Asmblyr/Collaborative и этому имени workflow для
-всех четырёх пакетов. Настройка доверия registry здесь не подтверждена; доступом
-организации управляет сопровождающий.
+Для автоматизации задайте гранулярный npm-токен организации в GitHub Actions
+секрете `NPM_TOKEN` (с доступом ко всем пакетам `@asmblyr/*`) или настройте
+trusted publisher на каждый пакет для `Asmblyr/quorum` и `publish-packages.yml`.
+С правом `id-token: write` npm добавляет provenance в обоих режимах. Ручной
+`publish-packages.yml` проверяет и публикует согласованную бету по зависимостям
+из `main`; он не запускается при push/PR.
 
 Частично опубликованный выпуск автоматически не откатывается: версии неизменяемы.
 Перед повтором проверьте npm. См. [trusted publishers](https://docs.npmjs.com/trusted-publishers/).

@@ -1,16 +1,16 @@
 "use client";
 
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import type { Collection } from "@/components/items/types";
 import { labelPathOptions } from "./label-path-options";
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export function CollectionDisplayFields({

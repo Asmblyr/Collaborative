@@ -1,8 +1,8 @@
 "use client";
 
 import { SearchPrioritySettings } from "./search-priority-settings";
-import { Label } from "@asmblyr-collaborative/kit/ui/label";
-import { Switch } from "@asmblyr-collaborative/kit/ui/switch";
+import { Label } from "@asmblyr/quorum-kit/ui/label";
+import { Switch } from "@asmblyr/quorum-kit/ui/switch";
 import { useUiCopy } from "@/lib/ui-copy";
 
 export function RelationSearchSettings({
@@ -13,9 +13,9 @@ export function RelationSearchSettings({
   disabled,
   onChange,
 }: {
-  priority: import("@asmblyr-collaborative/contracts").SearchPriority | null;
+  priority: import("@asmblyr/quorum-contracts").SearchPriority | null;
   onPriorityChange: (
-    value: import("@asmblyr-collaborative/contracts").SearchPriority | null,
+    value: import("@asmblyr/quorum-contracts").SearchPriority | null,
   ) => void;
   container?: HTMLElement | null;
   searchable: boolean;

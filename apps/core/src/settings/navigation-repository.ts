@@ -1,4 +1,4 @@
-import type { NavigationSettings } from "@asmblyr-collaborative/contracts";
+import type { NavigationSettings } from "@asmblyr/quorum-contracts";
 import type { Knex } from "knex";
 import { securityEvent } from "../auth/security-events.js";
 import { normalizeStoredNavigationSettings } from "./navigation.js";

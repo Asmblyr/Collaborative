@@ -141,12 +141,12 @@ HTTP API и типизированный TypeScript SDK работают по т
 позволяет собирать собственные расширения.
 
 ```sh
-npm install @asmblyr-collaborative/sdk@beta
-npm install --save-dev @asmblyr-collaborative/cli@beta
+npm install @asmblyr/quorum-sdk@beta
+npm install --save-dev @asmblyr/quorum-cli@beta
 ```
 
 ```ts
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 
 const client = createClient({ baseUrl: "/api" });
 

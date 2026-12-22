@@ -1,4 +1,4 @@
-import type { FieldPresentation } from "@asmblyr-collaborative/contracts";
+import type { FieldPresentation } from "@asmblyr/quorum-contracts";
 import { originalCopy, type UiCopy } from "@/lib/ui-copy-types";
 
 /** Settings drafts are text; only integer-select API values become numbers. */

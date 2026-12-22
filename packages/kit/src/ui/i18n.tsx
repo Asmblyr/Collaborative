@@ -3,11 +3,8 @@
 import { createInstance } from "i18next";
 import { I18nextProvider, useTranslation } from "react-i18next";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import type {
-  TranslationCatalogs,
-  UiLocale,
-} from "@asmblyr-collaborative/contracts";
-import { coreTranslations } from "@asmblyr-collaborative/contracts/translations";
+import type { TranslationCatalogs, UiLocale } from "@asmblyr/quorum-contracts";
+import { coreTranslations } from "@asmblyr/quorum-contracts/translations";
 
 const defaults = { core: coreTranslations };
 const CatalogContext =

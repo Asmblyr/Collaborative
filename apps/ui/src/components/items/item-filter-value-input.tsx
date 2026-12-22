@@ -1,13 +1,13 @@
 "use client";
 
-import { Input } from "@asmblyr-collaborative/kit/ui/input";
+import { Input } from "@asmblyr/quorum-kit/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@asmblyr-collaborative/kit/ui/select";
+} from "@asmblyr/quorum-kit/ui/select";
 import type { FilterField } from "./item-filter-options";
 import { useUiCopy } from "@/lib/ui-copy";
 import { originalCopy, type UiCopy } from "@/lib/ui-copy-types";

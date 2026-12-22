@@ -6,8 +6,8 @@ import type {
   AssistantActivity,
   AssistantProgress as Progress,
   AssistantTurnSummary,
-} from "@asmblyr-collaborative/contracts";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+} from "@asmblyr/quorum-contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { useUiCopy } from "@/lib/ui-copy";
 import { AssistantUsageSummary } from "./assistant-usage-summary";
 import { AssistantMessageContent } from "./assistant-message-content";

@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import type { Knex } from "knex";
-import type { SchemaResult } from "@asmblyr-collaborative/contracts";
+import type { SchemaResult } from "@asmblyr/quorum-contracts";
 import { loadPrincipalAccess } from "../permissions/access.js";
 import { authenticateSchemaPrincipal } from "../auth/cli/service.js";
 import { findCollectionSettings } from "../collections/settings-repository.js";

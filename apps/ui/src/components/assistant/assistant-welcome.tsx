@@ -9,7 +9,7 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   Card,
   CardContent,
@@ -17,8 +17,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@asmblyr-collaborative/kit/ui/card";
-import type { AssistantSkillSummary } from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-kit/ui/card";
+import type { AssistantSkillSummary } from "@asmblyr/quorum-contracts";
 import { useUiCopy } from "@/lib/ui-copy";
 import type { PageContext } from "./assistant-context-types";
 import { AssistantConnections } from "./assistant-connections";

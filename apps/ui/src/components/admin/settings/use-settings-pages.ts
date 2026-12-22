@@ -1,7 +1,7 @@
 "use client";
 
-import type { SettingsSection } from "@asmblyr-collaborative/contracts";
-import { useTranslations } from "@asmblyr-collaborative/kit/ui/i18n";
+import type { SettingsSection } from "@asmblyr/quorum-contracts";
+import { useTranslations } from "@asmblyr/quorum-kit/ui/i18n";
 import { useUiCopy } from "@/lib/ui-copy";
 import { settingsPages } from "./sections";
 

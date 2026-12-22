@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   AdaptiveCardValidationError,
   validateAdaptiveCard,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 
 test("validateAdaptiveCard accepts a rich safe v1.5 card with inputs and actions", () => {
   const card = validateAdaptiveCard({

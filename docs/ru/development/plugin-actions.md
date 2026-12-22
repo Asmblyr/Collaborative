@@ -17,7 +17,7 @@ import {
   defineHandler,
   defineModelAnnotation,
   defineModelContext,
-} from "@asmblyr-collaborative/kit";
+} from "@asmblyr/quorum-kit";
 import type { CalculationInput } from "../../../shared/calculation.ts";
 
 const annotate = defineModelAnnotation({
@@ -107,7 +107,7 @@ Core проверяет вход до handler и выход после него.
 сгенерированной JSON Schema. Generic сам по себе не выполняет валидацию без Core.
 
 Форма импортирует JSON и использует `useAction<Input, Output>(model, props, options)`
-из `@asmblyr-collaborative/kit/ui/use-action`. `modelField` из `@asmblyr-collaborative/kit/model` возвращает
+из `@asmblyr/quorum-kit/ui/use-action`. `modelField` из `@asmblyr/quorum-kit/model` возвращает
 подпись/описание поля. В tsconfig нужен `resolveJsonModule: true`. Браузер не
 импортирует серверный handler или корневой Kit. Для начальной генерации —
 `pnpm build:plugins`; `pnpm dev` уже выполняет её перед запуском UI.

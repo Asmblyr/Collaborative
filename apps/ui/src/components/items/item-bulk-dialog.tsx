@@ -2,8 +2,8 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { EditorDialog } from "@/components/ui/editor-dialog";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { Checkbox } from "@asmblyr-collaborative/kit/ui/checkbox";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { Checkbox } from "@asmblyr/quorum-kit/ui/checkbox";
 import { ItemFieldInput } from "./item-field-input";
 import { payloadValue } from "./item-input-values";
 import type { Collection, ItemValue } from "./types";

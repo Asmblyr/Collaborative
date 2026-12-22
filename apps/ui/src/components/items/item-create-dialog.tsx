@@ -2,8 +2,8 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
-import { relationFilterDependencies } from "@asmblyr-collaborative/contracts";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
+import { relationFilterDependencies } from "@asmblyr/quorum-contracts";
 import { RelationPicker } from "./relation-picker";
 import { EditorDialog } from "@/components/ui/editor-dialog";
 import { ItemForm } from "./item-form";

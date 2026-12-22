@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { columnWidthLimits } from "@asmblyr-collaborative/contracts";
+import { columnWidthLimits } from "@asmblyr/quorum-contracts";
 import { useUiCopy } from "@/lib/ui-copy";
 import { beginColumnResize, clampColumnWidth } from "./column-width";
 

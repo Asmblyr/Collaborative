@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Download, X } from "lucide-react";
-import { Button } from "@asmblyr-collaborative/kit/ui/button";
+import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { apiRequest } from "@/lib/api-request";
 import { arrayDraft } from "@/components/items/item-input-values";
 import { FilePicker } from "./file-picker";

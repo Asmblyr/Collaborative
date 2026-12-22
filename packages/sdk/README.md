@@ -1,4 +1,4 @@
-# @asmblyr-collaborative/sdk
+# @asmblyr/quorum-sdk
 
 <!-- languages -->
 
@@ -6,7 +6,7 @@
 
 <!-- /languages -->
 
-Typed Collaborative HTTP client for browsers and Node.js 22+. Every operation calls the main API. Runtime dependencies do not include H3, Knex, PostgreSQL, the TypeScript compiler, or a plugin loader. Use the separate @asmblyr-collaborative/kit to develop extensions.
+Typed Collaborative HTTP client for browsers and Node.js 22+. Every operation calls the main API. Runtime dependencies do not include H3, Knex, PostgreSQL, the TypeScript compiler, or a plugin loader. Use the separate @asmblyr/quorum-kit to develop extensions.
 
 `client.extensions` reads the trusted extension registry with `list`, `get`, `versions`, `dependencies`, `permissions`, `health`, and `history`. `enable` and `disable` change desired activation and return `restartRequired`; Core must restart before server code is loaded or unloaded. The methods require a human `plugins` settings grant (`read` for inspection, `update` for changes). Package installation and updates remain deployment operations.
 
@@ -44,12 +44,12 @@ Personal notifications use `client.notifications.list(options)`, `.read(id)`, `.
 Install prereleases with the beta tag:
 
 ```sh
-npm install @asmblyr-collaborative/sdk@beta
-npm install --save-dev @asmblyr-collaborative/cli@beta
+npm install @asmblyr/quorum-sdk@beta
+npm install --save-dev @asmblyr/quorum-cli@beta
 ```
 
 ```ts
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 
 // Browser sessions remain in HttpOnly cookies.
 const client = createClient({ baseUrl: "/api" });
@@ -218,14 +218,14 @@ Write a schema manually or obtain it with asm connect; see [generated types and 
 
 Manual schemas type create/update and root commit values as Partial&lt;Schema[collection]&gt;, checking names, types, and nullability. Core metadata still checks required create fields, defaults, immutable keys, and system fields. Generated schemas separately model read/create/update with required fields and available actions. Nested drafts still use the JSON contract without inferred related-collection types.
 
-CurrentUser and record/page/filter/error contracts are re-exported from @asmblyr-collaborative/contracts, also used by Core. Database rows, password hashes, and internal models are not public SDK types.
+CurrentUser and record/page/filter/error contracts are re-exported from @asmblyr/quorum-contracts, also used by Core. Database rows, password hashes, and internal models are not public SDK types.
 
 <a id="ошибки-и-отмена"></a>
 
 ## Errors and cancellation
 
 ```ts
-import { ApiError } from "@asmblyr-collaborative/sdk";
+import { ApiError } from "@asmblyr/quorum-sdk";
 
 try {
   await client.items.get("articles", 4, undefined, {
@@ -257,9 +257,9 @@ Custom fetch, headers, and credentials are supported. Credentials defaults to sa
 Run pnpm packages:check to verify tarball installation outside the workspace. After publishing, pnpm packages:check --registry verifies the same version from npm without local aliases.
 
 ```sh
-pnpm --filter @asmblyr-collaborative/sdk build
-pnpm --filter @asmblyr-collaborative/sdk typecheck
-pnpm --filter @asmblyr-collaborative/sdk test
+pnpm --filter @asmblyr/quorum-sdk build
+pnpm --filter @asmblyr/quorum-sdk typecheck
+pnpm --filter @asmblyr/quorum-sdk test
 node scripts/test.mjs core-sdk
 ```
 
@@ -299,14 +299,14 @@ contracts. Defaults, records, secret values and policy conditions are excluded.
 Browser approval grants only temporary schema access; runtime requests require a
 separate API credential or session. The generated file exports ordinary TS types
 and a small browser-safe descriptor. No custom compiler or consumer bundler plugin
-is needed. The Node-only generator is isolated in @asmblyr-collaborative/sdk/schema.
+is needed. The Node-only generator is isolated in @asmblyr/quorum-sdk/schema.
 
 JSON fields configured with `interface: "tags"` export as freeform `string[]`
 (or `string[] | null` when nullable), without a closed enum. After changing a field
 to tags, run `asm schema pull` and `asm generate` to update its generated types.
 
 ```ts
-import { createClient } from "@asmblyr-collaborative/sdk";
+import { createClient } from "@asmblyr/quorum-sdk";
 import { schema } from "./asmblyr.schema.js";
 
 const client = createClient({ baseUrl: "/api", schema });

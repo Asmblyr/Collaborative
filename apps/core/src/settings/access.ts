@@ -3,7 +3,7 @@ import {
   settingsSections,
   type SettingsSection,
   type SettingsAccess,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { authenticatePrincipal } from "../auth/principal.js";
 import { AccessDeniedError } from "../permissions/access.js";
 import { delegatedPolicyIds } from "../policies/delegation-repository.js";

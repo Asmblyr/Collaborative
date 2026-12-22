@@ -3,7 +3,7 @@ import { grantFor, type Access } from "../permissions/access.js";
 import {
   relationFilterDependencies,
   type RelationChoiceFilter,
-} from "@asmblyr-collaborative/contracts";
+} from "@asmblyr/quorum-contracts";
 import { canReadLabelPath } from "./label-paths.js";
 
 /** Do not expose private field names or condition operands through catalog metadata. */

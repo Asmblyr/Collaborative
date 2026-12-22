@@ -8,7 +8,7 @@ import {
   coreTranslations,
   pluralizeCopy,
   translateCopy,
-} from "@asmblyr-collaborative/contracts/translations";
+} from "@asmblyr/quorum-contracts/translations";
 import {
   formatExactNumber,
   formattedValue,

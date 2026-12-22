@@ -10,7 +10,7 @@ export interface QueryDefaults {
   filter: string;
   sort: string;
   direction: "asc" | "desc";
-  order?: import("@asmblyr-collaborative/contracts").ItemOrder;
+  order?: import("@asmblyr/quorum-contracts").ItemOrder;
 }
 
 interface FilterQuery {
@@ -24,7 +24,7 @@ interface SearchQuery extends FilterQuery {
   limit: string;
   sort: string;
   direction: "asc" | "desc";
-  order?: import("@asmblyr-collaborative/contracts").ItemOrder;
+  order?: import("@asmblyr/quorum-contracts").ItemOrder;
 }
 
 export type DataToolInput =
