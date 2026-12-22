@@ -1,9 +1,9 @@
 apiVersion: v2
 name: collaborative
-description: Asmblyr Collaborative Core and UI with external PostgreSQL and S3
+description: Quorum (by Asmblyr) Core and UI with external PostgreSQL and S3
 type: application
 version: 0.1.0
 appVersion: "0.0.0"
-home: https://github.com/Asmblyr/Collaborative
+home: https://quorum.asmblyr.io
 sources:
-  - https://github.com/Asmblyr/Collaborative
+  - https://github.com/Asmblyr/quorum

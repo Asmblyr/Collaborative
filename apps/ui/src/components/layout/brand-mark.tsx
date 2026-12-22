@@ -1,0 +1,50 @@
+export function BrandMark({ className = "size-5" }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 48 48"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect
+        x="6"
+        y="6"
+        width="15"
+        height="15"
+        rx="4"
+        className="fill-foreground"
+      />
+      <rect
+        x="25"
+        y="6"
+        width="15"
+        height="15"
+        rx="4"
+        className="fill-foreground/30"
+      />
+      <rect
+        x="6"
+        y="25"
+        width="15"
+        height="15"
+        rx="4"
+        className="fill-foreground/30"
+      />
+      <rect
+        x="25"
+        y="25"
+        width="15"
+        height="15"
+        rx="4"
+        className="fill-primary"
+      />
+      <path
+        d="M36 36L43 43"
+        className="stroke-emerald-500"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

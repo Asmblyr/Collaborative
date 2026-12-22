@@ -457,7 +457,7 @@ Model handler с `connection: "google"` в `defineModelAnnotation` виден а
 
 Собранные defineModelContext handlers содержат JSON-схемы входа/выхода.
 Core экспортирует доступные методы через GET /schema по их AccessGate и исходному
-HTTP-адресу. SDK создаёт client.plugins.namespace[methodId](https://github.com/Asmblyr/Collaborative/blob/main/packages/kit/input) с выведенным
+HTTP-адресу. SDK создаёт client.plugins.namespace[methodId](https://github.com/Asmblyr/quorum/blob/main/packages/kit/input) с выведенным
 результатом. ID соединяет сегменты пути дефисами; дополнительный реестр не нужен.
 
 Контракт описывает ограниченное JSON-подмножество Kit. Он не выдаёт права данных

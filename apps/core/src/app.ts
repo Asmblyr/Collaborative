@@ -152,7 +152,7 @@ export function createApp({
   passkeys = {
     rpId: "localhost",
     origin: "http://localhost:3000",
-    rpName: "Asmblyr",
+    rpName: "Quorum",
   },
   pushTransport,
   notificationWorkerIntervalMs,

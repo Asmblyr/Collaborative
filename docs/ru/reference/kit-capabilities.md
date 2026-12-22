@@ -71,7 +71,7 @@ Core сверяет все включённые пакеты до импорта
 | `plugins.invoke`     | Внутрипроцессный вызов `POST`-маршрута другого плагина через `context.plugins.invoke(namespace, path, input)` под тем же `Access` вызывающего с проверенным `callerPlugin` и лимитом глубины рекурсии (не выдаётся в транзакционные хуки).                                                 |
 
 Для обсуждений и процессов добавьте `notifications` одновременно в manifest пакета и
-разрешения проекта. См. [обсуждения и уведомления](https://github.com/Asmblyr/Collaborative/blob/main/docs/ru/features/notifications.md).
+разрешения проекта. См. [обсуждения и уведомления](https://github.com/Asmblyr/quorum/blob/main/docs/ru/features/notifications.md).
 `context.notifications.publish(...)` вызывается внутри `context.withRecord` или
 транзакционного хука рядом с записью в storage и должна быть awaited. `eventId`
 устраняет повторную доставку в пределах сохранённого inbox; `preview` — обычный

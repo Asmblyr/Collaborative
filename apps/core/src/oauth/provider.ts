@@ -21,7 +21,7 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
     .checks.add(
       new interactionPolicy.Check(
         "asmblyr_session",
-        "Sign in with your current Asmblyr account",
+        "Sign in with your current Quorum account",
         "login_required",
         (ctx) => !ctx.oidc.result?.login,
       ),

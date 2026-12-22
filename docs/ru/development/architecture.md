@@ -95,4 +95,4 @@ Workspace группирует видимые коллекции, но не из
 Произвольные плагины исполняются как доверенный код; песочницы нет.
 
 Рекомендации по изменениям — в
-[CONTRIBUTING.md](https://github.com/Asmblyr/Collaborative/blob/main/CONTRIBUTING.ru.md).
+[CONTRIBUTING.md](https://github.com/Asmblyr/quorum/blob/main/CONTRIBUTING.ru.md).

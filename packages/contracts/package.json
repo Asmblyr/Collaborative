@@ -13,18 +13,18 @@
     }
   },
   "license": "MIT",
-  "description": "Shared wire contracts for Asmblyr",
+  "description": "Shared wire contracts for Quorum (by Asmblyr)",
   "files": [
     "src",
     "locales"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/Asmblyr/Collaborative.git",
+    "url": "https://github.com/Asmblyr/quorum.git",
     "directory": "packages/contracts"
   },
   "bugs": {
-    "url": "https://github.com/Asmblyr/Collaborative/issues"
+    "url": "https://github.com/Asmblyr/quorum/issues"
   },
   "publishConfig": {
     "access": "public"

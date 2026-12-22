@@ -6,156 +6,180 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/collaborative-logo-dark.svg">
-    <img src="docs/assets/brand/collaborative-logo-light.svg" alt="Collaborative" width="680">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/quorum-logo-dark.svg">
+    <img src="docs/assets/brand/quorum-logo-light.svg" alt="Quorum by Asmblyr" width="380">
   </picture>
 </p>
 
 <p align="center">
-  <strong>Your team's data, in one shared workspace.</strong><br>
-  Organize records, build forms, and work together — on your own infrastructure.
+  <strong>Self-hosted Airtable alternative on PostgreSQL — built by Asmblyr.</strong><br>
+  Real-time collaboration with field-level locks, granular RBAC, built-in OIDC IdP, and an AI assistant with MCP.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Asmblyr/Collaborative/actions/workflows/verify.yml"><img src="https://github.com/Asmblyr/Collaborative/actions/workflows/verify.yml/badge.svg?branch=main" alt="Build and checks"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-88bfaa?labelColor=1b2930" alt="MIT license"></a>
-  <a href="https://github.com/Asmblyr/Collaborative/releases"><img src="https://img.shields.io/badge/status-early%20beta-dc927c?labelColor=1b2930" alt="Early beta"></a>
+  <a href="https://github.com/Asmblyr/quorum/actions/workflows/verify.yml"><img src="https://github.com/Asmblyr/quorum/actions/workflows/verify.yml/badge.svg?branch=main" alt="Build and checks"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2447F9?labelColor=0D0E12" alt="MIT license"></a>
+  <a href="https://github.com/Asmblyr/quorum/releases"><img src="https://img.shields.io/badge/status-early%20beta-0E9F6E?labelColor=0D0E12" alt="Early beta"></a>
+  <a href="deploy/README.md"><img src="https://img.shields.io/badge/PostgreSQL-17%2B-5B7CFF?labelColor=0D0E12" alt="PostgreSQL 17+"></a>
 </p>
 
 <p align="center">
-  <a href="#what-you-can-build">Use cases</a> ·
-  <a href="#a-workspace-that-fits-your-team">Explore the product</a> ·
-  <a href="#quick-start">Get started</a> ·
-  <a href="docs/index.md">Documentation</a>
+  <a href="#why-quorum">Why Quorum</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#how-quorum-compares">Comparison</a> ·
+  <a href="docs/index.md">Documentation</a> ·
+  <a href="https://github.com/Asmblyr/quorum/discussions">Discussions</a>
 </p>
 
-Collaborative is an open-source workspace for teams that manage structured data
-together. Create collections for your work, connect them with relationships, and
-give people tables and forms they can use every day. Keep discussions next to the
-records and decide who can see or change each part of the data.
+Quorum is an open-source workspace for teams managing structured data together on
+their own PostgreSQL infrastructure. Model collections, relationships, tables,
+and forms; collaborate on the same records live without overwriting teammates;
+control access down to individual rows and fields; and connect AI assistants
+through the exact same permission model.
 
-Your data lives in PostgreSQL on infrastructure you control. The interface is
-available in English and Russian.
+The interface and documentation are natively maintained in **English** and **Russian**.
 
-![A shared request table in Collaborative with sample records, statuses, filters, and view controls](docs/assets/screenshots/requests-table.en.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/requests-table-dark.en.png">
+    <img src="docs/assets/screenshots/requests-table-light.en.png" alt="A shared requests workspace in Quorum with statuses, related customers, live presence, filters, and saved views">
+  </picture>
+</p>
 
-_A request collection with fictional demo data._
+<p align="center"><em>A shared request queue in Quorum (Cobalt theme, fictional demo data).</em></p>
+
+## Why Quorum
+
+- **Live presence & field-level locks** — See who has a record open and which exact
+  field they are editing in real time. Saved changes stream into open tables and
+  cards; if two edits collide, resolve the conflict while keeping your local draft.
+- **Built-in AI assistant & external MCP under caller RBAC** — Connect any
+  OpenAI-compatible model or an external MCP client (Claude, Cursor, Antigravity).
+  Both the in-app assistant and MCP share the exact same data tools and enforce
+  the signed-in user's permissions.
+- **Granular collection, row & field RBAC** — Reusable policies decide who can
+  read or edit each collection, row condition, or individual field consistently
+  across the UI, HTTP API, TypeScript SDK, and AI tools.
+- **Passkeys, SSO & built-in OIDC Identity Provider** — Sign in with passwords,
+  passkeys, or external SSO, and use Quorum itself as an OIDC provider with PKCE,
+  rotating refresh tokens, and group claims.
+- **Structured tables, relations & forms** — Save personal or shared views, build
+  conditional multi-section forms, attach files via S3, follow discussions next to
+  records, and inspect full field-level change history.
+- **Typed SDK, CLI & Plugin Kit** — Generate strict TypeScript types from your
+  live schema (`asm generate`) and extend Quorum with custom pages, field editors,
+  record panels, and H3 v2 server routes.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/request-record-dark.en.png">
+    <img src="docs/assets/screenshots/request-record-light.en.png" alt="A Quorum record card opened beside the table showing a live field lock, editable form fields, History and Discussion tabs">
+  </picture>
+</p>
+
+<p align="center"><em>Side-by-side record card with real-time presence, field-level editing lock, change history, and discussions.</em></p>
 
 ## What you can build
 
-Use your own collections and fields to model the way your team works:
-
 | Scenario             | A workspace for                                                          |
 | -------------------- | ------------------------------------------------------------------------ |
-| Requests and intake  | A shared queue with statuses, related customers, attachments, and notes. |
-| Catalogs and content | Structured records, descriptions, tags, images, and related entries.     |
-| Internal directories | Departments, contacts, resources, and the relationships between them.    |
+| Requests and intake  | Shared queues with statuses, linked customers, SLAs, attachments, notes. |
+| Catalogs and content | Structured entries, descriptions, tags, files, and related collections.  |
+| Internal operations  | Directories, resources, approvals, and policies with field-level access. |
 
-These are examples of what you can configure, rather than preinstalled templates.
-
-## A workspace that fits your team
-
-### Make the table yours
-
-Choose columns, adjust widths, sort records, and combine filters to find the
-right work. Your column settings, sorting, filters, and page size are saved
-automatically for each collection. Save named views for yourself or share them
-with the team.
-
-Group collections into workspaces and share a link to the right workspace or
-record. Colleagues still see only the data their permissions allow.
-
-### Give each record a useful form
-
-Arrange fields into sections and tabs. Use choices, dates, tags, rich text, files,
-and related records to capture the information your team needs. Show relevant
-fields and choices based on other values in the form. Open a record beside the
-table, follow its relationships, and review its change history. Save the record
-and staged changes to related records together.
-
-<details>
-<summary>See a record card</summary>
-
-<p align="center">
-  <img src="docs/assets/screenshots/request-record.en.png" alt="A demo request card with editable fields, History and Discussion tabs, and save actions" width="560">
-</p>
-
-</details>
-
-### Work on the same data together
-
-See who has a record open and which fields they are editing. Saved changes
-update open tables and cards. If someone changes a field you are editing,
-review the conflict while keeping your local draft.
-
-Discuss a record in its **Discussion** tab. Follow the conversation and receive
-in-app notifications when others reply.
-
-### Give people the right access
-
-Control which collections, records, and fields each person can read or change.
-Reuse policies across your team, invite colleagues, and support passwords,
-passkeys, or external sign-in. Administrators configure the workspace; team
-members work within their granted access.
-
-## Bring an assistant into the workspace
-
-The optional assistant can help find records, build filters, answer questions
-about accessible data, and create or update records when you ask it to. It uses
-your account's permissions and the collections enabled for its tools.
-Enable it by connecting an OpenAI-compatible model provider.
-
-Prefer an external AI client? Connect it through **MCP**, sign in with your
-Collaborative account, and choose read-only or read-and-write access. Available
-collections follow your current account rights and the installation's MCP
-settings. The website assistant and external MCP share the same data tools and
-permission checks. Find the MCP server address in **Settings → Applications**.
-
-[Assistant guide](docs/features/assistant.md) ·
-[External MCP](docs/features/external-mcp.md)
+These are examples of schemas you can model in Quorum rather than fixed templates.
 
 ## Quick start
 
-**Collaborative is in early beta.** Each installation is intended for one team.
-Check the [feature map and current limits](docs/guide/features.md) before adopting
-it for your work. Workspaces organize collections; they do not provide tenant
-isolation. Collections are modeled in Collaborative; arbitrary existing
-PostgreSQL tables are not automatically imported.
+> **Early beta:** Each installation is intended for one team. Review the
+> [feature map and current limits](docs/guide/features.md) before adopting Quorum
+> in production. Workspaces organize collections and do not provide tenant
+> isolation; collections are modeled inside Quorum rather than auto-imported from
+> arbitrary existing tables.
 
-Choose how you want to start:
+### Docker Compose
 
-- **Run the product:** [Docker Compose](deploy/README.md#docker-compose) or
-  [Kubernetes with Helm](deploy/README.md#kubernetes-and-helm).
-- **Run from source:** [local setup](docs/guide/getting-started.md), including
-  configuration and creating your first administrator.
-- **Explore the guides:** [collections and records](docs/features/data.md),
-  [workspaces and views](docs/features/workspaces.md), and
-  [team permissions](docs/features/access.md).
+Prepare an external PostgreSQL 17+ database and S3-compatible bucket, copy
+`deploy/env.example` to a private file outside the repository, and launch
+matching Core and UI containers:
 
-## Connect your tools and extend the product
+```sh
+cp deploy/env.example /private/quorum.env
+# Set DATABASE_URL, ASMBLYR_SETUP_TOKEN (32+ chars), AUTH_UI_URL, and SECRETS_LOCAL_KEY
 
-Use the HTTP API and TypeScript SDK with the same data and access rules as the
-interface. The CLI generates types from your installation's schema. Plugins can
-add pages, field editors, record panels, and server behavior.
+export ASMBLYR_CORE_IMAGE=ghcr.io/asmblyr/collaborative-core:edge
+export ASMBLYR_UI_IMAGE=ghcr.io/asmblyr/collaborative-ui:edge
+export ASMBLYR_ENV_FILE=/private/quorum.env
+docker compose -f deploy/compose.yaml up -d --wait
+```
 
-Personal Google Drive and Sheets connections are also available for supported
-assistant actions. Server plugins run as trusted code and are installed with
-the application.
+Open `http://localhost:3000/setup` to create the first administrator. For pinned
+release digests and **Kubernetes / Helm** (`oci://ghcr.io/asmblyr/charts/collaborative`),
+see the [deployment guide](deploy/README.md).
 
-[HTTP API](docs/reference/http.md) ·
-[SDK](docs/reference/sdk-guide.md) ·
-[CLI](docs/reference/cli-guide.md) ·
-[Build a plugin](docs/development/first-extension.md) ·
-[Architecture](docs/development/architecture.md)
+### Run from source
+
+Follow [local setup](docs/guide/getting-started.md) to run PostgreSQL, Core, and
+the Next.js UI locally.
+
+## How Quorum compares
+
+| Capability                                | Quorum        | Airtable      | NocoDB    | Baserow   | Directus  |
+| ----------------------------------------- | ------------- | ------------- | --------- | --------- | --------- |
+| Self-hosted & MIT licensed                | **Yes (MIT)** | No (Cloud)    | AGPL / EE | MIT + EE  | BSL 1.1   |
+| Real-time field locks & conflict recovery | **Built-in**  | Presence only | Limited   | Presence  | No        |
+| AI Assistant + MCP with caller RBAC       | **Built-in**  | Paid add-on   | Partial   | Paid tier | Beta      |
+| Field- & row-level permissions            | **Included**  | Enterprise    | Paid tier | Paid tier | Included  |
+| Built-in OIDC Identity Provider           | **Included**  | No            | No        | No        | No        |
+| Native English & Russian UI + docs        | **Included**  | EN only       | Community | Community | Community |
+
+## Connect your tools and extend Quorum
+
+Use the HTTP API and typed TypeScript SDK under the exact same access policies as
+the UI, generate types with the CLI, or build extensions with Plugin Kit.
+
+```sh
+npm install @asmblyr-collaborative/sdk@beta
+npm install --save-dev @asmblyr-collaborative/cli@beta
+```
+
+```ts
+import { createClient } from "@asmblyr-collaborative/sdk";
+
+const client = createClient({ baseUrl: "/api" });
+
+const { data } = await client.items.list("requests", {
+  fields: ["id", "code", "title", "priority", "status"],
+  sort: "updated_at",
+  direction: "desc",
+  limit: 20,
+});
+```
+
+Explore the guides:
+
+- **Product:** [Collections & records](docs/features/data.md) ·
+  [Workspaces & views](docs/features/workspaces.md) ·
+  [Access & RBAC](docs/features/access.md) ·
+  [Live collaboration](docs/features/realtime.md) ·
+  [AI Assistant](docs/features/assistant.md) ·
+  [External MCP](docs/features/external-mcp.md)
+- **Developers:** [HTTP API](docs/reference/http.md) ·
+  [SDK](docs/reference/sdk-guide.md) ·
+  [CLI](docs/reference/cli-guide.md) ·
+  [Build a plugin](docs/development/first-extension.md) ·
+  [Architecture](docs/development/architecture.md)
 
 ## Get involved
 
-Share bugs, questions, and ideas in [GitHub Issues](https://github.com/Asmblyr/Collaborative/issues).
-For code contributions, see the [contribution guide](CONTRIBUTING.md).
-Report vulnerabilities privately using the [security policy](SECURITY.md).
+- Questions, ideas, and show-and-tell: [GitHub Discussions](https://github.com/Asmblyr/quorum/discussions)
+- Bugs and feature requests: [GitHub Issues](https://github.com/Asmblyr/quorum/issues)
+- Contributing code: [Contribution guide](CONTRIBUTING.md)
+- Security vulnerabilities: [Security policy](SECURITY.md)
 
 ## License
 
-[MIT](LICENSE). Third-party dependencies retain their own licenses. The optional
-local S3 service uses MinIO under AGPL. The wordmark uses Geist under
+Built by **Asmblyr**. Released under the [MIT License](LICENSE). Third-party
+dependencies retain their own licenses. The optional local S3 service uses MinIO
+under AGPL. The wordmark uses Geist under
 [SIL OFL 1.1](apps/ui/src/app/fonts/OFL.txt).

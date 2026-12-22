@@ -56,5 +56,5 @@ tests, and documentation; the full suite can take time. Generated reference
 updates are explained in the [documentation workflow](./documentation.md).
 
 Before opening a pull request, read
-[CONTRIBUTING.md](https://github.com/Asmblyr/Collaborative/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/Asmblyr/quorum/blob/main/CONTRIBUTING.md).
 See [operations](./operations.md) for health/readiness checks, logs, and backups.

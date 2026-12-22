@@ -7,9 +7,9 @@ export function swaggerPage(locale) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Collaborative HTTP API</title>
+    <title>Quorum HTTP API</title>
     <link rel="stylesheet" href="${assets}swagger-ui.css" />
-    <style>body { margin: 0; } nav { padding: 16px 24px; font: 14px system-ui; background: #fafafa; border-bottom: 1px solid #ddd; } nav a { margin-right: 20px; color: #1b2930; }</style>
+    <style>body { margin: 0; } nav { padding: 16px 24px; font: 14px system-ui; background: #f5f7fc; border-bottom: 1px solid #d9dfee; } nav a { margin-right: 20px; color: #2447f9; }</style>
   </head>
   <body>
     <nav aria-label="${ru ? "Навигация" : "Navigation"}">

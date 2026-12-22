@@ -30,7 +30,7 @@ export function SystemSettingsWorkspace({
               {copy("AI-ассистент")}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              {copy("Поведение помощника и использование моделей в Asmblyr.")}
+              {copy("Поведение помощника и использование моделей в Quorum.")}
             </p>
           </div>
           <Badge

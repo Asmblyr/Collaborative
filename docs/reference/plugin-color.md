@@ -15,7 +15,7 @@ Each field stores its own palette of 1–24 #RRGGBB colors. Clearing, required v
 
 `plugin.ts` is the empty server contract. Ui/index.ts registers color:picker; editor, display, settings, and option parsing live in separate small files. There are no Core/UI imports.
 
-Build: pnpm --filter @asmblyr-collaborative/plugin-color build. It is disabled by default; see [example setup](https://github.com/Asmblyr/Collaborative/blob/main/examples/plugins/README.md). Restart Core/UI after changing packages. Disabling falls back to ordinary text.
+Build: pnpm --filter @asmblyr-collaborative/plugin-color build. It is disabled by default; see [example setup](https://github.com/Asmblyr/quorum/blob/main/examples/plugins/README.md). Restart Core/UI after changing packages. Disabling falls back to ordinary text.
 
 Palette settings constrain UI only, not HTTP API. The server applies normal text-field permissions/constraints.
 

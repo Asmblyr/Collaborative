@@ -6,7 +6,7 @@
 
 <!-- /languages -->
 
-Report bugs and proposals in [GitHub Issues](https://github.com/Asmblyr/Collaborative/issues). Create a branch and pull request for code changes. Discuss substantial architecture, data-model, or public-contract changes in an issue first.
+Report bugs and proposals in [GitHub Issues](https://github.com/Asmblyr/quorum/issues) or [Discussions](https://github.com/Asmblyr/quorum/discussions). Create a branch and pull request for code changes. Discuss substantial architecture, data-model, or public-contract changes in an issue first.
 
 ## Setup
 

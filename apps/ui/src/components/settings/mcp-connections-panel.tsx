@@ -82,7 +82,7 @@ export function McpConnectionsPanel() {
         <h2 className="font-semibold">{copy("Внешние ассистенты · MCP")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {copy(
-            "Добавьте этот адрес в MCP-клиент и войдите через Collaborative. Выберите только режим доступа: чтение или чтение и запись.",
+            "Добавьте этот адрес в MCP-клиент и войдите через Quorum. Выберите только режим доступа: чтение или чтение и запись.",
           )}
         </p>
       </div>

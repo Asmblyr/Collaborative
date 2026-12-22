@@ -281,7 +281,7 @@ export function AssistantChat({
                           }
                         >
                           <MessageHeader>
-                            {message.role === "user" ? copy("Вы") : "Asmblyr"}
+                            {message.role === "user" ? copy("Вы") : "Quorum"}
                           </MessageHeader>
                           {message.contextLabel && (
                             <p className="text-[10px] text-muted-foreground">

@@ -1,10 +1,11 @@
-# Collaborative
+# Quorum
 
-An open-source workspace for PostgreSQL data. The admin interface brings together
-collection schemas, record editors, team permissions, files, and integrations.
+An open-source self-hosted Airtable alternative on PostgreSQL by Asmblyr. The
+workspace brings together collection schemas, record editors, live collaboration,
+granular team permissions, files, AI assistant with MCP, and plugins.
 The project is in early beta; each team runs its own installation.
 
-[GitHub](https://github.com/Asmblyr/Collaborative) · [Releases](https://github.com/Asmblyr/Collaborative/releases)
+[GitHub](https://github.com/Asmblyr/quorum) · [Releases](https://github.com/Asmblyr/quorum/releases) · [Discussions](https://github.com/Asmblyr/quorum/discussions)
 
 <a id="начать"></a>
 
@@ -24,7 +25,7 @@ The guides cover [data](./features/data.md), [permissions](./features/access.md)
 [users](./features/identity.md), [files](./features/files.md),
 [settings](./features/settings.md), [workspaces](./features/workspaces.md),
 [monitoring](./features/monitoring.md), [integrations](./features/integrations.md),
-[the assistant](./features/assistant.md), [external MCP](./features/external-mcp.md), [external MCP](./features/external-mcp.md), [external MCP](./features/external-mcp.md),
+[the assistant](./features/assistant.md), [external MCP](./features/external-mcp.md),
 [discussions and notifications](./features/notifications.md),
 [localization](./features/localization.md), and [plugins](./features/plugins.md).
 Each describes the current contract and its limits.
@@ -47,7 +48,7 @@ field locks, and transport limits.
 
 - [Local development and checks](./development/local-development.md)
 - [Architecture](./development/architecture.md)
-- [Collaborative Live architecture](./architecture/realtime.md)
+- [Quorum Live architecture](./architecture/realtime.md)
 - [Extension registry architecture](./architecture/extension-registry.md)
 - [Your first plugin](./development/first-extension.md)
 - [Assistant architecture and model context](./development/assistant-architecture.md)
@@ -56,7 +57,7 @@ field locks, and transport limits.
 - [Operations and recovery](./development/operations.md)
 - [Security boundaries](./security/overview.md)
 - [Branding and public assets](./assets/brand/README.md)
-- [Contributing](https://github.com/Asmblyr/Collaborative/blob/main/CONTRIBUTING.md)
+- [Contributing](https://github.com/Asmblyr/quorum/blob/main/CONTRIBUTING.md)
 
 The site is available in English and Russian. English is the default; the language
 menu opens the corresponding page in the other language. SDK and Kit guides are

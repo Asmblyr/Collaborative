@@ -98,7 +98,7 @@ for (const route of routes) {
 const spec = {
   openapi: "3.1.0",
   info: {
-    title: "Collaborative Core HTTP API",
+    title: "Quorum Core HTTP API",
     version: "0.0.0",
     description:
       "Все статические маршруты Core и их требования доступа. Часть операций имеет только route-only описание; спецификация не является полной схемой для генерации клиента. OAuth protocol и динамические маршруты плагинов описаны отдельно.",
@@ -159,15 +159,13 @@ for (const locale of ["en", "ru"]) {
 }
 await generateGuides(output);
 await output(
-  "docs/public/assets/brand/collaborative-symbol-dark.svg",
+  "docs/public/assets/brand/quorum-symbol-dark.svg",
   (
     await readFile(
-      path.join(root, "docs/assets/brand/collaborative-symbol.svg"),
+      path.join(root, "docs/assets/brand/quorum-symbol-dark.svg"),
       "utf8",
     )
-  )
-    .replaceAll("\r\n", "\n")
-    .replaceAll("#1B2930", "#F5F3EE"),
+  ).replaceAll("\r\n", "\n"),
 );
 if (!check) {
   const swagger = path.dirname(require.resolve("swagger-ui-dist/package.json"));
@@ -185,10 +183,11 @@ if (!check) {
   }
   await mkdir(path.join(root, "docs/public/assets/brand"), { recursive: true });
   for (const file of [
-    "collaborative-symbol.svg",
-    "collaborative-logo-light.svg",
-    "collaborative-logo-dark.svg",
-    "collaborative-social.png",
+    "quorum-symbol.svg",
+    "quorum-symbol-dark.svg",
+    "quorum-logo-light.svg",
+    "quorum-logo-dark.svg",
+    "quorum-social.png",
   ]) {
     await cp(
       path.join(root, "docs/assets/brand", file),

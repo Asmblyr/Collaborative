@@ -47,4 +47,4 @@ copy. Production installations need their own TLS, IAM, load, and notification-d
 Automated tests cover specific scenarios and access-denial cases; passing them
 is not a security certification. See [operations](../development/operations.md).
 Vulnerability reporting is described in
-[SECURITY.md](https://github.com/Asmblyr/Collaborative/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/Asmblyr/quorum/blob/main/SECURITY.md).

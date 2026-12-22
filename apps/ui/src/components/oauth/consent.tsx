@@ -106,7 +106,7 @@ export function OAuthConsent({ details }: { details: ConsentDetails }) {
       <section className="w-full max-w-md space-y-6 rounded-2xl border bg-card p-7 shadow-sm">
         <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
           <ShieldCheck className="size-5" />
-          Asmblyr
+          Quorum
         </div>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -141,7 +141,7 @@ export function OAuthConsent({ details }: { details: ConsentDetails }) {
             </p>
             <p className="text-muted-foreground">
               {copy(
-                "Это подтверждение личности. Доступ к коллекциям Asmblyr приложению не предоставляется.",
+                "Это подтверждение личности. Доступ к коллекциям Quorum приложению не предоставляется.",
               )}
             </p>
             <p className="text-muted-foreground">

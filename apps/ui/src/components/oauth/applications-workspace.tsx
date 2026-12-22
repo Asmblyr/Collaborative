@@ -45,7 +45,7 @@ export function ApplicationsWorkspace({
     <div className="space-y-6">
       <PageHeader
         title={copy("OAuth-приложения")}
-        description={copy("Вход в другие сервисы через аккаунт Asmblyr.")}
+        description={copy("Вход в другие сервисы через аккаунт Quorum.")}
       >
         {!readOnly && (
           <Button onClick={() => setSelection("new")}>
@@ -118,7 +118,7 @@ export function ApplicationsWorkspace({
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
             {copy(
-              "Подключите приложение по OpenID Connect. Пользователь войдёт через Asmblyr и подтвердит передачу своего профиля.",
+              "Подключите приложение по OpenID Connect. Пользователь войдёт через Quorum и подтвердит передачу своего профиля.",
             )}
           </p>
         </section>

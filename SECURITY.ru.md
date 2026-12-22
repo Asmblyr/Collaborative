@@ -11,7 +11,7 @@
 
 ## Сообщить об уязвимости
 
-Если на вкладке [Security](https://github.com/Asmblyr/Collaborative/security)
+Если на вкладке [Security](https://github.com/Asmblyr/quorum/security)
 доступна кнопка **Report a vulnerability**, используйте её для приватного сообщения.
 Если приватная отчётность недоступна, создайте issue с запросом приватного канала,
 без деталей эксплуатации и пользовательских данных.

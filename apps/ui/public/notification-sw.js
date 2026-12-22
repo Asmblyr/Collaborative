@@ -1,4 +1,4 @@
-/* Service Worker for Asmblyr Collaborative Web Push notifications. */
+/* Service Worker for Quorum Web Push notifications. */
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -18,7 +18,7 @@ function safeTargetUrl(raw) {
 self.addEventListener("push", (event) => {
   let payload = {
     title: "Новое уведомление",
-    body: "Откройте Collaborative, чтобы посмотреть подробности",
+    body: "Откройте Quorum, чтобы посмотреть подробности",
     url: "/notifications",
     tag: "asmblyr-notification",
   };

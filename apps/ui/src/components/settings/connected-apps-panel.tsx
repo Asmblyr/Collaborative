@@ -80,7 +80,7 @@ export function ConnectedAppsPanel() {
         <h2 className="font-semibold">{copy("Подключённые приложения")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {copy(
-            "Сервисы, которым вы разрешили вход через Asmblyr. Повторный вход использует сохранённое согласие.",
+            "Сервисы, которым вы разрешили вход через Quorum. Повторный вход использует сохранённое согласие.",
           )}
         </p>
       </div>
