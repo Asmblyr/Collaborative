@@ -11,7 +11,8 @@ else
   echo "Release tags must use vMAJOR.MINOR.PATCH[-PRERELEASE]"
   exit 1
 fi
-registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+owner="${GITHUB_REPOSITORY_OWNER,,}"
+registry="ghcr.io/$owner"
 trap 'docker logout ghcr.io; helm registry logout ghcr.io' EXIT
 printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 printf '%s' "$GHCR_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
@@ -25,5 +26,10 @@ for component in core ui; do
 done
 mkdir -p /tmp/collaborative-chart
 helm package deploy/helm/collaborative --version "$version" --app-version "sha-$GITHUB_SHA" --destination /tmp/collaborative-chart
-helm push "/tmp/collaborative-chart/collaborative-$version.tgz" "oci://$registry/charts"
+node scripts/container/push-chart.mjs \
+  "/tmp/collaborative-chart/collaborative-$version.tgz" \
+  "ghcr.io" \
+  "$owner/charts" \
+  "collaborative" \
+  "$version"
 echo "Chart: \`oci://$registry/charts/collaborative --version $version\`" >> "$GITHUB_STEP_SUMMARY"
