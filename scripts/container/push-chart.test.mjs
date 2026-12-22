@@ -22,7 +22,7 @@ test("tagManifestWithRetry waits for 404 indexing lag and tags verified manifest
   const manifestBody = Buffer.from(
     JSON.stringify({
       schemaVersion: 2,
-      annotations: { "org.opencontainers.image.version": "0.1.0" },
+      annotations: { "org.opencontainers.image.version": "0.2.0" },
     }),
     "utf8",
   );
@@ -40,7 +40,7 @@ test("tagManifestWithRetry waits for 404 indexing lag and tags verified manifest
       assert.equal(requestUrl.searchParams.get("service"), "ghcr.io");
       assert.equal(
         requestUrl.searchParams.get("scope"),
-        "repository:asmblyr/charts/collaborative:pull,push",
+        "repository:asmblyr/charts/quorum:pull,push",
       );
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify({ token: "registry-bearer-token" }));
@@ -49,8 +49,7 @@ test("tagManifestWithRetry waits for 404 indexing lag and tags verified manifest
 
     if (
       req.method === "GET" &&
-      requestUrl.pathname ===
-        `/v2/asmblyr/charts/collaborative/manifests/${digest}`
+      requestUrl.pathname === `/v2/asmblyr/charts/quorum/manifests/${digest}`
     ) {
       assert.equal(req.headers.authorization, "Bearer registry-bearer-token");
       getAttempts += 1;
@@ -70,7 +69,7 @@ test("tagManifestWithRetry waits for 404 indexing lag and tags verified manifest
 
     if (
       req.method === "PUT" &&
-      requestUrl.pathname === "/v2/asmblyr/charts/collaborative/manifests/0.1.0"
+      requestUrl.pathname === "/v2/asmblyr/charts/quorum/manifests/0.2.0"
     ) {
       assert.equal(req.headers.authorization, "Bearer registry-bearer-token");
       taggedContentType = req.headers["content-type"];
@@ -100,9 +99,9 @@ test("tagManifestWithRetry waits for 404 indexing lag and tags verified manifest
     registryBaseUrl: baseUrl,
     tokenUrl: `${baseUrl}/token`,
     service: "ghcr.io",
-    repository: "asmblyr/charts/collaborative",
+    repository: "asmblyr/charts/quorum",
     digest,
-    tag: "0.1.0",
+    tag: "0.2.0",
     username: "octocat",
     password: "secret-token",
     retryDelaysMs: [0, 0, 0],
@@ -113,8 +112,8 @@ test("tagManifestWithRetry waits for 404 indexing lag and tags verified manifest
   assert.equal(taggedContentType, "application/vnd.oci.image.manifest.v1+json");
   assert.deepEqual(taggedPayload, manifestBody);
   assert.deepEqual(result, {
-    repository: "asmblyr/charts/collaborative",
-    tag: "0.1.0",
+    repository: "asmblyr/charts/quorum",
+    tag: "0.2.0",
     digest,
   });
 });
@@ -149,9 +148,9 @@ test("tagManifestWithRetry rejects tampered manifest bytes", async (t) => {
         registryBaseUrl: baseUrl,
         tokenUrl: `${baseUrl}/token`,
         service: "ghcr.io",
-        repository: "asmblyr/charts/collaborative",
+        repository: "asmblyr/charts/quorum",
         digest: expectedDigest,
-        tag: "0.1.0",
+        tag: "0.2.0",
         username: "octocat",
         password: "secret-token",
         retryDelaysMs: [0],

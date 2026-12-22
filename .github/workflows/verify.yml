@@ -244,10 +244,10 @@ jobs:
               --label org.opencontainers.image.revision="$GITHUB_SHA" \
               --label org.opencontainers.image.licenses=MIT \
               "${cache_args[@]}" \
-              --tag "asmblyr-collaborative-$component:ci" .
+              --tag "asmblyr-quorum-$component:ci" .
           done
       - name: Check split containers with disposable PostgreSQL
-        run: node scripts/test.mjs container-split asmblyr-collaborative-core:ci asmblyr-collaborative-ui:ci
+        run: node scripts/test.mjs container-split asmblyr-quorum-core:ci asmblyr-quorum-ui:ci
       - name: Validate chart and routing
         run: node scripts/chart-check.mjs
 
@@ -307,7 +307,7 @@ jobs:
               --label org.opencontainers.image.revision="$GITHUB_SHA" \
               --label org.opencontainers.image.licenses=MIT \
               "${cache_args[@]}" \
-              --tag "asmblyr-collaborative-$component:ci" .
+              --tag "asmblyr-quorum-$component:ci" .
           done
       - name: Publish verified image pair and chart
         env:

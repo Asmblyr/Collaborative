@@ -6,9 +6,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "collaborative.name" $root }}-{{ $component }}
+  name: {{ include "quorum.name" $root }}-{{ $component }}
   labels:
-    {{- include "collaborative.labels" $root | nindent 4 }}
+    {{- include "quorum.labels" $root | nindent 4 }}
     app.kubernetes.io/component: {{ $component }}
 spec:
   replicas: {{ $settings.replicas }}
@@ -23,7 +23,7 @@ spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: collaborative
+        app.kubernetes.io/name: quorum
         app.kubernetes.io/instance: {{ $root.Release.Name }}
         app.kubernetes.io/component: {{ $component }}
       annotations:
@@ -42,7 +42,7 @@ spec:
         {{- toYaml $root.Values.affinity | nindent 8 }}
       containers:
         - name: {{ $component }}
-          image: {{ include "collaborative.image" (dict "root" $root "component" $component) | quote }}
+          image: {{ include "quorum.image" (dict "root" $root "component" $component) | quote }}
           imagePullPolicy: {{ $root.Values.image.pullPolicy }}
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           ports:
@@ -54,10 +54,10 @@ spec:
           {{- end }}
           env:
             {{- if eq $component "core" }}
-            {{- include "collaborative.coreEnv" $root | nindent 12 }}
+            {{- include "quorum.coreEnv" $root | nindent 12 }}
             {{- else }}
             - name: CORE_URL
-              value: {{ printf "http://%s-core:3001" (include "collaborative.name" $root) | quote }}
+              value: {{ printf "http://%s-core:3001" (include "quorum.name" $root) | quote }}
             - name: SESSION_COOKIE_PREFIX
               value: {{ $root.Values.sessionCookiePrefix | quote }}
             {{- end }}
@@ -78,7 +78,7 @@ spec:
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
             {{- if eq $component "core" }}
-            {{- include "collaborative.secretMounts" $root | nindent 12 }}
+            {{- include "quorum.secretMounts" $root | nindent 12 }}
             {{- end }}
             {{- if eq $component "ui" }}
             - { name: cache, mountPath: /app/apps/ui/.next/cache }
@@ -87,7 +87,7 @@ spec:
         - name: tmp
           emptyDir: { sizeLimit: 64Mi }
         {{- if eq $component "core" }}
-        {{- include "collaborative.secretVolumes" $root | nindent 8 }}
+        {{- include "quorum.secretVolumes" $root | nindent 8 }}
         {{- end }}
         {{- if eq $component "ui" }}
         - name: cache

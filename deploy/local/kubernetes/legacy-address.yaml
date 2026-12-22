@@ -15,5 +15,5 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: local-collaborative-core
+                name: local-quorum-core
                 port: { number: 3001 }

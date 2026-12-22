@@ -1,5 +1,5 @@
 name: Сообщить об ошибке
-description: Воспроизводимая ошибка в Asmblyr Collaborative
+description: Воспроизводимая ошибка в Quorum (by Asmblyr)
 title: "[Bug] "
 body:
   - type: markdown

@@ -5,10 +5,10 @@ image:
   pullSecrets: []
 images:
   core:
-    repository: ghcr.io/asmblyr/collaborative-core
+    repository: ghcr.io/asmblyr/quorum-core
     digest: ""
   ui:
-    repository: ghcr.io/asmblyr/collaborative-ui
+    repository: ghcr.io/asmblyr/quorum-ui
     digest: ""
 
 publicUrl: ""
@@ -23,7 +23,7 @@ existingSecret: ""
 # Non-secret Core configuration, e.g. AUTH_PROVIDERS or TRUST_PROXY CIDRs.
 coreEnv: {}
 # Existing Secrets mounted read-only at /run/secrets/<name> in Core and migrations.
-# Example: [{ name: oauth, secretName: collaborative-oauth }]
+# Example: [{ name: oauth, secretName: quorum-oauth }]
 coreSecretFiles: []
 
 core:

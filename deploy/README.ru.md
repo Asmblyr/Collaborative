@@ -1,4 +1,4 @@
-# Установка Collaborative
+# Установка Quorum
 
 <!-- languages -->
 
@@ -15,8 +15,8 @@ PostgreSQL 17+ и S3 подключаются отдельно. SDK, Kit, кон
 Соберите оба образа из одного checkout с одинаковым идентификатором сборки:
 
 ```sh
-docker build --target core --build-arg DEPLOYMENT_VERSION=local -t collaborative-core:local .
-docker build --target ui --build-arg DEPLOYMENT_VERSION=local -t collaborative-ui:local .
+docker build --target core --build-arg DEPLOYMENT_VERSION=local -t quorum-core:local .
+docker build --target ui --build-arg DEPLOYMENT_VERSION=local -t quorum-ui:local .
 ```
 
 Скопируйте `deploy/env.example` в приватный файл вне репозитория. Задайте
@@ -25,9 +25,9 @@ docker build --target ui --build-arg DEPLOYMENT_VERSION=local -t collaborative-u
 S3 можно подключить через системные настройки или env. Бакет должен существовать.
 
 ```sh
-export ASMBLYR_CORE_IMAGE=collaborative-core:local
-export ASMBLYR_UI_IMAGE=collaborative-ui:local
-export ASMBLYR_ENV_FILE=/private/collaborative.env
+export ASMBLYR_CORE_IMAGE=quorum-core:local
+export ASMBLYR_UI_IMAGE=quorum-ui:local
+export ASMBLYR_ENV_FILE=/private/quorum.env
 docker compose -f deploy/compose.yaml up -d --wait
 ```
 
@@ -49,25 +49,25 @@ Next не проксирует API. UI получает только внутр�
 
 ## Kubernetes и Helm
 
-Чарт находится в [`deploy/helm/collaborative`](helm/collaborative).
+Чарт находится в [`deploy/helm/quorum`](helm/quorum).
 Он создаёт два Deployment, два ClusterIP Service, опциональный Ingress и Job миграций.
 Все ресурсы относятся к namespace релиза; чарт не создаёт БД, bucket, CRD,
 кластерные роли, ingress-контроллер или cert-manager.
 
-До установки подготовьте namespace и Secret `collaborative-core` с параметрами Core
+До установки подготовьте namespace и Secret `quorum-core` с параметрами Core
 из `deploy/env.example`. Secret и внешняя БД должны существовать **до** Helm:
 миграции выполняются hook Job перед созданием остальных ресурсов.
 В приватном values-файле укажите, например:
 
 ```yaml
 publicUrl: https://admin.example.com
-existingSecret: collaborative-core
+existingSecret: quorum-core
 images:
   core:
-    repository: ghcr.io/asmblyr/collaborative-core
+    repository: ghcr.io/asmblyr/quorum-core
     digest: sha256:REPLACE_WITH_VERIFIED_CORE_DIGEST
   ui:
-    repository: ghcr.io/asmblyr/collaborative-ui
+    repository: ghcr.io/asmblyr/quorum-ui
     digest: sha256:REPLACE_WITH_VERIFIED_UI_DIGEST
 ingress:
   enabled: true
@@ -80,8 +80,8 @@ ui:
 ```
 
 ```sh
-helm upgrade --install collaborative deploy/helm/collaborative \
-  --namespace collaborative --values /private/collaborative-values.yaml \
+helm upgrade --install quorum deploy/helm/quorum \
+  --namespace quorum --values /private/quorum-values.yaml \
   --wait --timeout 10m
 ```
 
@@ -116,13 +116,13 @@ Prefix-маршруты, не требует regex, rewrite-target или snippe
 ```yaml
 coreSecretFiles:
   - name: oauth
-    secretName: collaborative-oauth
+    secretName: quorum-oauth
 coreEnv:
   OAUTH_ISSUER_URL: https://admin.example.com/oauth
   OAUTH_KEYS_FILE: /run/secrets/oauth/keys.json
 ```
 
-В этом примере Secret `collaborative-oauth` содержит ключ `keys.json`.
+В этом примере Secret `quorum-oauth` содержит ключ `keys.json`.
 Создание файла описано в [руководстве эксплуатации](../docs/ru/development/operations.md).
 Файлы подключаются только к Core и Job миграций, только для чтения. UI их не получает.
 После изменения ключей или env выполните rollout Core; каждый экземпляр должен
@@ -164,19 +164,19 @@ GitHub Actions проверяет код, собирает два образа, 
 PostgreSQL и валидирует Helm-чарт. После успешных проверок основной ветки или
 релизного Git-тега workflow публикует:
 
-- `ghcr.io/asmblyr/collaborative-core`;
-- `ghcr.io/asmblyr/collaborative-ui`;
-- OCI-чарт `oci://ghcr.io/asmblyr/charts/collaborative`.
+- `ghcr.io/asmblyr/quorum-core`;
+- `ghcr.io/asmblyr/quorum-ui`;
+- OCI-чарт `oci://ghcr.io/asmblyr/charts/quorum`.
 
 Образы получают теги `sha-<commit>`, `edge` для main и версию для Git-тега `v*`.
-Чарт main получает `0.1.0-edge.<run-number>`; релизный чарт — версию Git-тега.
+Чарт main получает `0.2.0-edge.<run-number>`; релизный чарт — версию Git-тега.
 Версии и digest опубликованных артефактов указаны в
 [GitHub Releases](https://github.com/Asmblyr/quorum/releases).
 Для неопубликованных изменений собирайте образы локально и ставьте чарт из
 репозитория. CI не разворачивает приложение на сервере.
 
 ```sh
-node scripts/test.mjs container-split collaborative-core:local collaborative-ui:local
+node scripts/test.mjs container-split quorum-core:local quorum-ui:local
 node scripts/chart-check.mjs
 ```
 
