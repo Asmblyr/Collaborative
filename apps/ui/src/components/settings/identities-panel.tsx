@@ -173,7 +173,7 @@ export function IdentitiesPanel({ providers }: { providers: LoginProvider[] }) {
         <div className="space-y-3 rounded-lg bg-muted p-4">
           <p className="text-sm">
             {copy(
-              "Отключить этот способ входа? Аккаунт Asmblyr и открытые сессии сохранятся.",
+              "Отключить этот способ входа? Аккаунт Quorum и открытые сессии сохранятся.",
             )}
           </p>
           <div className="flex gap-2">

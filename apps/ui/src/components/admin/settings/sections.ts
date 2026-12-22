@@ -61,7 +61,7 @@ export const settingsCatalog: readonly {
   {
     id: "oauth",
     title: "OAuth-приложения",
-    description: "Подключение внешних сервисов ко входу через Asmblyr.",
+    description: "Подключение внешних сервисов ко входу через Quorum.",
     group: "Интеграции",
   },
 ];

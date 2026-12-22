@@ -1,10 +1,11 @@
-# Collaborative
+# Quorum
 
-Открытая платформа для работы с данными в PostgreSQL. Админка объединяет структуру
-коллекций, редакторы записей, права команды, файлы и интеграции.
+Открытая self-hosted альтернатива Airtable на PostgreSQL от Asmblyr. Рабочее
+пространство объединяет коллекции и формы, совместное редактирование в реальном
+времени, гранулярные права команды, файлы, ИИ-ассистента с MCP и плагины.
 Проект находится в ранней бете; одна команда использует отдельную установку.
 
-[GitHub](https://github.com/Asmblyr/Collaborative) · [Релизы](https://github.com/Asmblyr/Collaborative/releases)
+[GitHub](https://github.com/Asmblyr/quorum) · [Релизы](https://github.com/Asmblyr/quorum/releases) · [Discussions](https://github.com/Asmblyr/quorum/discussions)
 
 <a id="get-started"></a>
 
@@ -47,7 +48,7 @@
 
 - [Локальная разработка и проверки](development/local-development.md)
 - [Архитектура](development/architecture.md)
-- [Архитектура Collaborative Live](architecture/realtime.md)
+- [Архитектура Quorum Live](architecture/realtime.md)
 - [Архитектура реестра расширений](architecture/extension-registry.md)
 - [Первое расширение](development/first-extension.md)
 - [Архитектура ассистента и model context](development/assistant-architecture.md)
@@ -56,7 +57,7 @@
 - [Эксплуатация и восстановление](development/operations.md)
 - [Границы безопасности](security/overview.md)
 - [Визуальная идентичность и публичные assets](assets/brand/README.md)
-- [Участие в проекте](https://github.com/Asmblyr/Collaborative/blob/main/CONTRIBUTING.ru.md)
+- [Участие в проекте](https://github.com/Asmblyr/quorum/blob/main/CONTRIBUTING.ru.md)
 
 Руководства по Kit и SDK поддерживаются в исходных пакетах и копируются в
 `reference` при генерации сайта. Технические детали размещаются рядом с

@@ -48,7 +48,7 @@ export function MaterializedDisconnectForm({
     <div className="space-y-5">
       <p className="text-sm">
         {copy(
-          "Подключение будет удалено из каталога Asmblyr. Представление и его данные останутся в PostgreSQL.",
+          "Подключение будет удалено из каталога Quorum. Представление и его данные останутся в PostgreSQL.",
         )}
       </p>
       {error && (

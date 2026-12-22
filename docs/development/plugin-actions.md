@@ -37,7 +37,7 @@ export default defineModelContext<CalculationInput>(
 );
 ```
 
-See [calculator](https://github.com/Asmblyr/Collaborative/blob/main/examples/plugins/calculator/server/api/calculator/calculate.post.ts) for minor-unit arithmetic and rounding. The snippet demonstrates declaration, not monetary arithmetic.
+See [calculator](https://github.com/Asmblyr/quorum/blob/main/examples/plugins/calculator/server/api/calculator/calculate.post.ts) for minor-unit arithmetic and rounding. The snippet demonstrates declaration, not monetary arithmetic.
 
 - File paths determine method and URL. Model handlers require a static .post.ts route inside their namespace. IDs derive from the remaining path, joining nested segments with hyphens. Collisions stop startup.
 - plugin.ts remains definePlugin({}). There is no manual registry, separate server/actions directory, or generic /extensions/:namespace/actions/:action route.

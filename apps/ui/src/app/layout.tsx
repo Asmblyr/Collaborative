@@ -8,8 +8,8 @@ import { Toaster } from "@/components/ui/toast";
 import { defaultThemeStyle } from "@/lib/default-style";
 
 export const metadata: Metadata = {
-  title: "Asmblyr",
-  description: "Asmblyr Collaborative",
+  title: "Quorum",
+  description: "Quorum by Asmblyr — self-hosted workspace for PostgreSQL data",
 };
 
 export default async function RootLayout({

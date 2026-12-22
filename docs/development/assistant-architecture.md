@@ -52,5 +52,5 @@ middleware; there is no manual registry in `plugin.ts`.
 `useItems(event)` uses the caller's permissions. `readOnly: true` blocks writes
 through items. Model handlers do not receive privileged `storage.own`.
 See [plugin actions](./plugin-actions.md) for validation and limitations, and
-[calculator](https://github.com/Asmblyr/Collaborative/tree/main/examples/plugins/calculator)
+[calculator](https://github.com/Asmblyr/quorum/tree/main/examples/plugins/calculator)
 for a working example.

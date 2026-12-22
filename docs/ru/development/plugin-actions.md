@@ -39,7 +39,7 @@ export default defineModelContext<CalculationInput>(
 ```
 
 Полный расчёт с копейками и округлением — в
-[calculator](https://github.com/Asmblyr/Collaborative/blob/main/examples/plugins/calculator/server/api/calculator/calculate.post.ts).
+[calculator](https://github.com/Asmblyr/quorum/blob/main/examples/plugins/calculator/server/api/calculator/calculate.post.ts).
 Пример выше иллюстрирует объявление, не денежную арифметику.
 
 - Путь и метод определяет файл. Model handler требует статический `.post.ts`

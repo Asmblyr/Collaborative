@@ -171,7 +171,7 @@ PostgreSQL и валидирует Helm-чарт. После успешных п
 Образы получают теги `sha-<commit>`, `edge` для main и версию для Git-тега `v*`.
 Чарт main получает `0.1.0-edge.<run-number>`; релизный чарт — версию Git-тега.
 Версии и digest опубликованных артефактов указаны в
-[GitHub Releases](https://github.com/Asmblyr/Collaborative/releases).
+[GitHub Releases](https://github.com/Asmblyr/quorum/releases).
 Для неопубликованных изменений собирайте образы локально и ставьте чарт из
 репозитория. CI не разворачивает приложение на сервере.
 

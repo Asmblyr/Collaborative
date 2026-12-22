@@ -2,7 +2,7 @@
 
 # Your first plugin
 
-This walkthrough uses the working [overview](https://github.com/Asmblyr/Collaborative/tree/main/examples/plugins/overview) example (page and HTTP endpoint) and [calculator](https://github.com/Asmblyr/Collaborative/tree/main/examples/plugins/calculator) (assistant action). Examples are not enabled in a normal installation. Start with [local setup](../guide/getting-started.md).
+This walkthrough uses the working [overview](https://github.com/Asmblyr/quorum/tree/main/examples/plugins/overview) example (page and HTTP endpoint) and [calculator](https://github.com/Asmblyr/quorum/tree/main/examples/plugins/calculator) (assistant action). Examples are not enabled in a normal installation. Start with [local setup](../guide/getting-started.md).
 
 <a id="_1-создаите-пакет"></a>
 
@@ -10,7 +10,7 @@ This walkthrough uses the working [overview](https://github.com/Asmblyr/Collabor
 
 For a workspace package such as @asmblyr-collaborative/plugin-hello, use examples/plugins/hello, included by pnpm-workspace.yaml. Start from examples/plugins/overview without copying dist or .asmblyr.
 
-Rename package.json name and asmblyr.manifest.namespace, then the first directory under server/api to the new namespace. It must be unique and match the first HTTP path segment. Keep exports for the root entry, ./routes, ./collections, ./package.json, and ./ui, the build script `asmblyr-plugin build`, TypeScript configuration, and Kit/H3 dependencies. Manifest version is 1. The [overview package](https://github.com/Asmblyr/Collaborative/blob/main/examples/plugins/overview/package.json) contains a complete manifest.
+Rename package.json name and asmblyr.manifest.namespace, then the first directory under server/api to the new namespace. It must be unique and match the first HTTP path segment. Keep exports for the root entry, ./routes, ./collections, ./package.json, and ./ui, the build script `asmblyr-plugin build`, TypeScript configuration, and Kit/H3 dependencies. Manifest version is 1. The [overview package](https://github.com/Asmblyr/quorum/blob/main/examples/plugins/overview/package.json) contains a complete manifest.
 
 Required plugin.ts is minimal:
 
@@ -45,7 +45,7 @@ export default defineHandler((event): Overview => {
 });
 ```
 
-Adapted from the [overview handler](https://github.com/Asmblyr/Collaborative/blob/main/examples/plugins/overview/server/api/overview/session.get.ts). Core authenticates before invoking it. For records, use useAsmblyr(event).items or useItems(event), which enforce caller permissions. Actor.displayName requires declared identity.profile capability and separate project approval. A manifest declaration alone grants nothing. Write handlers must validate input and domain permissions.
+Adapted from the [overview handler](https://github.com/Asmblyr/quorum/blob/main/examples/plugins/overview/server/api/overview/session.get.ts). Core authenticates before invoking it. For records, use useAsmblyr(event).items or useItems(event), which enforce caller permissions. Actor.displayName requires declared identity.profile capability and separate project approval. A manifest declaration alone grants nothing. Write handlers must validate input and domain permissions.
 
 <a id="_3-добавьте-страницу"></a>
 
@@ -64,7 +64,7 @@ export default defineUiPlugin({
 });
 ```
 
-The component's PluginPageProps request("/session") calls the namespace endpoint through the public API using the current session. Working components/hooks are in [overview](https://github.com/Asmblyr/Collaborative/tree/main/examples/plugins/overview/ui). Once installed, the page appears at /extensions/hello/home.
+The component's PluginPageProps request("/session") calls the namespace endpoint through the public API using the current session. Working components/hooks are in [overview](https://github.com/Asmblyr/quorum/tree/main/examples/plugins/overview/ui). Once installed, the page appears at /extensions/hello/home.
 
 There are no separate UI-page permissions yet: server endpoints must check access to their own data. For record tabs and field editors, see [Kit UI](../reference/kit-ui.md) and [fields](../reference/kit-fields.md).
 
@@ -95,7 +95,7 @@ Server packages are trusted code in Core's process; capabilities do not create a
 
 Ordinary H3 endpoints work over HTTP but do not appear in internal MCP. Wrap the same defineHandler in defineModelContext&lt;Input&gt;, with `defineModelAnnotation({ title, description, middleware: AccessGate.authenticated, readOnly: true })`.
 
-A model handler must be a static .post.ts route. Kit derives input/output schemas from TypeScript and fails the build for unsupported types. See [calculator](https://github.com/Asmblyr/Collaborative/blob/main/examples/plugins/calculator/server/api/calculator/calculate.post.ts) for working code and UI form.
+A model handler must be a static .post.ts route. Kit derives input/output schemas from TypeScript and fails the build for unsupported types. See [calculator](https://github.com/Asmblyr/quorum/blob/main/examples/plugins/calculator/server/api/calculator/calculate.post.ts) for working code and UI form.
 
 AccessGate does not replace data authorization: use useItems(event). See [assistant architecture](./assistant-architecture.md) and [action contracts](./plugin-actions.md).
 

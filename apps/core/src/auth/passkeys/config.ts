@@ -30,5 +30,5 @@ export function passkeysFromEnv(env: NodeJS.ProcessEnv): PasskeyConfig {
   if (env.NODE_ENV === "production" && !env.AUTH_UI_URL) {
     throw new Error("AUTH_UI_URL is required in production");
   }
-  return { rpId, origin: origin.origin, rpName: "Asmblyr" };
+  return { rpId, origin: origin.origin, rpName: "Quorum" };
 }

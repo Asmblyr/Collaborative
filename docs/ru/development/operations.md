@@ -17,7 +17,7 @@ UI доступен на порту `3000`, Core API — на `3001`. Едины
 GitHub workflow проверяет типы, lint, тесты, документацию, production build и
 запуск контейнера с одноразовым PostgreSQL перед публикацией образа в GHCR.
 
-[Шаблоны установки](https://github.com/Asmblyr/Collaborative/blob/main/deploy/README.ru.md)
+[Шаблоны установки](https://github.com/Asmblyr/quorum/blob/main/deploy/README.ru.md)
 включают локальную установку с S3 и вариант для внешних PostgreSQL/bucket.
 Миграции выполняются перед Core. Для публичной установки нужны HTTPS reverse proxy,
 точный внешний `AUTH_UI_URL`, приватные БД и bucket. OAuth signing keys сохраняйте

@@ -57,6 +57,6 @@ pnpm build
 Инструкции по обновлению сгенерированных справочников — в
 [сопровождении документации](documentation.md).
 
-Перед pull request прочитайте [CONTRIBUTING.md](https://github.com/Asmblyr/Collaborative/blob/main/CONTRIBUTING.ru.md).
+Перед pull request прочитайте [CONTRIBUTING.md](https://github.com/Asmblyr/quorum/blob/main/CONTRIBUTING.ru.md).
 Рабочие health/ready проверки, журналы и резервные копии описаны в
 [эксплуатации](operations.md).

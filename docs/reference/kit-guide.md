@@ -292,7 +292,7 @@ Model annotation connection:"google" makes a handler visible only with the curre
 
 ## SDK consumer contracts
 
-Built defineModelContext handlers include generated input/output JSON schemas. GET /schema exports accessible handlers using AccessGate and original HTTP routes. Generated SDK methods use client.plugins.namespace[methodId](https://github.com/Asmblyr/Collaborative/blob/main/packages/kit/input) with inferred output. IDs join route segments with hyphens; no extra registry is needed.
+Built defineModelContext handlers include generated input/output JSON schemas. GET /schema exports accessible handlers using AccessGate and original HTTP routes. Generated SDK methods use client.plugins.namespace[methodId](https://github.com/Asmblyr/quorum/blob/main/packages/kit/input) with inferred output. IDs join route segments with hyphens; no extra registry is needed.
 
 The bounded JSON contract grants no data access and implies no personal OAuth connection. Execution rechecks the original gate/current Core permissions. Legacy defineAction handlers without generated outputSchema are omitted.
 

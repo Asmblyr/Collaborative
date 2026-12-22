@@ -2,8 +2,8 @@
 
 # Первое расширение
 
-Этот путь использует работающие примеры [overview](https://github.com/Asmblyr/Collaborative/tree/main/examples/plugins/overview)
-(страница и HTTP endpoint) и [calculator](https://github.com/Asmblyr/Collaborative/tree/main/examples/plugins/calculator)
+Этот путь использует работающие примеры [overview](https://github.com/Asmblyr/quorum/tree/main/examples/plugins/overview)
+(страница и HTTP endpoint) и [calculator](https://github.com/Asmblyr/quorum/tree/main/examples/plugins/calculator)
 (действие для ассистента). Примеры не включены в обычную установку.
 Начните с [локального запуска](../guide/getting-started.md).
 
@@ -20,7 +20,7 @@
 уникальным и совпадать с первым сегментом HTTP-пути. Сохраните exports для
 корневого entry, `./routes`, `./collections`, `./package.json` и `./ui`, script
 `"build": "asmblyr-plugin build"`, TypeScript-конфигурацию и зависимости Kit/H3.
-Версия манифеста сейчас `1`. [Пакет overview](https://github.com/Asmblyr/Collaborative/blob/main/examples/plugins/overview/package.json)
+Версия манифеста сейчас `1`. [Пакет overview](https://github.com/Asmblyr/quorum/blob/main/examples/plugins/overview/package.json)
 показывает полный рабочий manifest.
 
 Обязательный `plugin.ts` минимален:
@@ -57,7 +57,7 @@ export default defineHandler((event): Overview => {
 });
 ```
 
-Это адаптация [обработчика overview](https://github.com/Asmblyr/Collaborative/blob/main/examples/plugins/overview/server/api/overview/session.get.ts).
+Это адаптация [обработчика overview](https://github.com/Asmblyr/quorum/blob/main/examples/plugins/overview/server/api/overview/session.get.ts).
 Core требует аутентификацию до вызова обработчика. Для записей используйте
 `useAsmblyr(event).items` или `useItems(event)`: методы применяют права вызывающего.
 `actor.displayName` требует заявленной capability `identity.profile` и
@@ -84,7 +84,7 @@ export default defineUiPlugin({
 
 В компоненте `request("/session")` из `PluginPageProps` вызывает namespace endpoint
 в Core через `/api` с текущей сессией. Рабочие компонент и hook есть в
-[overview](https://github.com/Asmblyr/Collaborative/tree/main/examples/plugins/overview/ui).
+[overview](https://github.com/Asmblyr/quorum/tree/main/examples/plugins/overview/ui).
 После подключения страница появляется по адресу
 `/extensions/hello/home`. Отдельных прав на UI-страницу пока нет:
 серверный endpoint сам должен проверять доступ к своим данным. Для вкладок записи
@@ -128,7 +128,7 @@ capabilities не создают песочницу. [Точный контра�
 middleware: AccessGate.authenticated, readOnly: true })`. Модельный обработчик
 должен быть статическим `.post.ts` маршрутом. Kit выведет схемы входа/выхода из
 TypeScript; неподдерживаемые типы остановят сборку. Рабочий код с UI-формой —
-[calculator](https://github.com/Asmblyr/Collaborative/blob/main/examples/plugins/calculator/server/api/calculator/calculate.post.ts).
+[calculator](https://github.com/Asmblyr/quorum/blob/main/examples/plugins/calculator/server/api/calculator/calculate.post.ts).
 Права на данные `AccessGate` не заменяет; внутри используйте `useItems(event)`.
 Принцип вызова и ограничения описаны в [архитектуре ассистента](assistant-architecture.md)
 и [контракте действий](plugin-actions.md).

@@ -8,7 +8,7 @@ import { getUiCopy } from "@/lib/ui-copy-server";
 export async function generateMetadata() {
   const copy = await getUiCopy();
   return {
-    title: copy("Вход в приложение · Asmblyr"),
+    title: copy("Вход в приложение · Quorum"),
     referrer: "same-origin",
   };
 }

@@ -10,7 +10,7 @@ The project is in early beta. Changes are assessed against current main; support
 
 ## Reporting a vulnerability
 
-If Report a vulnerability is available under [Security](https://github.com/Asmblyr/Collaborative/security), use it for a private report. Otherwise open an issue requesting a private channel without exploitation details or user data.
+If Report a vulnerability is available under [Security](https://github.com/Asmblyr/quorum/security), use it for a private report. Otherwise open an issue requesting a private channel without exploitation details or user data.
 
 Never publish live tokens, passwords, dumps, user data, or details of an unfixed vulnerability. Private reports should include version/commit, minimal reproduction with fictional data, impact, and required access.
 

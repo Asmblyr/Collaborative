@@ -48,4 +48,4 @@ SSO-идентичность связывается явно по provider, issu
 Автоматические тесты проверяют отдельные сценарии и отказ в доступе; их успешное
 выполнение не является сертификацией безопасности. Инструкции — в
 [эксплуатации](../development/operations.md). Порядок сообщения об уязвимости
-описан в [SECURITY.md](https://github.com/Asmblyr/Collaborative/blob/main/SECURITY.ru.md).
+описан в [SECURITY.md](https://github.com/Asmblyr/quorum/blob/main/SECURITY.ru.md).

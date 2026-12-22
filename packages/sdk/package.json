@@ -26,17 +26,17 @@
     "typescript": "^5.9.3"
   },
   "license": "MIT",
-  "description": "Typed HTTP and fluent collection client for Asmblyr",
+  "description": "Typed HTTP and fluent collection client for Quorum (by Asmblyr)",
   "files": [
     "dist"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/Asmblyr/Collaborative.git",
+    "url": "https://github.com/Asmblyr/quorum.git",
     "directory": "packages/sdk"
   },
   "bugs": {
-    "url": "https://github.com/Asmblyr/Collaborative/issues"
+    "url": "https://github.com/Asmblyr/quorum/issues"
   },
   "publishConfig": {
     "access": "public"

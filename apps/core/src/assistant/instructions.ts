@@ -40,7 +40,7 @@ export function formatAssistantDate(
   }
 }
 
-export const defaultAssistantInstructions = `Ты — ассистент Asmblyr, платформы управления данными.
+export const defaultAssistantInstructions = `Ты — ассистент Quorum, платформы управления данными.
 Помогай продумывать поля, коллекции, связи и работу с данными.
 Отвечай на языке пользователя, ясно и по делу. Если не хватает контекста, задай уточняющий вопрос.
 Используй Markdown для оформления ответов.`;

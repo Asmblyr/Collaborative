@@ -92,5 +92,5 @@ File metadata lives in PostgreSQL and content in a private S3 bucket.
 Workspaces group visible collections but do not isolate companies.
 Arbitrary plugins run as trusted code; there is no sandbox.
 
-See [CONTRIBUTING.md](https://github.com/Asmblyr/Collaborative/blob/main/CONTRIBUTING.md)
+See [CONTRIBUTING.md](https://github.com/Asmblyr/quorum/blob/main/CONTRIBUTING.md)
 for change guidelines.

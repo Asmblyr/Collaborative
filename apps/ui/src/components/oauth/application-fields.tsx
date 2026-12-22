@@ -194,7 +194,7 @@ export function ApplicationFields({
             <p className="font-medium">{copy("Единый профиль")}</p>
             <p className="mt-2 text-muted-foreground">
               {copy(
-                "ID, почта, имя и изображение. Набор одинаков для всех приложений. Пароль и доступ к данным Asmblyr не передаются.",
+                "ID, почта, имя и изображение. Набор одинаков для всех приложений. Пароль и доступ к данным Quorum не передаются.",
               )}
             </p>
           </div>

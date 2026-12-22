@@ -88,7 +88,7 @@ function buildPayload(
   if (hidePreview) {
     return {
       title: "Новое уведомление",
-      body: "Откройте Collaborative, чтобы посмотреть подробности",
+      body: "Откройте Quorum, чтобы посмотреть подробности",
       url: "/notifications",
       tag: `asmblyr-${notification.id}`,
       notificationId: notification.id,
@@ -185,7 +185,7 @@ export class WebPushChannelAdapter implements NotificationChannelAdapter {
     const preferences = await getNotificationPreferences(db, userId);
 
     const payload: WebPushPayload = {
-      title: "Collaborative · Проверка уведомлений",
+      title: "Quorum · Проверка уведомлений",
       body: preferences.hidePreview
         ? "Приватный режим включён — текст уведомлений скрыт"
         : "Браузерные push-уведомления работают на этом устройстве",

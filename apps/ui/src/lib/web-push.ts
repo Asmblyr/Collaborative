@@ -181,7 +181,7 @@ export function showBackgroundBrowserNotification(
         ? `${item.actorName} · ${item.collectionDisplayName || item.collection}`
         : item.collectionDisplayName || item.collection);
   const body = hidePreview
-    ? "Откройте Collaborative, чтобы посмотреть подробности"
+    ? "Откройте Quorum, чтобы посмотреть подробности"
     : item.preview;
 
   try {

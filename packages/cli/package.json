@@ -16,17 +16,17 @@
     "@asmblyr-collaborative/sdk": "workspace:*"
   },
   "license": "MIT",
-  "description": "Connect to Asmblyr and generate typed collection and plugin clients",
+  "description": "Connect to Quorum and generate typed collection and plugin clients",
   "files": [
     "src"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/Asmblyr/Collaborative.git",
+    "url": "https://github.com/Asmblyr/quorum.git",
     "directory": "packages/cli"
   },
   "bugs": {
-    "url": "https://github.com/Asmblyr/Collaborative/issues"
+    "url": "https://github.com/Asmblyr/quorum/issues"
   },
   "publishConfig": {
     "access": "public"

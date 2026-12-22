@@ -54,4 +54,4 @@ TypeScript. Один обработчик и его middleware вызывают�
 items блокируется. Привилегированное `storage.own` model handler не получает.
 Подробный контракт, валидация и ограничения — в
 [действиях расширений](plugin-actions.md); рабочий пример —
-[calculator](https://github.com/Asmblyr/Collaborative/tree/main/examples/plugins/calculator).
+[calculator](https://github.com/Asmblyr/quorum/tree/main/examples/plugins/calculator).

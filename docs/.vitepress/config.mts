@@ -3,8 +3,8 @@ import { navigation } from "./navigation";
 
 export default defineConfig({
   lang: "en-US",
-  title: "Collaborative",
-  description: "Guides, architecture, and API contracts for Collaborative",
+  title: "Quorum",
+  description: "Guides, architecture, and API contracts for Quorum by Asmblyr",
   srcExclude: ["public/**"],
   lastUpdated: true,
   locales: {
@@ -16,7 +16,7 @@ export default defineConfig({
     ru: {
       label: "Русский",
       lang: "ru-RU",
-      description: "Руководства, архитектура и API-контракты Collaborative",
+      description: "Руководства, архитектура и API-контракты Quorum (Asmblyr)",
       themeConfig: {
         ...navigation("ru"),
         outline: { label: "На этой странице" },
@@ -40,12 +40,12 @@ export default defineConfig({
   },
   themeConfig: {
     logo: {
-      light: "/assets/brand/collaborative-symbol.svg",
-      dark: "/assets/brand/collaborative-symbol-dark.svg",
-      alt: "Collaborative",
+      light: "/assets/brand/quorum-symbol.svg",
+      dark: "/assets/brand/quorum-symbol-dark.svg",
+      alt: "Quorum",
     },
     socialLinks: [
-      { icon: "github", link: "https://github.com/Asmblyr/Collaborative" },
+      { icon: "github", link: "https://github.com/Asmblyr/quorum" },
     ],
     search: {
       provider: "local",

@@ -287,9 +287,8 @@ export function PluginEditorDialog({
                     : copy("Внешний каталог версий не подключён.")}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {copy("Collaborative")}:{" "}
-                  {entry.compatibility?.collaborative ?? "*"} · Node:{" "}
-                  {entry.compatibility?.node ?? "*"}
+                  {copy("Quorum")}: {entry.compatibility?.collaborative ?? "*"}{" "}
+                  · Node: {entry.compatibility?.node ?? "*"}
                 </p>
               </section>
               <section className="space-y-3 border-t pt-5">

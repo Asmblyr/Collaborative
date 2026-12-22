@@ -178,11 +178,11 @@ export function AssistantWidget() {
                     className="truncate text-sm font-semibold outline-none"
                     title={
                       assistant.history.conversation?.title?.trim() ||
-                      copy("Ассистент Asmblyr")
+                      copy("Ассистент Quorum")
                     }
                   >
                     {assistant.history.conversation?.title?.trim() ||
-                      copy("Ассистент Asmblyr")}
+                      copy("Ассистент Quorum")}
                   </h2>
                   <p
                     id={descriptionId}
@@ -190,8 +190,8 @@ export function AssistantWidget() {
                   >
                     {assistant.history.conversation?.title?.trim()
                       ? assistant.status.model
-                        ? `${copy("Ассистент Asmblyr")} · ${assistant.status.model}`
-                        : copy("Ассистент Asmblyr")
+                        ? `${copy("Ассистент Quorum")} · ${assistant.status.model}`
+                        : copy("Ассистент Quorum")
                       : assistant.status.model}
                   </p>
                 </div>

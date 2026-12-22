@@ -10,14 +10,14 @@ PostgreSQL 17+ и S3-совместимое хранилище подключа�
 Одна собственная установка предназначена для одной команды; workspace не создаёт
 отдельный tenant.
 
-| Сценарий                                   | Где начать                                                                                                                                                                                      |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Основная поставка с внешними PostgreSQL/S3 | [`deploy/compose.yaml`](https://github.com/Asmblyr/Collaborative/blob/main/deploy/compose.yaml) и [`deploy/env.example`](https://github.com/Asmblyr/Collaborative/blob/main/deploy/env.example) |
-| Локальный стенд с PostgreSQL и MinIO       | [`deploy/local/compose.yaml`](https://github.com/Asmblyr/Collaborative/blob/main/deploy/local/compose.yaml)                                                                                     |
-| Совместимый монолитный образ               | [`deploy/compose.monolith.yaml`](https://github.com/Asmblyr/Collaborative/blob/main/deploy/compose.monolith.yaml)                                                                               |
+| Сценарий                                   | Где начать                                                                                                                                                                        |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Основная поставка с внешними PostgreSQL/S3 | [`deploy/compose.yaml`](https://github.com/Asmblyr/quorum/blob/main/deploy/compose.yaml) и [`deploy/env.example`](https://github.com/Asmblyr/quorum/blob/main/deploy/env.example) |
+| Локальный стенд с PostgreSQL и MinIO       | [`deploy/local/compose.yaml`](https://github.com/Asmblyr/quorum/blob/main/deploy/local/compose.yaml)                                                                              |
+| Совместимый монолитный образ               | [`deploy/compose.monolith.yaml`](https://github.com/Asmblyr/quorum/blob/main/deploy/compose.monolith.yaml)                                                                        |
 
 Точные команды сборки и запуска, настройки портов, GHCR и контейнерные проверки —
-в [руководстве `deploy`](https://github.com/Asmblyr/Collaborative/blob/main/deploy/README.ru.md).
+в [руководстве `deploy`](https://github.com/Asmblyr/quorum/blob/main/deploy/README.ru.md).
 Основной Compose выполняет миграции отдельным коротким запуском образа Core
 перед стартом приложения. Он публикует общий адрес на loopback-порту 3000
 по умолчанию. Не переносите локальные секреты и HTTP origin в публичную
@@ -30,7 +30,7 @@ PostgreSQL 17+ и S3-совместимое хранилище подключа�
 Для основной поставки скопируйте `deploy/env.example` в приватный файл вне
 репозитория. Core читает `DATABASE_URL` и остальные параметры из окружения;
 полный шаблон с комментариями —
-[`apps/core/.env.example`](https://github.com/Asmblyr/Collaborative/blob/main/apps/core/.env.example).
+[`apps/core/.env.example`](https://github.com/Asmblyr/quorum/blob/main/apps/core/.env.example).
 Основные группы настроек:
 
 - `ASMBLYR_SETUP_TOKEN` нужен до создания первого superuser.

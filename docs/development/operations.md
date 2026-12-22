@@ -16,7 +16,7 @@ The primary deployment exposes a shared UI/API origin; PostgreSQL and S3 are ext
 The GitHub workflow checks types, lint, tests, documentation, production builds,
 and container startup with disposable PostgreSQL before publishing to GHCR.
 
-[Deployment templates](https://github.com/Asmblyr/Collaborative/blob/main/deploy/README.md)
+[Deployment templates](https://github.com/Asmblyr/quorum/blob/main/deploy/README.md)
 include a local setup with S3 and a setup for external PostgreSQL/buckets.
 Migrations run before Core. Public installations require an HTTPS reverse proxy,
 the exact external `AUTH_UI_URL`, and private database/bucket access. Preserve

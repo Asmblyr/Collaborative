@@ -9,14 +9,14 @@ published as `ghcr.io/asmblyr/collaborative-core` and
 `ghcr.io/asmblyr/collaborative-ui`; pin both to the same release and their
 respective digests. Each installation serves one team; a workspace is not a tenant.
 
-| Scenario                                       | Start here                                                                                                                                                                                        |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Primary deployment with external PostgreSQL/S3 | [`deploy/compose.yaml`](https://github.com/Asmblyr/Collaborative/blob/main/deploy/compose.yaml) and [`deploy/env.example`](https://github.com/Asmblyr/Collaborative/blob/main/deploy/env.example) |
-| Local environment with PostgreSQL and MinIO    | [`deploy/local/compose.yaml`](https://github.com/Asmblyr/Collaborative/blob/main/deploy/local/compose.yaml)                                                                                       |
-| Legacy monolithic image                        | [`deploy/compose.monolith.yaml`](https://github.com/Asmblyr/Collaborative/blob/main/deploy/compose.monolith.yaml)                                                                                 |
+| Scenario                                       | Start here                                                                                                                                                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primary deployment with external PostgreSQL/S3 | [`deploy/compose.yaml`](https://github.com/Asmblyr/quorum/blob/main/deploy/compose.yaml) and [`deploy/env.example`](https://github.com/Asmblyr/quorum/blob/main/deploy/env.example) |
+| Local environment with PostgreSQL and MinIO    | [`deploy/local/compose.yaml`](https://github.com/Asmblyr/quorum/blob/main/deploy/local/compose.yaml)                                                                                |
+| Legacy monolithic image                        | [`deploy/compose.monolith.yaml`](https://github.com/Asmblyr/quorum/blob/main/deploy/compose.monolith.yaml)                                                                          |
 
 Build and run commands, port settings, GHCR, and container checks are covered in
-the [deployment README](https://github.com/Asmblyr/Collaborative/blob/main/deploy/README.md).
+the [deployment README](https://github.com/Asmblyr/quorum/blob/main/deploy/README.md).
 The primary Compose setup runs migrations in a separate short-lived Core container
 before starting the application. By default, it exposes the shared address on
 loopback port 3000. Do not carry local secrets or an HTTP origin into a public installation.
@@ -28,7 +28,7 @@ loopback port 3000. Do not carry local secrets or an HTTP origin into a public i
 For the primary deployment, copy `deploy/env.example` to a private file outside
 the repository. Core reads `DATABASE_URL` and other settings from the environment.
 See the complete commented template in
-[`apps/core/.env.example`](https://github.com/Asmblyr/Collaborative/blob/main/apps/core/.env.example).
+[`apps/core/.env.example`](https://github.com/Asmblyr/quorum/blob/main/apps/core/.env.example).
 The main settings are:
 
 - `ASMBLYR_SETUP_TOKEN` is required until the first superuser is created.

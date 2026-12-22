@@ -312,7 +312,7 @@ export function NotificationSettingsPanel() {
             </div>
             <p className="text-xs text-muted-foreground">
               {copy(
-                "Доставляет уведомления через Service Worker даже при закрытой вкладке Collaborative.",
+                "Доставляет уведомления через Service Worker даже при закрытой вкладке Quorum.",
               )}
             </p>
           </div>

@@ -66,7 +66,7 @@ export function ApplicationAccess({
         <p className="text-xs leading-relaxed text-muted-foreground">
           {draft.accessMode === "all"
             ? copy(
-                "Любой активный пользователь Asmblyr, включая тех, кто появится позже. Каждый подтверждает передачу профиля при входе.",
+                "Любой активный пользователь Quorum, включая тех, кто появится позже. Каждый подтверждает передачу профиля при входе.",
               )
             : copy(
                 "Войти смогут только активные пользователи, которым разрешён доступ ниже.",
@@ -96,7 +96,7 @@ export function ApplicationAccess({
             className="text-xs leading-relaxed text-muted-foreground"
           >
             {copy(
-              "По одному домену на строку. Можно указать @company.ru. Поддомены добавляйте отдельно: team.company.ru. Используется почта профиля Asmblyr; правило не подтверждает владение адресом.",
+              "По одному домену на строку. Можно указать @company.ru. Поддомены добавляйте отдельно: team.company.ru. Используется почта профиля Quorum; правило не подтверждает владение адресом.",
             )}
           </p>
         </div>

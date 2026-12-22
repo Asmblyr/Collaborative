@@ -37,7 +37,7 @@ export function guideLinks(content, source, locale) {
       else
         return (
           start +
-          "https://github.com/Asmblyr/Collaborative/blob/main/" +
+          "https://github.com/Asmblyr/quorum/blob/main/" +
           resolved +
           (fragment ? "#" + fragment : "") +
           end

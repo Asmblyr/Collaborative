@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Collaborative Core HTTP API",
+    "title": "Quorum Core HTTP API",
     "version": "0.0.0",
     "description": "All static Core routes and access requirements. Some operations are route-only; this is not a complete client-generation schema. OAuth protocol and dynamic plugin routes are documented separately."
   },

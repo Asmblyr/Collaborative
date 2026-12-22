@@ -87,12 +87,12 @@
     "@asmblyr-collaborative/plugin-overview": "workspace:*"
   },
   "license": "MIT",
-  "description": "Self-hosted collaborative data platform for PostgreSQL",
+  "description": "Quorum by Asmblyr — self-hosted Airtable alternative on PostgreSQL",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Asmblyr/Collaborative.git"
+    "url": "https://github.com/Asmblyr/quorum.git"
   },
   "bugs": {
-    "url": "https://github.com/Asmblyr/Collaborative/issues"
+    "url": "https://github.com/Asmblyr/quorum/issues"
   }
 }

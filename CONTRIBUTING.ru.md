@@ -6,7 +6,7 @@
 
 <!-- /languages -->
 
-Ошибки и предложения принимаются в [GitHub Issues](https://github.com/Asmblyr/Collaborative/issues).
+Ошибки и предложения принимаются в [GitHub Issues](https://github.com/Asmblyr/quorum/issues) и [Discussions](https://github.com/Asmblyr/quorum/discussions).
 Для изменения кода создайте ветку и pull request. Крупные изменения архитектуры,
 модели данных или публичных контрактов сначала обсудите в issue.
 
