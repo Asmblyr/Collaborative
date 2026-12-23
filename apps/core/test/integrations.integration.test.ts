@@ -173,6 +173,34 @@ test("native integration settings: permissions, encryption migration, dynamic ru
           (await settings.reveal(row, "storage")).secretAccessKey,
           "private-s3-secret",
         );
+        const transitValue = {
+          ...initialValues.encryption,
+          provider: "openbao-transit" as const,
+          transitMount: "transit",
+          transitKey: "quorum-secrets",
+          transitAuthMount: "kubernetes",
+          transitAuthRole: "quorum",
+        };
+        await settings.save(
+          "encryption",
+          { revision: row.revision, value: transitValue },
+          actor,
+        );
+        row = await settings.row();
+        assert.equal(
+          Object.values(row.secrets).every(
+            (value) => value.provider === "openbao-transit",
+          ),
+          true,
+        );
+        assert.equal(
+          (await settings.reveal(row, "storage")).secretAccessKey,
+          "private-s3-secret",
+        );
+        assert.equal(
+          (await settings.reveal(row, "assistant")).apiKey,
+          "private-ai-secret",
+        );
         await settings.save(
           "encryption",
           { revision: row.revision, value: initialValues.encryption },
@@ -278,9 +306,58 @@ test("native integration settings: permissions, encryption migration, dynamic ru
             .statusCode,
           200,
         );
+        const transitValue = {
+          ...initialValues.encryption,
+          provider: "openbao-transit" as const,
+          transitMount: "transit",
+          transitKey: "quorum-secrets",
+          transitAuthMount: "kubernetes",
+          transitAuthRole: "quorum",
+        };
         await settings.save(
           "encryption",
-          { revision: before.revision, value: initialValues.encryption },
+          { revision: before.revision, value: transitValue },
+          actor,
+        );
+        const beforeTransit = await settings.row();
+        const mismatchedTransitEnv = new IntegrationService(db, {
+          ...f.options,
+          env: {
+            ...f.options.env,
+            SECRETS_PROVIDER: "openbao-transit",
+            SECRETS_TRANSIT_KEY: "other-key",
+          },
+        });
+        await assert.rejects(
+          mismatchedTransitEnv.save(
+            "assistant",
+            {
+              revision: beforeTransit.revision,
+              value: beforeTransit.values.assistant,
+              secrets: { apiKey: "do-not-mix-transit" },
+            },
+            actor,
+          ),
+          { code: "integration_encryption_migration_required" },
+        );
+        assert.deepEqual(await settings.row(), beforeTransit);
+        f.setRemoteUnavailable(true);
+        assert.ok(await settings.snapshot());
+        assert.equal(
+          (await replica.inject({ url: "/assistant/status", headers: admin }))
+            .statusCode,
+          503,
+        );
+        assert.deepEqual(await settings.row(), beforeTransit);
+        f.setRemoteUnavailable(false);
+        assert.equal(
+          (await replica.inject({ url: "/assistant/status", headers: admin }))
+            .statusCode,
+          200,
+        );
+        await settings.save(
+          "encryption",
+          { revision: beforeTransit.revision, value: initialValues.encryption },
           actor,
         );
         const migration = createRequire(import.meta.url)(

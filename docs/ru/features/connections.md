@@ -76,24 +76,64 @@ PostgreSQL как версионированный ciphertext. Пароли и s
 шифрование ключом из `OAUTH_KEYS_FILE`; новый провайдер относится к подключениям
 S3/AI и не меняет действующие OAuth-сеансы.
 
-| Режим      | Настройки админки                            | Bootstrap на сервере                                                                                |
-| ---------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Локальный  | Выбор локального провайдера                  | `SECRETS_LOCAL_KEY`: 32 случайных байта, base64url                                                  |
-| Yandex KMS | ID симметричного ключа и сервисного аккаунта | `YC_OIDC_TOKEN_FILE`: projected OIDC token, федерация и права `kms.keys.encrypterDecrypter` на ключ |
+| Режим                   | Настройки админки                                                             | Bootstrap на сервере                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Локальный               | Выбор локального провайдера                                                   | `SECRETS_LOCAL_KEY`: 32 случайных байта, base64url                                                          |
+| Yandex KMS              | ID симметричного ключа и сервисного аккаунта                                  | `YC_OIDC_TOKEN_FILE`: projected OIDC token, федерация и права `kms.keys.encrypterDecrypter` на ключ         |
+| OpenBao / Vault Transit | Имя ключа Transit, mount path (`transit`), опциональные namespace и роль auth | `SECRETS_TRANSIT_ADDR` (HTTPS) + auth (`kubernetes` projected JWT, `token-file`, `approle` или dev `token`) |
 
 Локальный режим использует AES-256-GCM со случайным nonce и AAD, привязывающим
-секрет к установке и полю. KMS использует native REST encrypt/decrypt с AAD
-и краткоживущим федеративным токеном; ключ KMS не передаётся приложению.
-Размер одного секрета ограничен 8000 байт UTF-8. Lockbox в этом механизме
-не участвует: KMS защищает ключом ciphertext в базе.
+секрет к установке и полю. Yandex KMS и OpenBao / Vault Transit используют
+native REST encrypt/decrypt с AAD (`associated_data` в Transit для
+`aes256-gcm96`, не HKDF `context`) и краткоживущими токенами; ключ шифрования
+не передаётся приложению. Размер одного секрета ограничен 8000 байт UTF-8.
+Lockbox в этом механизме не участвует: KMS защищает ключом ciphertext в базе.
 
-Смена провайдера или KMS key ID проверяет новый ключ, расшифровывает секреты
+Смена провайдера или ключа KMS проверяет новый ключ, расшифровывает секреты
 старым и шифрует новым в одной транзакции. Ошибка сохраняет прежнее состояние;
 автоматического переключения на локальный ключ нет. Для защиты от потери
 данных сначала смените провайдера в админке, затем при необходимости закрепите
-его env-переменными `SECRETS_PROVIDER`, `SECRETS_YC_KMS_KEY_ID`,
-`SECRETS_YC_SERVICE_ACCOUNT_ID`. Изменение env поверх несовместимого сохранённого
-провайдера блокирует чтение секретов до восстановления согласованной настройки.
+его через `SECRETS_PROVIDER` и env-переменные провайдера
+(`SECRETS_YC_KMS_KEY_ID` / `SECRETS_YC_SERVICE_ACCOUNT_ID` для Yandex KMS или
+`SECRETS_TRANSIT_KEY` / `SECRETS_TRANSIT_MOUNT` / `SECRETS_TRANSIT_NAMESPACE` /
+`SECRETS_TRANSIT_AUTH_MOUNT` / `SECRETS_TRANSIT_AUTH_ROLE` для OpenBao / Vault
+Transit). Изменение env поверх несовместимого сохранённого провайдера блокирует
+чтение секретов до восстановления согласованной настройки.
+
+### Политика OpenBao / Vault Transit и Kubernetes auth
+
+Создайте ключ Transit типа `aes256-gcm96` (тип по умолчанию) и выдайте Quorum
+только операции `encrypt` и `decrypt` на этот ключ:
+
+```hcl
+path "transit/encrypt/quorum-secrets" {
+  capabilities = ["update"]
+}
+
+path "transit/decrypt/quorum-secrets" {
+  capabilities = ["update"]
+}
+```
+
+В Kubernetes подключите отдельный projected ServiceAccount token в Core и
+миграции (но не в UI) через `coreProjectedTokens` в Helm-чарте:
+
+```yaml
+coreProjectedTokens:
+  - name: openbao
+    audience: openbao
+    expirationSeconds: 3600
+coreEnv:
+  SECRETS_TRANSIT_ADDR: https://openbao-active.openbao.svc:8200
+  SECRETS_TRANSIT_AUTH_METHOD: kubernetes
+  SECRETS_TRANSIT_JWT_FILE: /var/run/secrets/quorum/openbao/token
+```
+
+Привяжите роль Kubernetes auth в OpenBao (`quorum`) к ServiceAccount, namespace
+и audience (`openbao`) установки Quorum и назначьте ей политику выше. Quorum
+кэширует client token, обновляет его до истечения lease и делает один повтор
+при `403`. Для собственного CA кластера передайте bundle через
+`NODE_EXTRA_CA_CERTS` (через `coreSecretFiles`).
 
 Bootstrap-ключ не задаётся через админку. Его нельзя заменять случайным новым
 значением поверх действующей установки: прежние ciphertext требуют прежнего
@@ -108,5 +148,6 @@ API. Событие аудита содержит только раздел, п�
 требует успешного получения их секретов. Уже созданные клиенты могут держать
 расшифрованные ключи в памяти до смены конфигурации или остановки процесса.
 
-См. [Yandex Workload Identity Federation](https://yandex.cloud/ru/docs/iam/concepts/workload-identity)
+См. [OpenBao Transit Secrets Engine](https://openbao.org/docs/secrets/transit/),
+[Yandex Workload Identity Federation](https://yandex.cloud/ru/docs/iam/concepts/workload-identity)
 и [KMS symmetric encryption](https://yandex.cloud/ru/docs/kms/concepts/symmetric-encryption).

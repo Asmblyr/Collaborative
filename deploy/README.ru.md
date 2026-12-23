@@ -129,6 +129,12 @@ coreEnv:
 использовать одинаковые настройки. В Docker Compose аналогичные файлы подключаются
 через приватный override с `volumes` для Core и при необходимости миграций.
 
+Для workload identity (например, Kubernetes auth в OpenBao / Vault Transit или
+Yandex OIDC) параметр `coreProjectedTokens` монтирует audience-scoped projected
+ServiceAccount tokens только для чтения по пути `/var/run/secrets/quorum/<name>/token`
+исключительно в Core и Job миграций (не в UI), сохраняя
+`automountServiceAccountToken: false`.
+
 Проверки Core: `/health` для жизни процесса, `/ready` для БД и миграций.
 UI проверяется через `/healthz`, независимо от БД. Контейнеры работают без root,
 без service-account token и с read-only root filesystem; временные файлы и

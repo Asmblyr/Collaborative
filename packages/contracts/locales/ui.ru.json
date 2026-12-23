@@ -2527,5 +2527,14 @@
   "copy.918b0307": "Доступные scopes: {{value0}}",
   "copy.985d2bf7": "Приложение сможет автоматически обновлять сессию без повторного входа, пока действует разрешение.",
   "copy.214c0a9c": "Группы и роли приложения",
-  "copy.9a0c67ef": "Обновление сессии"
+  "copy.9a0c67ef": "Обновление сессии",
+  "copy.3134813b": "OpenBao / Vault Transit",
+  "copy.4d1268da": "Ключ Transit",
+  "copy.7f1a31a3": "Путь mount Transit",
+  "copy.93528d92": "Роль auth",
+  "copy.df862ce8": "Путь auth mount",
+  "copy.318b1c4b": "Namespace (опционально)",
+  "copy.71352dcf": "Локальный ключ, Yandex KMS или OpenBao / Vault Transit",
+  "copy.92e27bc4": "OpenBao / Vault Transit настроен на сервере. Токену или роли нужны права на encrypt и decrypt этим ключом.",
+  "copy.e5e6b3f2": "Добавьте SECRETS_TRANSIT_ADDR и параметры авторизации OpenBao / Vault на сервере."
 }

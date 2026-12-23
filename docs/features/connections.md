@@ -38,17 +38,47 @@ Reversible secrets saved by these admin settings are stored in PostgreSQL as ver
 
 OAuth application secrets and protocol payloads retain their existing encryption using `OAUTH_KEYS_FILE`. The connection-secret provider does not change active OAuth sessions.
 
-| Mode       | Admin configuration                   | Server bootstrap                                                                                     |
-| ---------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Local      | Select the local provider             | `SECRETS_LOCAL_KEY`: 32 random bytes, base64url                                                      |
-| Yandex KMS | Symmetric key and service-account IDs | `YC_OIDC_TOKEN_FILE`: projected OIDC token, federation, and `kms.keys.encrypterDecrypter` on the key |
+| Mode                    | Admin configuration                                                   | Server bootstrap                                                                                            |
+| ----------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Local                   | Select the local provider                                             | `SECRETS_LOCAL_KEY`: 32 random bytes, base64url                                                             |
+| Yandex KMS              | Symmetric key and service-account IDs                                 | `YC_OIDC_TOKEN_FILE`: projected OIDC token, federation, and `kms.keys.encrypterDecrypter` on the key        |
+| OpenBao / Vault Transit | Transit key name, mount path (`transit`), optional namespace and role | `SECRETS_TRANSIT_ADDR` (HTTPS) + auth (`kubernetes` projected JWT, `token-file`, `approle`, or dev `token`) |
 
-Local encryption uses AES-256-GCM with a random nonce and AAD binding each secret to its installation and field. KMS uses native REST encrypt/decrypt with AAD and a short-lived federated token; the KMS key is never sent to the application. Each secret is limited to 8000 UTF-8 bytes. Lockbox is not involved: KMS protects ciphertext stored in the database.
+Local encryption uses AES-256-GCM with a random nonce and AAD binding each secret to its installation and field. Yandex KMS and OpenBao / Vault Transit use native REST encrypt/decrypt with AAD (`associated_data` in Transit on `aes256-gcm96`, not HKDF `context`) and short-lived tokens; the encryption key never leaves KMS. Each secret is limited to 8000 UTF-8 bytes. Lockbox is not involved: KMS protects ciphertext stored in the database.
 
-Changing provider or KMS key ID validates the new key, decrypts with the old one, and re-encrypts in one transaction. Failure preserves the previous state; there is no automatic fallback to the local key. Change provider in the admin first, then optionally lock it with `SECRETS_PROVIDER`, `SECRETS_YC_KMS_KEY_ID`, and `SECRETS_YC_SERVICE_ACCOUNT_ID`. An incompatible environment override blocks secret reads until configuration is consistent again.
+Changing provider or KMS key validates the new key, decrypts with the old one, and re-encrypts in one transaction. Failure preserves the previous state; there is no automatic fallback to the local key. Change provider in the admin first, then optionally lock it with `SECRETS_PROVIDER` and the provider-specific env variables (`SECRETS_YC_KMS_KEY_ID` / `SECRETS_YC_SERVICE_ACCOUNT_ID` for Yandex KMS, or `SECRETS_TRANSIT_KEY` / `SECRETS_TRANSIT_MOUNT` / `SECRETS_TRANSIT_NAMESPACE` / `SECRETS_TRANSIT_AUTH_MOUNT` / `SECRETS_TRANSIT_AUTH_ROLE` for OpenBao / Vault Transit). An incompatible environment override blocks secret reads until configuration is consistent again.
+
+### OpenBao / Vault Transit policy and Kubernetes auth
+
+Create a Transit `aes256-gcm96` key (the default type) and grant Quorum only `encrypt` and `decrypt` on that key:
+
+```hcl
+path "transit/encrypt/quorum-secrets" {
+  capabilities = ["update"]
+}
+
+path "transit/decrypt/quorum-secrets" {
+  capabilities = ["update"]
+}
+```
+
+In Kubernetes, mount a dedicated projected ServiceAccount token into Core and migrations (never UI) via `coreProjectedTokens` in the Helm chart:
+
+```yaml
+coreProjectedTokens:
+  - name: openbao
+    audience: openbao
+    expirationSeconds: 3600
+coreEnv:
+  SECRETS_TRANSIT_ADDR: https://openbao-active.openbao.svc:8200
+  SECRETS_TRANSIT_AUTH_METHOD: kubernetes
+  SECRETS_TRANSIT_JWT_FILE: /var/run/secrets/quorum/openbao/token
+```
+
+Bind the OpenBao Kubernetes auth role (`quorum`) to Quorum's ServiceAccount, namespace, and audience (`openbao`), and attach the policy above. Quorum caches the client token, refreshes it before lease expiry, and retries once on `403`. For self-signed cluster TLS, pass the CA bundle through `NODE_EXTRA_CA_CERTS` (mounted via `coreSecretFiles`).
 
 The bootstrap key is not set through the admin. Do not replace it with a random new value on an existing installation: old ciphertext requires the old key. Database backups need a separate protected copy of the local key or continued access to the relevant KMS key versions. After moving to KMS, the old local key may still be needed to restore older backups.
 
 Neither secrets nor ciphertext appear in audit logs or API responses. Audit events contain only section, provider, and key count. Settings remain viewable while KMS is unavailable, but connections need successful secret retrieval. Existing clients may retain decrypted keys in memory until configuration changes or the process stops.
 
-See [Yandex Workload Identity Federation](https://yandex.cloud/en/docs/iam/concepts/workload-identity) and [KMS symmetric encryption](https://yandex.cloud/en/docs/kms/concepts/symmetric-encryption).
+See [OpenBao Transit Secrets Engine](https://openbao.org/docs/secrets/transit/), [Yandex Workload Identity Federation](https://yandex.cloud/en/docs/iam/concepts/workload-identity), and [KMS symmetric encryption](https://yandex.cloud/en/docs/kms/concepts/symmetric-encryption).

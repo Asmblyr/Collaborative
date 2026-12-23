@@ -9,10 +9,13 @@ import type {
 import { securityEvent } from "../auth/security-events.js";
 import { environmentLocked, environmentValues } from "./environment.js";
 import {
+  encryptionChanged,
   initialValues,
   integrationError,
+  normalizeEncryption,
   type IntegrationRow,
 } from "./types.js";
+import { openbaoBootstrapConfigured } from "../secrets/openbao-auth.js";
 import {
   IntegrationProviders,
   storageLocation,
@@ -64,11 +67,14 @@ export class IntegrationService {
     return Object.fromEntries(
       Object.keys(initialValues).map((key) => {
         const section = key as IntegrationSection;
+        const raw = this.locked(section)
+          ? environment[section]
+          : (row.values[section] ?? initialValues[section]);
         return [
           section,
-          this.locked(section)
-            ? environment[section]
-            : (row.values[section] ?? initialValues[section]),
+          section === "encryption"
+            ? normalizeEncryption(raw as IntegrationValues["encryption"])
+            : raw,
         ];
       }),
     ) as unknown as IntegrationValues;
@@ -122,6 +128,7 @@ export class IntegrationService {
         workloadIdentity: Boolean(
           env.YC_OIDC_TOKEN_FILE ?? env.FILES_YC_TOKEN_FILE,
         ),
+        openbaoTransit: openbaoBootstrapConfigured(env),
       },
       savedSecretCount:
         Object.keys(row.secrets).length +
@@ -139,15 +146,12 @@ export class IntegrationService {
     return `asmblyr/integration/v1/${row.binding}/${slot}`;
   }
   encryptionValue(row: IntegrationRow) {
-    const stored = row.values.encryption ?? initialValues.encryption;
-    const effective = this.values(row).encryption;
+    const stored = normalizeEncryption(row.values.encryption);
+    const effective = normalizeEncryption(this.values(row).encryption);
     if (
       this.locked("encryption") &&
       Object.keys(row.secrets).length &&
-      (stored.provider !== effective.provider ||
-        (effective.provider === "yandex-kms" &&
-          (stored.keyId !== effective.keyId ||
-            stored.serviceAccountId !== effective.serviceAccountId)))
+      encryptionChanged(stored, effective)
     ) {
       throw integrationError("integration_encryption_migration_required", 503);
     }
@@ -161,7 +165,7 @@ export class IntegrationService {
       return {};
     }
     const result: Record<string, string> = {};
-    const stored = row.values.encryption ?? initialValues.encryption;
+    const stored = normalizeEncryption(row.values.encryption);
     this.encryptionValue(row);
     for (const name of secretNames[section]) {
       const slot =

@@ -58,3 +58,26 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | quote }}
     defaultMode: 0440
 {{- end }}
 {{- end -}}
+
+{{- define "quorum.projectedTokenMounts" -}}
+{{- range .Values.coreProjectedTokens }}
+- name: token-{{ .name }}
+  mountPath: /var/run/secrets/quorum/{{ .name }}
+  readOnly: true
+{{- end }}
+{{- end -}}
+
+{{- define "quorum.projectedTokenVolumes" -}}
+{{- range .Values.coreProjectedTokens }}
+- name: token-{{ .name }}
+  projected:
+    defaultMode: 0440
+    sources:
+      - serviceAccountToken:
+          path: token
+          {{- with .audience }}
+          audience: {{ . | quote }}
+          {{- end }}
+          expirationSeconds: {{ .expirationSeconds | default 3600 }}
+{{- end }}
+{{- end -}}

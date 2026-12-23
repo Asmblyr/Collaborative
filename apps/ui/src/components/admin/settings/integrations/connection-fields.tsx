@@ -66,6 +66,7 @@ export function ConnectionFields({
           options={[
             ["local", "Локальный ключ из env"],
             ["yandex-kms", "Yandex KMS"],
+            ["openbao-transit", "OpenBao / Vault Transit"],
           ]}
           disabled={disabled}
           onChange={(provider) =>
@@ -89,6 +90,57 @@ export function ConnectionFields({
               disabled={disabled}
               onChange={(serviceAccountId) =>
                 onChange({ ...current, serviceAccountId })
+              }
+            />
+          </ConnectionGrid>
+        )}
+        {current.provider === "openbao-transit" && (
+          <ConnectionGrid>
+            <ConnectionField
+              label="Ключ Transit"
+              readOnly={readOnly}
+              value={current.transitKey ?? ""}
+              placeholder="quorum-secrets"
+              disabled={disabled}
+              onChange={(transitKey) => onChange({ ...current, transitKey })}
+            />
+            <ConnectionField
+              label="Путь mount Transit"
+              readOnly={readOnly}
+              value={current.transitMount ?? ""}
+              placeholder="transit"
+              disabled={disabled}
+              onChange={(transitMount) =>
+                onChange({ ...current, transitMount })
+              }
+            />
+            <ConnectionField
+              label="Роль auth"
+              readOnly={readOnly}
+              value={current.transitAuthRole ?? ""}
+              placeholder="quorum"
+              disabled={disabled}
+              onChange={(transitAuthRole) =>
+                onChange({ ...current, transitAuthRole })
+              }
+            />
+            <ConnectionField
+              label="Путь auth mount"
+              readOnly={readOnly}
+              value={current.transitAuthMount ?? ""}
+              placeholder="kubernetes"
+              disabled={disabled}
+              onChange={(transitAuthMount) =>
+                onChange({ ...current, transitAuthMount })
+              }
+            />
+            <ConnectionField
+              label="Namespace (опционально)"
+              readOnly={readOnly}
+              value={current.transitNamespace ?? ""}
+              disabled={disabled}
+              onChange={(transitNamespace) =>
+                onChange({ ...current, transitNamespace })
               }
             />
           </ConnectionGrid>

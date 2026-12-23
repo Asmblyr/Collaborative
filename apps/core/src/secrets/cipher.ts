@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 export interface Ciphertext {
   version: 1;
-  provider: "local" | "yandex-kms";
+  provider: "local" | "yandex-kms" | "openbao-transit";
   data: string;
   keyId?: string;
   keyVersion?: string;

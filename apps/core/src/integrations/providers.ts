@@ -10,6 +10,11 @@ import {
   type SecretCipher,
 } from "../secrets/cipher.js";
 import { yandexKmsCipher } from "../secrets/yandex-kms.js";
+import {
+  openbaoTokenProvider,
+  resolveOpenBaoAuthMethod,
+} from "../secrets/openbao-auth.js";
+import { openbaoTransitCipher } from "../secrets/openbao-transit.js";
 import { s3Storage } from "../files/storage/s3.js";
 import { yandexStorage } from "../files/storage/yandex.js";
 import { storageFromEnv } from "../files/storage/config.js";
@@ -42,17 +47,23 @@ export class IntegrationProviders {
   constructor(readonly options: IntegrationOptions) {}
 
   cipher(value: EncryptionConnection) {
-    const provider = this.options.env.SECRETS_PROVIDER?.trim();
-    if (
-      !provider &&
-      (this.options.env.SECRETS_YC_KMS_KEY_ID?.trim() ||
-        this.options.env.SECRETS_YC_SERVICE_ACCOUNT_ID?.trim())
-    ) {
+    const env = this.options.env;
+    const provider = env.SECRETS_PROVIDER?.trim();
+    const hasProviderSpecificEnv = Boolean(
+      env.SECRETS_YC_KMS_KEY_ID?.trim() ||
+        env.SECRETS_YC_SERVICE_ACCOUNT_ID?.trim() ||
+        env.SECRETS_TRANSIT_MOUNT?.trim() ||
+        env.SECRETS_TRANSIT_KEY?.trim() ||
+        env.SECRETS_TRANSIT_NAMESPACE?.trim() ||
+        env.SECRETS_TRANSIT_AUTH_MOUNT?.trim() ||
+        env.SECRETS_TRANSIT_AUTH_ROLE?.trim(),
+    );
+    if (!provider && hasProviderSpecificEnv) {
       throw integrationError("integration_configuration_invalid", 503);
     }
     if (
-      Boolean(this.options.env.SECRETS_PROVIDER?.trim()) &&
-      !["local", "yandex-kms"].includes(this.options.env.SECRETS_PROVIDER ?? "")
+      Boolean(provider) &&
+      !["local", "yandex-kms", "openbao-transit"].includes(provider ?? "")
     ) {
       throw integrationError("integration_configuration_invalid", 503);
     }
@@ -62,11 +73,43 @@ export class IntegrationProviders {
       if (this.options.cipher) {
         cipher = this.options.cipher(value);
       } else if (value.provider === "local") {
-        cipher = localCipher(this.options.env.SECRETS_LOCAL_KEY);
+        cipher = localCipher(env.SECRETS_LOCAL_KEY);
+      } else if (value.provider === "openbao-transit") {
+        const addr = env.SECRETS_TRANSIT_ADDR?.trim();
+        const key = value.transitKey?.trim();
+        if (!addr || !key) {
+          throw new SecretError();
+        }
+        const method = resolveOpenBaoAuthMethod(env);
+        const auth = openbaoTokenProvider(
+          {
+            addr,
+            method,
+            namespace: value.transitNamespace || undefined,
+            authMount: value.transitAuthMount || undefined,
+            authRole: value.transitAuthRole || undefined,
+            jwtFile: env.SECRETS_TRANSIT_JWT_FILE,
+            tokenFile: env.SECRETS_TRANSIT_TOKEN_FILE,
+            token: env.SECRETS_TRANSIT_TOKEN,
+            roleId: env.SECRETS_TRANSIT_APPROLE_ROLE_ID,
+            roleIdFile: env.SECRETS_TRANSIT_APPROLE_ROLE_ID_FILE,
+            secretId: env.SECRETS_TRANSIT_APPROLE_SECRET_ID,
+            secretIdFile: env.SECRETS_TRANSIT_APPROLE_SECRET_ID_FILE,
+          },
+          this.options.exchange,
+        );
+        cipher = openbaoTransitCipher(
+          {
+            addr,
+            mount: value.transitMount || undefined,
+            key,
+            namespace: value.transitNamespace || undefined,
+          },
+          auth,
+          this.options.exchange,
+        );
       } else {
-        const tokenFile =
-          this.options.env.YC_OIDC_TOKEN_FILE ??
-          this.options.env.FILES_YC_TOKEN_FILE;
+        const tokenFile = env.YC_OIDC_TOKEN_FILE ?? env.FILES_YC_TOKEN_FILE;
         if (!tokenFile || !value.keyId || !value.serviceAccountId) {
           throw new SecretError();
         }

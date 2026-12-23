@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import type { Knex } from "knex";
 import type { IntegrationService } from "../integrations/service.js";
 import {
-  initialValues,
+  encryptionChanged,
   integrationError,
+  normalizeEncryption,
   type IntegrationRow,
 } from "../integrations/types.js";
 import type { Ciphertext } from "../secrets/cipher.js";
@@ -23,12 +24,8 @@ export async function assertConnectionEncryption(
   hasCiphertext = false,
 ) {
   const effective = settings.encryptionValue(row);
-  const stored = row.values.encryption ?? initialValues.encryption;
-  const changed =
-    stored.provider !== effective.provider ||
-    (effective.provider === "yandex-kms" &&
-      (stored.keyId !== effective.keyId ||
-        stored.serviceAccountId !== effective.serviceAccountId));
+  const stored = normalizeEncryption(row.values.encryption);
+  const changed = encryptionChanged(stored, effective);
   if (
     changed &&
     (hasCiphertext ||
@@ -73,7 +70,7 @@ export class ConnectionVault {
       throw integrationError("connection_unavailable", 404);
     }
     await assertConnectionEncryption(this.settings, this.row, this.db, true);
-    const stored = this.row.values.encryption ?? initialValues.encryption;
+    const stored = normalizeEncryption(this.row.values.encryption);
     const plaintext = await this.settings.providers
       .cipher(stored)
       .decrypt(secret.ciphertext, context(id));
@@ -121,9 +118,11 @@ export async function rotateConnectionSecrets(
   deadline: number,
 ) {
   const previous = settings.providers.cipher(
-    old.values.encryption ?? initialValues.encryption,
+    normalizeEncryption(old.values.encryption),
   );
-  const cipher = settings.providers.cipher(next.values.encryption!);
+  const cipher = settings.providers.cipher(
+    normalizeEncryption(next.values.encryption),
+  );
   const rows = await db<VaultRow>("asmblyr_connection_secrets")
     .withSchema("public")
     .select();

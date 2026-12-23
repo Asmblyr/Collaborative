@@ -51,6 +51,11 @@ const names = {
     "SECRETS_PROVIDER",
     "SECRETS_YC_KMS_KEY_ID",
     "SECRETS_YC_SERVICE_ACCOUNT_ID",
+    "SECRETS_TRANSIT_MOUNT",
+    "SECRETS_TRANSIT_KEY",
+    "SECRETS_TRANSIT_NAMESPACE",
+    "SECRETS_TRANSIT_AUTH_MOUNT",
+    "SECRETS_TRANSIT_AUTH_ROLE",
   ],
 };
 
@@ -119,9 +124,19 @@ export function environmentValues(env: NodeJS.ProcessEnv): IntegrationValues {
           : env.OPENAI_API_MODEL_THINKING === "true",
     },
     encryption: {
-      provider: env.SECRETS_PROVIDER === "yandex-kms" ? "yandex-kms" : "local",
+      provider:
+        env.SECRETS_PROVIDER === "yandex-kms"
+          ? "yandex-kms"
+          : env.SECRETS_PROVIDER === "openbao-transit"
+            ? "openbao-transit"
+            : "local",
       keyId: env.SECRETS_YC_KMS_KEY_ID ?? "",
       serviceAccountId: env.SECRETS_YC_SERVICE_ACCOUNT_ID ?? "",
+      transitMount: env.SECRETS_TRANSIT_MOUNT?.trim() ?? "",
+      transitKey: env.SECRETS_TRANSIT_KEY?.trim() ?? "",
+      transitNamespace: env.SECRETS_TRANSIT_NAMESPACE?.trim() ?? "",
+      transitAuthMount: env.SECRETS_TRANSIT_AUTH_MOUNT?.trim() ?? "",
+      transitAuthRole: env.SECRETS_TRANSIT_AUTH_ROLE?.trim() ?? "",
     },
   };
 }
