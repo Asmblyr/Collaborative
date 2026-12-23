@@ -23,6 +23,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
   computeScrollerMetrics,
+  nextAutoScrollFollowing,
 } from "../src/components/ui/message-scroller";
 
 test("showToast coalesces duplicate active notifications and renders overflow-visible manual popover", (t) => {
@@ -88,6 +89,51 @@ test("MessageScroller computes stick-to-bottom metrics and localizes jump contro
     isAtEnd: true,
   });
 
+  // Streaming growth (scrollHeight jumped while scrollTop stayed unchanged) keeps following active
+  assert.equal(
+    nextAutoScrollFollowing({
+      previousFollowing: true,
+      previousScrollTop: 580,
+      scrollTop: 580,
+      isAtEnd: false,
+      userInteracting: false,
+    }),
+    true,
+  );
+  // Upward user scroll disengages following
+  assert.equal(
+    nextAutoScrollFollowing({
+      previousFollowing: true,
+      previousScrollTop: 580,
+      scrollTop: 540,
+      isAtEnd: false,
+      userInteracting: false,
+    }),
+    false,
+  );
+  // Explicit upward wheel/touch disengages following even before scrollTop drops
+  assert.equal(
+    nextAutoScrollFollowing({
+      previousFollowing: true,
+      previousScrollTop: 580,
+      scrollTop: 580,
+      isAtEnd: false,
+      userInteracting: true,
+    }),
+    false,
+  );
+  // Reaching the bottom edge re-engages following
+  assert.equal(
+    nextAutoScrollFollowing({
+      previousFollowing: false,
+      previousScrollTop: 400,
+      scrollTop: 570,
+      isAtEnd: true,
+      userInteracting: false,
+    }),
+    true,
+  );
+
   const markup = renderToStaticMarkup(
     createElement(
       TranslationProvider,
@@ -106,7 +152,11 @@ test("MessageScroller computes stick-to-bottom metrics and localizes jump contro
               null,
               createElement(
                 MessageScrollerItem,
-                { messageId: "msg-1", scrollAnchor: true },
+                {
+                  messageId: "msg-1",
+                  scrollAnchor: true,
+                  disableContentVisibility: true,
+                },
                 "Hello",
               ),
             ),
@@ -119,6 +169,7 @@ test("MessageScroller computes stick-to-bottom metrics and localizes jump contro
   assert.match(markup, /data-slot="message-scroller"/);
   assert.match(markup, /data-message-id="msg-1"/);
   assert.match(markup, /data-active="false"/);
+  assert.equal(markup.includes("content-visibility:auto"), false);
   assert.match(markup, /Go to latest message/);
 });
 

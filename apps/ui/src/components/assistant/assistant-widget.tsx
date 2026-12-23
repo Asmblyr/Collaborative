@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/tooltip";
 import { AssistantChat } from "./assistant-chat";
 import { AssistantPanel } from "./assistant-panel";
-import { AssistantSettings } from "./assistant-settings";
 import { AssistantConnections } from "./assistant-connections";
 import { AssistantHistory } from "./assistant-history";
 import { useAssistant } from "./use-assistant";
@@ -75,6 +74,26 @@ export function AssistantWidget() {
   useEffect(() => {
     setAvailable(visible);
   }, [setAvailable, visible]);
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === "j"
+      ) {
+        event.preventDefault();
+        setOpen((previous) => !previous);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [visible, setOpen]);
   const titleId = useId(),
     descriptionId = useId();
   if (!visible) {
@@ -139,8 +158,12 @@ export function AssistantWidget() {
               <TooltipContent
                 side="left"
                 portalContainer={container}
+                className="flex items-center gap-1.5"
               >
-                {copy("Ассистент")}
+                <span>{copy("Ассистент")}</span>
+                <kbd className="rounded border border-current/20 px-1 py-0.5 font-sans text-[10px] leading-none opacity-80">
+                  ⌘J
+                </kbd>
               </TooltipContent>
             </Tooltip>
           )}
@@ -168,14 +191,14 @@ export function AssistantWidget() {
               <span className="assistant-glow-halo" />
               <span className="assistant-glow-edge" />
             </span>
-            <header className="assistant-header flex shrink-0 items-center gap-2 px-4 pb-3 pt-4">
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <Sparkles className="size-4 shrink-0" />
+            <header className="assistant-header flex shrink-0 items-center gap-2 border-b border-border/60 px-4 py-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                <Sparkles className="size-4 shrink-0 text-primary" />
                 <div className="min-w-0 flex-1">
                   <h2
                     id={titleId}
                     tabIndex={-1}
-                    className="truncate text-sm font-semibold outline-none"
+                    className="truncate text-sm font-semibold leading-tight outline-none"
                     title={
                       assistant.history.conversation?.title?.trim() ||
                       copy("Ассистент Quorum")
@@ -184,26 +207,14 @@ export function AssistantWidget() {
                     {assistant.history.conversation?.title?.trim() ||
                       copy("Ассистент Quorum")}
                   </h2>
-                  <p
-                    id={descriptionId}
-                    className="truncate text-xs text-muted-foreground"
-                  >
-                    {assistant.history.conversation?.title?.trim()
-                      ? assistant.status.model
-                        ? `${copy("Ассистент Quorum")} · ${assistant.status.model}`
-                        : copy("Ассистент Quorum")
-                      : assistant.status.model}
-                  </p>
+                  <AssistantConnections
+                    triggerVariant="status"
+                    dataEnabled={dataEnabled}
+                    descriptionId={descriptionId}
+                  />
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-0.5">
-                <AssistantConnections />
-                <AssistantSettings
-                  status={assistant.status}
-                  value={assistant.settings}
-                  onChange={assistant.setSettings}
-                  disabled={assistant.pending || !assistant.statusReady}
-                />
                 <AssistantIconButton
                   label={copy("История сессий")}
                   disabled={assistant.pending || !assistant.statusReady}
