@@ -75,10 +75,14 @@ test("parseAssistantStatus parses attachments status and restoreAssistantMessage
         maxInlineBytes: 204800,
         acceptedExtensions: [".png", ".csv"],
       },
+      availableCollectionsCount: 0,
+      canManageCollections: true,
     },
   });
   assert.equal(status.attachments?.storageConfigured, true);
   assert.deepEqual(status.attachments?.acceptedExtensions, [".png", ".csv"]);
+  assert.equal(status.availableCollectionsCount, 0);
+  assert.equal(status.canManageCollections, true);
 
   const restored = restoreAssistantMessages([
     {

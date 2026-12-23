@@ -122,3 +122,24 @@ Context and tool-result data go to the configured provider. Provider choice, tra
 Write cards distinguish completion, rejection, pre-write failure, and unknown outcome. Results can be reopened and refreshed through a read-only status request without repeating confirmation. Links open the Google file/spreadsheet when available. Viewing remains owner- and lifetime-bound; see [Google Workspace](./google-workspace.md).
 
 Cancellation works through any Core replica: PostgreSQL stores the request, and the active process checks every 500 ms. Process restart interrupts the stream; seamless generation continuation is unsupported. Prepared plugin forms are stored in PostgreSQL for twenty minutes and check ownership when opened.
+
+## File attachments
+
+Users can attach up to 4 files per message via the composer paperclip button, drag-and-drop onto the assistant popover, or clipboard paste (`⌘V`/`Ctrl+V`). Supported formats are raster images (`PNG`, `JPEG`, `WebP`, `GIF`, up to 5 MB), spreadsheets/tables (`CSV`, `TSV`, `XLSX`, up to 10 MB), and documents (`PDF`, `DOCX`, `TXT`, `MD`, `JSON`, `YAML`, `LOG`, `XML`, up to 10 MB).
+
+- **Storage and inline fallback**: When S3 storage is configured, uploaded drafts are stored privately at `assistant-attachments/<id>` and cleaned up on draft deletion, expiry (24h), or conversation deletion. When S3 is not configured, text and delimited tables (`CSV`, `TSV`, `TXT`, `MD`, `JSON`, `YAML`, `LOG`, `XML`) up to 200 KB still work inline without S3; images, PDFs, and Office files require S3.
+- **Security and isolation**: Uploads validate magic bytes and zip-bomb bounds (`<= 24 MB` uncompressed for XLSX, `<= 12 MB` for DOCX) and reject SVG/HTML/executables. Endpoints (`POST /assistant/attachments`, `GET /assistant/attachments/:id/preview`, `DELETE /assistant/attachments/:id`) require human assistant access and strict owner isolation, including for superusers. Image previews serve `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: default-src 'none'; sandbox`.
+- **Model routing and attachment tools**: Images are sent inline as multimodal parts; PDFs up to 4 MB are sent natively to OpenAI Responses (`input_file`) and Google Gemini (`image_url`) alongside server-extracted text, while other providers receive extracted text. File content is always framed as untrusted data. Whenever a conversation contains attachments, Core exposes conversation-scoped `inspect_attachment`, `query_attachment_rows`, and `aggregate_attachment` tools (up to 10 sheets, 5,000 rows, 100 columns per table) even when database data access is off.
+
+## Isolated calculation sandbox
+
+Core provides a built-in `run_calculation` tool backed by an isolated **QuickJS-WASM** (`quickjs-emscripten`) runtime created and disposed per call (never `node:vm`).
+
+- **Resource and capability boundaries**: Each call is bounded to 32 MB RAM, 128 KB stack, 2 seconds wall-clock CPU interrupt timeout, 8,000 characters of code, 2 MB JSON input, and 32,000 characters of JSON output. There is no network, filesystem, `process`, `require`, `fetch`, `Buffer`, or host timer access.
+- **Inputs**: Scripts receive `INPUT = { data, table, document }` — either explicit JSON (`dataJson`) or an owner- and conversation-verified attached table/document (`attachmentId`, optional `sheet`) — so the assistant can execute exact financial, percentage, deduplication, and multi-column transformations without mental arithmetic.
+
+## Floating popover and empty-access visibility
+
+The assistant opens as an edge-resizable floating popover (`⌘J`/`Ctrl+J`) whose size persists in browser `localStorage`. Model selection and reasoning depth are configured centrally in admin integration settings rather than per chat message.
+
+`GET /assistant/status` reports `availableCollectionsCount` (count of readable MCP-enabled collections for the caller) and `canManageCollections`. When zero collections are currently exposed to the assistant, the welcome card and connections header pill display an explicit notice — with a direct link to `/admin/collections` for superusers — while chat, file attachments, and `run_calculation` remain usable.

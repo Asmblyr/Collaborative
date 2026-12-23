@@ -2563,5 +2563,9 @@
   "copy.85baeb17": "Images, CSV/XLSX, PDF, DOCX, text · up to 10 MB",
   "copy.5d9f3e8e": "Attach file",
   "copy.dc9ed7f8": "Attach file (CSV, TSV, text up to 200 KB; connect S3 for images, PDF, and XLSX)",
-  "copy.db0d3330": "Attach file (image, CSV/XLSX, PDF, DOCX, text)"
+  "copy.db0d3330": "Attach file (image, CSV/XLSX, PDF, DOCX, text)",
+  "copy.03c3b298": "No exposed collections",
+  "copy.10c891ae": "No collections are exposed to the assistant yet. Enable assistant access in collection settings.",
+  "copy.444af153": "You do not have collections exposed to the assistant yet. You can still chat or attach files.",
+  "copy.9d418b4b": "Open collections"
 }

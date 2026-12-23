@@ -22,6 +22,7 @@ const toolLabels: Record<string, string> = {
   inspect_attachment: "Изучаю вложенный файл",
   query_attachment_rows: "Ищу строки во вложенной таблице",
   aggregate_attachment: "Считаю показатели по вложенной таблице",
+  run_calculation: "Выполняю расчёт в песочнице",
 };
 
 /** Only controlled labels and counters leave Core; no arguments or model reasoning. */

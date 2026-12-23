@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { ChevronDown, Plug } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, Database, Plug } from "lucide-react";
 import { Button } from "@asmblyr/quorum-kit/ui/button";
 import { EditorDialog } from "@/components/ui/editor-dialog";
 import { GoogleConnectionPanel } from "../settings/google-connection-panel";
@@ -13,15 +14,20 @@ export function AssistantConnections({
   triggerVariant,
   dataEnabled = true,
   descriptionId,
+  availableCollectionsCount,
+  canManageCollections = false,
 }: {
   showLabel?: boolean;
   triggerVariant?: "icon" | "label" | "status";
   dataEnabled?: boolean;
   descriptionId?: string;
+  availableCollectionsCount?: number;
+  canManageCollections?: boolean;
 }) {
   const copy = useUiCopy();
   const [open, setOpen] = useState(false);
   const mode = triggerVariant ?? (showLabel ? "label" : "icon");
+  const noCollectionsExposed = dataEnabled && availableCollectionsCount === 0;
 
   return (
     <>
@@ -35,14 +41,18 @@ export function AssistantConnections({
         >
           <span
             className={`size-1.5 shrink-0 rounded-full ${
-              dataEnabled ? "bg-status-ok" : "bg-status-warn"
+              !dataEnabled || noCollectionsExposed
+                ? "bg-status-warn"
+                : "bg-status-ok"
             }`}
             aria-hidden="true"
           />
           <span className="truncate">
-            {dataEnabled
-              ? copy("Данные и подключения")
-              : copy("Только чат · подключения")}
+            {!dataEnabled
+              ? copy("Только чат · подключения")
+              : noCollectionsExposed
+                ? copy("Нет открытых коллекций")
+                : copy("Данные и подключения")}
           </span>
           <ChevronDown
             className="size-3 shrink-0 opacity-70"
@@ -76,6 +86,40 @@ export function AssistantConnections({
           {() => (
             <>
               <AssistantDataControl />
+              {noCollectionsExposed && (
+                <div className="mb-3 flex flex-col gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-foreground">
+                  <div className="flex items-start gap-2">
+                    <Database
+                      className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                      aria-hidden="true"
+                    />
+                    <p>
+                      {canManageCollections
+                        ? copy(
+                            "Для ассистента пока не открыта ни одна коллекция. Включите доступ ассистента в настройках нужных коллекций.",
+                          )
+                        : copy(
+                            "У вас пока нет коллекций с открытым доступом для ассистента. Можно задавать вопросы в чате или прикреплять файлы.",
+                          )}
+                    </p>
+                  </div>
+                  {canManageCollections && (
+                    <div>
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="h-7 text-xs"
+                        onClick={() => setOpen(false)}
+                      >
+                        <Link href="/admin/collections">
+                          {copy("Открыть коллекции")}
+                        </Link>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
               <GoogleConnectionPanel />
             </>
           )}

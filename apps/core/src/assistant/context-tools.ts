@@ -54,6 +54,11 @@ import {
 } from "./attachments/tools.js";
 import { loadConversationAttachments } from "./attachments/service.js";
 import { toAttachmentSummary } from "./attachments/limits.js";
+import {
+  executeRunCalculation,
+  sandboxToolDefinition,
+  sandboxToolNames,
+} from "./sandbox/tool.js";
 
 const MAX_CONTEXT_SKILLS = 30;
 const MAX_CONTEXT_SKILLS_CHARS = 12_000;
@@ -69,6 +74,7 @@ const noContextInjectionTools = new Set([
   "present_form",
   "propose_write",
   ...attachmentToolNames,
+  ...sandboxToolNames,
 ]);
 
 function isNullableProperty(property: unknown): boolean {
@@ -184,7 +190,7 @@ export async function createContextTools(
     : [];
   const attachmentSummaries = conversationAttachments.map(toAttachmentSummary);
   const attachmentOnlyTools = attachmentSummaries.length
-    ? attachmentToolDefinitions
+    ? [...attachmentToolDefinitions, sandboxToolDefinition]
     : [];
 
   if (!context && !dataEnabled) {
@@ -210,17 +216,26 @@ export async function createContextTools(
       forms: [],
       execute: async (name, args, signal) => {
         try {
-          if (!attachmentToolNames.has(name) || !attachmentOnlyTools.length) {
-            return unavailableToolResult;
-          }
           const definition = attachmentOnlyTools.find(
             (tool) => tool.name === name,
-          )!;
+          );
+          if (!definition) {
+            return unavailableToolResult;
+          }
           const body = objectInput(
             args,
             Object.keys(definition.parameters.properties),
           );
           signal?.throwIfAborted();
+          if (sandboxToolNames.has(name)) {
+            return await executeRunCalculation(
+              db,
+              access.principal.id,
+              sessionId,
+              body,
+              signal,
+            );
+          }
           return await executeAttachmentTool(
             db,
             access.principal.id,
@@ -304,17 +319,26 @@ export async function createContextTools(
     forms: formCards,
     execute: async (name, args, signal) => {
       try {
-        if (!attachmentToolNames.has(name) || !attachmentOnlyTools.length) {
-          return unavailableToolResult;
-        }
         const definition = attachmentOnlyTools.find(
           (tool) => tool.name === name,
-        )!;
+        );
+        if (!definition) {
+          return unavailableToolResult;
+        }
         const body = objectInput(
           args,
           Object.keys(definition.parameters.properties),
         );
         signal?.throwIfAborted();
+        if (sandboxToolNames.has(name)) {
+          return await executeRunCalculation(
+            db,
+            access.principal.id,
+            sessionId,
+            body,
+            signal,
+          );
+        }
         return await executeAttachmentTool(
           db,
           access.principal.id,
@@ -364,7 +388,8 @@ export async function createContextTools(
           ),
       page.enabled && Boolean(context?.table),
     ),
-    ...attachmentOnlyTools,
+    ...(attachmentSummaries.length ? attachmentToolDefinitions : []),
+    sandboxToolDefinition,
   ];
   const results = new Map<string, AssistantSelection>();
   tools.execute = async (name, args, signal) => {
@@ -376,6 +401,15 @@ export async function createContextTools(
         Object.keys(definition.parameters.properties),
       );
       signal?.throwIfAborted();
+      if (sandboxToolNames.has(name)) {
+        return await executeRunCalculation(
+          db,
+          access.principal.id,
+          sessionId,
+          body,
+          signal,
+        );
+      }
       if (attachmentToolNames.has(name)) {
         return await executeAttachmentTool(
           db,

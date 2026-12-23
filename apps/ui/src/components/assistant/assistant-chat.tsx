@@ -103,6 +103,9 @@ export function AssistantChat({
   attachmentsStatus,
   onAddAttachments,
   onRemoveAttachment,
+  dataEnabled = true,
+  availableCollectionsCount,
+  canManageCollections = false,
 }: {
   messages: AssistantMessage[];
   draft: string;
@@ -130,6 +133,9 @@ export function AssistantChat({
   attachmentsStatus?: AssistantAttachmentsStatus;
   onAddAttachments?: (files: readonly File[]) => void;
   onRemoveAttachment?: (localId: string) => void;
+  dataEnabled?: boolean;
+  availableCollectionsCount?: number;
+  canManageCollections?: boolean;
 }) {
   const copy = useUiCopy();
 
@@ -357,6 +363,9 @@ export function AssistantChat({
                   <AssistantWelcome
                     context={welcomeContext}
                     skills={skills}
+                    dataEnabled={dataEnabled}
+                    availableCollectionsCount={availableCollectionsCount}
+                    canManageCollections={canManageCollections}
                     onPrompt={(prompt) => {
                       onDraft(prompt);
                       input.current?.focus();

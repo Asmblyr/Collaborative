@@ -22,6 +22,13 @@ function positiveInteger(value: unknown): number {
   return value;
 }
 
+function nonNegativeInteger(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+    throw new AssistantStatusRequestError();
+  }
+  return value;
+}
+
 const efforts = new Set(["low", "medium", "high", "max"]);
 function parseSettings(value: unknown): AssistantStatus["settings"] {
   if (value === undefined) {
@@ -89,6 +96,18 @@ export function parseAssistantStatus(value: unknown): AssistantStatus {
   }
   const limits = object(data.limits);
   const attachments = parseAttachments(data.attachments);
+  const availableCollectionsCount =
+    data.availableCollectionsCount === undefined
+      ? undefined
+      : nonNegativeInteger(data.availableCollectionsCount);
+  const canManageCollections =
+    data.canManageCollections === undefined
+      ? undefined
+      : typeof data.canManageCollections === "boolean"
+        ? data.canManageCollections
+        : (() => {
+            throw new AssistantStatusRequestError();
+          })();
   return {
     available: true,
     ...(typeof data.model === "string" ? { model: data.model } : {}),
@@ -99,6 +118,10 @@ export function parseAssistantStatus(value: unknown): AssistantStatus {
     },
     settings: parseSettings(data.settings),
     ...(attachments ? { attachments } : {}),
+    ...(availableCollectionsCount !== undefined
+      ? { availableCollectionsCount }
+      : {}),
+    ...(canManageCollections !== undefined ? { canManageCollections } : {}),
   };
 }
 
