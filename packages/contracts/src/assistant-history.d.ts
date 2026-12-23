@@ -1,5 +1,8 @@
 import type { AssistantTurnSummary } from "./index.js";
-import type { AssistantActivity } from "./assistant.js";
+import type {
+  AssistantActivity,
+  AssistantAttachmentSummary,
+} from "./assistant.js";
 
 export interface AssistantConversation {
   id: string;
@@ -14,6 +17,7 @@ export interface AssistantHistoryMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  attachments?: AssistantAttachmentSummary[];
   activity?: AssistantActivity[];
   status: "pending" | "completed" | "failed" | "cancelled" | "interrupted";
   createdAt: string;

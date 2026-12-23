@@ -48,6 +48,9 @@ export function restoreAssistantMessages(
     id: message.id,
     role: message.role,
     content: message.content,
+    ...(message.attachments?.length
+      ? { attachments: message.attachments }
+      : {}),
     activity: message.activity,
     contextScope: message.contextScope,
     contextLabel: message.contextLabel,

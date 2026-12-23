@@ -5,7 +5,21 @@ import type {
   AssistantTurnSummary,
   AssistantPluginResult,
   AssistantActivity,
+  AssistantAttachmentKind,
+  AssistantAttachmentSummary,
+  AssistantAttachmentsStatus,
 } from "@asmblyr/quorum-contracts";
+
+export interface ComposerAttachment {
+  localId: string;
+  filename: string;
+  size: number;
+  kind: AssistantAttachmentKind;
+  status: "uploading" | "ready" | "error";
+  summary?: AssistantAttachmentSummary;
+  localPreviewUrl?: string;
+  error?: string;
+}
 
 export interface AssistantWriteDiffEntry {
   field: string;
@@ -73,6 +87,7 @@ export interface AssistantMessage {
   id: string;
   role: "assistant" | "user";
   content: string;
+  attachments?: AssistantAttachmentSummary[];
   activity?: AssistantActivity[];
   activityDraft?: string;
   startedAt?: number;
@@ -120,6 +135,7 @@ export interface AssistantStatus {
     thinking: "required" | "optional" | "unsupported";
     defaultThinking: boolean;
   };
+  attachments?: AssistantAttachmentsStatus;
 }
 
 export const welcomeMessage: AssistantMessage = {

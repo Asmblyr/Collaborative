@@ -47,6 +47,13 @@ import {
   type AssistantFormCard,
   type AssistantRecordCard,
 } from "./widgets.js";
+import {
+  attachmentToolDefinitions,
+  attachmentToolNames,
+  executeAttachmentTool,
+} from "./attachments/tools.js";
+import { loadConversationAttachments } from "./attachments/service.js";
+import { toAttachmentSummary } from "./attachments/limits.js";
 
 const MAX_CONTEXT_SKILLS = 30;
 const MAX_CONTEXT_SKILLS_CHARS = 12_000;
@@ -61,6 +68,7 @@ const noContextInjectionTools = new Set([
   "present_record",
   "present_form",
   "propose_write",
+  ...attachmentToolNames,
 ]);
 
 function isNullableProperty(property: unknown): boolean {
@@ -170,17 +178,29 @@ export async function createContextTools(
     }
     activeSkill = resolved;
   }
+  const sessionId = options.sessionId ?? null;
+  const conversationAttachments = sessionId
+    ? await loadConversationAttachments(db, access.principal.id, sessionId)
+    : [];
+  const attachmentSummaries = conversationAttachments.map(toAttachmentSummary);
+  const attachmentOnlyTools = attachmentSummaries.length
+    ? attachmentToolDefinitions
+    : [];
+
   if (!context && !dataEnabled) {
-    if (!activeSkill) {
+    if (!activeSkill && !attachmentOnlyTools.length) {
       return undefined;
     }
     return {
       context: {
         pageContextProvided: false,
         dataAccessEnabled: false,
-        activeSkill,
+        ...(activeSkill ? { activeSkill } : {}),
+        ...(attachmentSummaries.length
+          ? { attachments: attachmentSummaries }
+          : {}),
       },
-      definitions: [],
+      definitions: [...attachmentOnlyTools],
       proposals: [],
       selections: [],
       pluginResults: [],
@@ -188,7 +208,30 @@ export async function createContextTools(
       writeProposals: [],
       records: [],
       forms: [],
-      execute: async () => unavailableToolResult,
+      execute: async (name, args, signal) => {
+        try {
+          if (!attachmentToolNames.has(name) || !attachmentOnlyTools.length) {
+            return unavailableToolResult;
+          }
+          const definition = attachmentOnlyTools.find(
+            (tool) => tool.name === name,
+          )!;
+          const body = objectInput(
+            args,
+            Object.keys(definition.parameters.properties),
+          );
+          signal?.throwIfAborted();
+          return await executeAttachmentTool(
+            db,
+            access.principal.id,
+            sessionId,
+            name,
+            body,
+          );
+        } catch (error) {
+          return toolErrorResult(error);
+        }
+      },
     };
   }
   // Workspace remains an explicit conversation scope when the page is omitted.
@@ -225,11 +268,17 @@ export async function createContextTools(
         ...page.snapshot,
         ...(currentUser ? { currentUser } : {}),
         ...skillContext,
+        ...(attachmentSummaries.length
+          ? { attachments: attachmentSummaries }
+          : {}),
       }
     : {
         workspace: page.snapshot.workspace,
         ...(currentUser ? { currentUser } : {}),
         ...skillContext,
+        ...(attachmentSummaries.length
+          ? { attachments: attachmentSummaries }
+          : {}),
       };
   const selections: AssistantSelection[] = [];
   const pluginResults = new PluginResults();
@@ -237,7 +286,6 @@ export async function createContextTools(
   const recordCards: AssistantRecordCard[] = [];
   const formCards: AssistantFormCard[] = [];
   const writeProposalStore = options.writeProposals ?? new WriteProposalStore();
-  const sessionId = options.sessionId ?? null;
   const tools: AssistantTools = {
     context: dataAccess
       ? {
@@ -246,7 +294,7 @@ export async function createContextTools(
           dataAccessEnabled: dataEnabled,
         }
       : snapshot,
-    definitions: [],
+    definitions: [...attachmentOnlyTools],
     proposals: [],
     selections,
     pluginResults: pluginResults.cards,
@@ -254,7 +302,30 @@ export async function createContextTools(
     writeProposals: writeProposalCards,
     records: recordCards,
     forms: formCards,
-    execute: async () => unavailableToolResult,
+    execute: async (name, args, signal) => {
+      try {
+        if (!attachmentToolNames.has(name) || !attachmentOnlyTools.length) {
+          return unavailableToolResult;
+        }
+        const definition = attachmentOnlyTools.find(
+          (tool) => tool.name === name,
+        )!;
+        const body = objectInput(
+          args,
+          Object.keys(definition.parameters.properties),
+        );
+        signal?.throwIfAborted();
+        return await executeAttachmentTool(
+          db,
+          access.principal.id,
+          sessionId,
+          name,
+          body,
+        );
+      } catch (error) {
+        return toolErrorResult(error);
+      }
+    },
   };
   if (!dataEnabled) {
     return tools;
@@ -284,14 +355,17 @@ export async function createContextTools(
   });
   const mcp = await connectInternalMcp(session, actions);
   tools.close = () => mcp.close();
-  tools.definitions = assistantToolDefinitions(
-    page.enabled
-      ? mcp.definitions
-      : mcp.definitions.filter((tool) =>
-          tool.name.startsWith("plugin_google__"),
-        ),
-    page.enabled && Boolean(context?.table),
-  );
+  tools.definitions = [
+    ...assistantToolDefinitions(
+      page.enabled
+        ? mcp.definitions
+        : mcp.definitions.filter((tool) =>
+            tool.name.startsWith("plugin_google__"),
+          ),
+      page.enabled && Boolean(context?.table),
+    ),
+    ...attachmentOnlyTools,
+  ];
   const results = new Map<string, AssistantSelection>();
   tools.execute = async (name, args, signal) => {
     try {
@@ -302,6 +376,15 @@ export async function createContextTools(
         Object.keys(definition.parameters.properties),
       );
       signal?.throwIfAborted();
+      if (attachmentToolNames.has(name)) {
+        return await executeAttachmentTool(
+          db,
+          access.principal.id,
+          sessionId,
+          name,
+          body,
+        );
+      }
       if (name === "present_plugin_result") {
         return pluginResults.present(
           actions,

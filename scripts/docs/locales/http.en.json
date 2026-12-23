@@ -262,5 +262,17 @@
   "Человек: superuser ИЛИ policies/update с чтением users; атомарная замена политик пользователя в разрешённом наборе без изменения себя и superuser": "Human superuser OR policies/update with users read; atomically replaces a user's policies within the allowed set without changing self or superusers",
   "Человек: superuser ИЛИ users/update; активация или отключение другого пользователя без изменения себя и superuser, с отзывом сессий при отключении": "Human superuser OR users/update; activates or disables another user without changing self or superusers, revoking active sessions on deactivation",
   "Активный principal; настройки навигации и отображения расширений": "Active principal; instance navigation and extension placement settings",
-  "Человек: plugins/update; superuser bypass": "Human with plugins/update; superuser bypass"
+  "Человек: plugins/update; superuser bypass": "Human with plugins/update; superuser bypass",
+  "Активный человек с доступом к ассистенту; загрузка личного черновика вложения (S3 до 10 МБ или inline текст/CSV до 200 КБ)": "Active human with assistant access; uploads a personal draft attachment (up to 10 MB in S3 or up to 200 KB inline text/CSV)",
+  "Активный человек с доступом к ассистенту; предпросмотр собственного изображения, включая superuser": "Active human with assistant access; previews own uploaded image, including superusers",
+  "Активный человек с доступом к ассистенту; удаление собственного неприкреплённого черновика вложения": "Active human with assistant access; deletes own unattached draft attachment",
+  "Черновик вложения сохранён и готов к привязке к сообщению": "Draft attachment saved and ready to attach to a message",
+  "Неподдерживаемый формат, повреждённый архив или пустой файл": "Unsupported format, corrupted archive, or empty file",
+  "Превышен лимит размера вложения": "Attachment size limit exceeded",
+  "Для бинарных вложений требуется настроенное S3-хранилище": "Configured S3 storage is required for binary attachments",
+  "Байты собственного растрового изображения; private, no-store, nosniff и ограничительная CSP.": "Bytes of own raster image; private, no-store, nosniff, and restrictive CSP.",
+  "Предпросмотр доступен только для изображений": "Preview is only available for images",
+  "Вложение отсутствует или принадлежит другому пользователю": "Attachment does not exist or belongs to another user",
+  "Неприкреплённый черновик вложения удалён": "Unattached draft attachment deleted",
+  "Вложение уже отправлено в сообщении": "Attachment is already linked to a sent message"
 }

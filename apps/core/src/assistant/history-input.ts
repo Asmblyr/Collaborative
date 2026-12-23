@@ -11,15 +11,38 @@ import {
   parseAssistantDataAccess,
   assistantDataEnabled,
 } from "./data-access.js";
+import { MAX_ATTACHMENTS_PER_MESSAGE } from "./attachments/limits.js";
 
 export interface ConversationSubmission {
   conversationId: string;
   messageId: string;
   content: string;
+  attachmentIds: string[];
   context: AssistantContext | null;
   dataAccess?: AssistantDataAccess;
   skillSlug?: string | null;
   settings: unknown;
+}
+
+function parseAttachmentIds(value: unknown): string[] {
+  if (value === undefined || value === null) {
+    return [];
+  }
+  if (!Array.isArray(value) || value.length > MAX_ATTACHMENTS_PER_MESSAGE) {
+    throw new InputError(
+      `Expected up to ${MAX_ATTACHMENTS_PER_MESSAGE} attachment IDs`,
+    );
+  }
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of value) {
+    const id = parseId(item);
+    if (!seen.has(id)) {
+      seen.add(id);
+      result.push(id);
+    }
+  }
+  return result;
 }
 
 export function parseConversationSubmission(
@@ -32,14 +55,18 @@ export function parseConversationSubmission(
     "conversationId",
     "messageId",
     "content",
+    "attachmentIds",
     "context",
     "settings",
     "dataAccess",
     "skillSlug",
   ]);
+  const attachmentIds = parseAttachmentIds(body.attachmentIds);
+  const trimmedContent =
+    typeof body.content === "string" ? body.content.trim() : "";
   if (
     typeof body.content !== "string" ||
-    !body.content.trim() ||
+    (!trimmedContent && !attachmentIds.length) ||
     body.content.length > assistantLimits.maxMessageChars ||
     body.content.includes("\0")
   ) {
@@ -54,7 +81,8 @@ export function parseConversationSubmission(
   return {
     conversationId: parseId(body.conversationId),
     messageId: parseId(body.messageId),
-    content: body.content.trim(),
+    content: trimmedContent,
+    attachmentIds,
     context,
     ...(dataAccess ? { dataAccess } : {}),
     ...(skillSlug ? { skillSlug } : {}),

@@ -1,6 +1,32 @@
 import type { AssistantTurnSummary } from "./index.js";
 import type { AssistantPluginResult } from "./plugin-actions.js";
 
+export type AssistantAttachmentKind = "image" | "table" | "document";
+
+export interface AssistantAttachmentSummary {
+  id: string;
+  filename: string;
+  mimeType: string;
+  kind: AssistantAttachmentKind;
+  size: number;
+  previewUrl: string | null;
+  sheetCount?: number;
+  rowCount?: number;
+  columns?: string[];
+  pageCount?: number;
+  truncated?: boolean;
+}
+
+export interface AssistantAttachmentsStatus {
+  enabled: boolean;
+  storageConfigured: boolean;
+  maxPerMessage: number;
+  maxFileBytes: number;
+  maxImageBytes: number;
+  maxInlineBytes: number;
+  acceptedExtensions: string[];
+}
+
 /** Explicit per-turn tool access, independent of the current page snapshot. */
 export interface AssistantDataAccess {
   enabled: boolean;

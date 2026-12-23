@@ -1,6 +1,6 @@
 # HTTP route matrix
 
-Generated from Core and the reviewed access catalog. 282 declarations.
+Generated from Core and the reviewed access catalog. 285 declarations.
 
 This describes access boundaries; integration tests verify enforcement. Dynamic plugin routes and internal oidc-provider endpoints are not listed individually.
 
@@ -8,6 +8,9 @@ This describes access boundaries; integration tests verify enforcement. Dynamic 
 | --- | --- | --- |
 | `GET /.well-known/oauth-authorization-server` | Public MCP/OAuth discovery metadata; no credentials or user data. | `apps/core/src/mcp/routes.ts` |
 | `GET /.well-known/oauth-protected-resource/api/mcp` | Public MCP/OAuth discovery metadata; no credentials or user data. | `apps/core/src/mcp/routes.ts` |
+| `POST /assistant/attachments` | Active human with assistant access; uploads a personal draft attachment (up to 10 MB in S3 or up to 200 KB inline text/CSV) | `apps/core/src/assistant/attachments/routes.ts` |
+| `DELETE /assistant/attachments/:id` | Active human with assistant access; deletes own unattached draft attachment | `apps/core/src/assistant/attachments/routes.ts` |
+| `GET /assistant/attachments/:id/preview` | Active human with assistant access; previews own uploaded image, including superusers | `apps/core/src/assistant/attachments/routes.ts` |
 | `GET /assistant/conversations` | Active human with chat access; own conversations only | `apps/core/src/assistant/history-routes.ts` |
 | `POST /assistant/conversations` | Active human with chat access; creates an own conversation with empty context | `apps/core/src/assistant/history-routes.ts` |
 | `DELETE /assistant/conversations/:id` | Active human with chat access; own idle conversation only | `apps/core/src/assistant/history-routes.ts` |

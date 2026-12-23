@@ -339,6 +339,7 @@ export function createApp({
     operationLimits,
     google,
     hooks.mutation,
+    storageSource,
   );
   registerSettingsAccessRoutes(app, database);
   registerSettingsRoutes(app, database, assistantSource);

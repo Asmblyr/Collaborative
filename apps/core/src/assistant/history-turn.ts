@@ -16,6 +16,8 @@ import {
   recoverConversation,
   type HistoryMessageRow,
 } from "./history-repository.js";
+import type { AssistantAttachmentRow } from "./attachments/limits.js";
+import { bindMessageAttachments } from "./attachments/service.js";
 
 type Answer = Extract<AssistantStreamEvent, { type: "answer" }>["data"];
 
@@ -24,6 +26,7 @@ export interface SavedTurn {
   userMessageId: string;
   assistantMessageId: string;
   scope: string;
+  attachments: AssistantAttachmentRow[];
   cached?: Answer;
 }
 
@@ -45,6 +48,9 @@ export async function beginSavedTurn(
       .update(
         JSON.stringify({
           content: input.content,
+          ...(input.attachmentIds.length
+            ? { attachmentIds: input.attachmentIds }
+            : {}),
           context: input.context,
           ...(input.dataAccess ? { dataAccess: input.dataAccess } : {}),
           ...(input.skillSlug ? { skillSlug: input.skillSlug } : {}),
@@ -84,6 +90,7 @@ export async function beginSavedTurn(
           userMessageId: existing.id,
           assistantMessageId: reply.id,
           scope,
+          attachments: [],
           cached: {
             content: reply.content,
             activity: reply.activity,
@@ -142,12 +149,21 @@ export async function beginSavedTurn(
         status: "pending",
       },
     ]);
+    const attachments = await bindMessageAttachments(
+      trx,
+      owner,
+      conversation.id,
+      input.messageId,
+      input.attachmentIds,
+    );
+    const fallbackTitle =
+      input.content.replace(/\s+/g, " ").slice(0, 100) ||
+      attachments[0]?.filename.slice(0, 100) ||
+      "";
     await conversationTable(trx)
       .where({ id: conversation.id })
       .update({
-        title:
-          conversation.title ||
-          input.content.replace(/\s+/g, " ").slice(0, 100),
+        title: conversation.title || fallbackTitle,
         next_sequence: conversation.next_sequence + 2,
         active_message_id: assistantMessageId,
         // The whole turn shares the provider timeout, configured up to ten minutes.
@@ -159,6 +175,7 @@ export async function beginSavedTurn(
       userMessageId: input.messageId,
       assistantMessageId,
       scope,
+      attachments,
     };
   });
 }

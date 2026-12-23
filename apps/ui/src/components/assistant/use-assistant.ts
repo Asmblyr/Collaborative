@@ -2,11 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
+  AssistantAttachmentSummary,
   AssistantProgress,
   AssistantSkillSummary,
   AssistantTurnSummary,
   AssistantDataAccess,
 } from "@asmblyr/quorum-contracts";
+import type { ComposerAttachment } from "./assistant-types";
+import {
+  deleteAssistantAttachment,
+  guessAttachmentKind,
+  uploadAssistantAttachment,
+  validateAttachmentBeforeUpload,
+} from "./assistant-attachments-client";
 import type { FilterProposal } from "./assistant-context-types";
 import { AssistantRequest, AssistantResponseError } from "./assistant-stream";
 import {
@@ -50,25 +58,49 @@ export function useAssistant(
   >();
   const [selectedSkill, setSelectedSkill] =
     useState<AssistantSkillSummary | null>(null);
+  const [attachments, setAttachments] = useState<ComposerAttachment[]>([]);
+  const attachmentsRef = useRef<ComposerAttachment[]>([]);
+  const uploadControllers = useRef<Map<string, AbortController>>(new Map());
   const [retryPrompt, setRetryPrompt] = useState<{
     content: string;
     snapshot: SendSnapshot;
     skillTitle?: string;
+    attachments?: AssistantAttachmentSummary[];
   } | null>(null);
   const [lastCompletedPrompt, setLastCompletedPrompt] = useState<{
     assistantId: string;
     content: string;
     snapshot: SendSnapshot;
     skillTitle?: string;
+    attachments?: AssistantAttachmentSummary[];
   } | null>(null);
   const active = useRef<AssistantRequest | null>(null);
+
+  const clearComposerAttachments = useCallback((deleteDrafts: boolean) => {
+    for (const controller of uploadControllers.current.values()) {
+      controller.abort();
+    }
+    uploadControllers.current.clear();
+    for (const item of attachmentsRef.current) {
+      if (item.localPreviewUrl) {
+        URL.revokeObjectURL(item.localPreviewUrl);
+      }
+      if (deleteDrafts && item.status === "ready" && item.summary) {
+        void deleteAssistantAttachment(item.summary.id);
+      }
+    }
+    attachmentsRef.current = [];
+    setAttachments([]);
+  }, []);
+
   const resetErrors = useCallback(() => {
     setError(null);
     setErrorSummary(undefined);
     setRetryPrompt(null);
     setLastCompletedPrompt(null);
     setSelectedSkill(null);
-  }, []);
+    clearComposerAttachments(true);
+  }, [clearComposerAttachments]);
   const conversation = useAssistantConversation(
     open && status.available && availability.phase !== "denied",
     resetErrors,
@@ -80,19 +112,158 @@ export function useAssistant(
       const controller = active.current;
       active.current = null;
       controller?.abort();
+      for (const upload of uploadControllers.current.values()) {
+        upload.abort();
+      }
+      uploadControllers.current.clear();
+      for (const item of attachmentsRef.current) {
+        if (item.localPreviewUrl) {
+          URL.revokeObjectURL(item.localPreviewUrl);
+        }
+      }
     },
     [],
   );
+
+  const addAttachments = useCallback(
+    (files: readonly File[]) => {
+      if (!files.length || pending || !status.available) {
+        return;
+      }
+      setError(null);
+      let currentCount = attachmentsRef.current.length;
+      const toUpload: { entry: ComposerAttachment; file: File }[] = [];
+
+      for (const file of files) {
+        const validationError = validateAttachmentBeforeUpload(
+          file,
+          status.attachments,
+          currentCount,
+          copy,
+        );
+        if (validationError) {
+          setError(validationError);
+          break;
+        }
+        const localId = crypto.randomUUID();
+        const kind = guessAttachmentKind(file);
+        const localPreviewUrl =
+          kind === "image" ? URL.createObjectURL(file) : undefined;
+        toUpload.push({
+          file,
+          entry: {
+            localId,
+            filename: file.name,
+            size: file.size,
+            kind,
+            status: "uploading",
+            localPreviewUrl,
+          },
+        });
+        currentCount += 1;
+      }
+
+      if (!toUpload.length) {
+        return;
+      }
+      const nextList = [
+        ...attachmentsRef.current,
+        ...toUpload.map((item) => item.entry),
+      ];
+      attachmentsRef.current = nextList;
+      setAttachments(nextList);
+
+      for (const { entry, file } of toUpload) {
+        const controller = new AbortController();
+        uploadControllers.current.set(entry.localId, controller);
+        void uploadAssistantAttachment(file, controller.signal, copy)
+          .then((summary) => {
+            if (controller.signal.aborted) {
+              void deleteAssistantAttachment(summary.id);
+              return;
+            }
+            const updated = attachmentsRef.current.map((item) =>
+              item.localId === entry.localId
+                ? {
+                    ...item,
+                    kind: summary.kind,
+                    status: "ready" as const,
+                    summary,
+                    error: undefined,
+                  }
+                : item,
+            );
+            attachmentsRef.current = updated;
+            setAttachments(updated);
+          })
+          .catch((failure: unknown) => {
+            if (controller.signal.aborted) {
+              return;
+            }
+            const message =
+              failure instanceof Error
+                ? failure.message
+                : copy("Не удалось загрузить файл.");
+            const updated = attachmentsRef.current.map((item) =>
+              item.localId === entry.localId
+                ? { ...item, status: "error" as const, error: message }
+                : item,
+            );
+            attachmentsRef.current = updated;
+            setAttachments(updated);
+          })
+          .finally(() => {
+            uploadControllers.current.delete(entry.localId);
+          });
+      }
+    },
+    [copy, pending, status.attachments, status.available],
+  );
+
+  const removeAttachment = useCallback((localId: string) => {
+    const controller = uploadControllers.current.get(localId);
+    if (controller) {
+      controller.abort();
+      uploadControllers.current.delete(localId);
+    }
+    const target = attachmentsRef.current.find(
+      (item) => item.localId === localId,
+    );
+    if (target?.localPreviewUrl) {
+      URL.revokeObjectURL(target.localPreviewUrl);
+    }
+    if (target?.status === "ready" && target.summary) {
+      void deleteAssistantAttachment(target.summary.id);
+    }
+    const updated = attachmentsRef.current.filter(
+      (item) => item.localId !== localId,
+    );
+    attachmentsRef.current = updated;
+    setAttachments(updated);
+  }, []);
 
   function send(
     input: string,
     retrySnapshot?: SendSnapshot,
     replaceTurn?: Pick<LastAssistantTurn, "userId" | "assistantId">,
     retrySkillTitle?: string,
+    retryAttachments?: AssistantAttachmentSummary[],
   ) {
     const content = input.trim();
+    const readySummaries = retrySnapshot
+      ? (retryAttachments ?? [])
+      : attachmentsRef.current
+          .filter((item) => item.status === "ready" && item.summary)
+          .map((item) => item.summary!);
+    const hasUploading =
+      !retrySnapshot &&
+      attachmentsRef.current.some((item) => item.status === "uploading");
+    const attachmentIds = retrySnapshot
+      ? (retrySnapshot.attachmentIds ?? [])
+      : readySummaries.map((item) => item.id);
     if (
-      !content ||
+      (!content && !attachmentIds.length) ||
+      hasUploading ||
       active.current ||
       history.loading ||
       availability.phase !== "ready" ||
@@ -116,6 +287,7 @@ export function useAssistant(
       : createSendSnapshot({
           content,
           messageId,
+          attachmentIds,
           settings,
           context,
           dataAccess,
@@ -124,6 +296,9 @@ export function useAssistant(
     const skillTitle = retrySnapshot ? retrySkillTitle : selectedSkill?.title;
     if (!retrySnapshot && selectedSkill) {
       setSelectedSkill(null);
+    }
+    if (!retrySnapshot && attachmentsRef.current.length) {
+      clearComposerAttachments(false);
     }
     const scope = contextScope(snapshot.context, snapshot.dataAccess);
     const label = contextLabel(
@@ -142,6 +317,7 @@ export function useAssistant(
           id: messageId,
           role: "user",
           content,
+          ...(readySummaries.length ? { attachments: readySummaries } : {}),
           contextScope: scope,
           contextLabel: label,
           ...(snapshot.skillSlug
@@ -232,6 +408,7 @@ export function useAssistant(
           content,
           snapshot,
           skillTitle,
+          attachments: readySummaries.length ? readySummaries : undefined,
         });
         if (result.conversation) {
           history.update(result.conversation);
@@ -272,7 +449,12 @@ export function useAssistant(
             replyId,
           ),
         );
-        setRetryPrompt({ content, snapshot, skillTitle });
+        setRetryPrompt({
+          content,
+          snapshot,
+          skillTitle,
+          attachments: readySummaries.length ? readySummaries : undefined,
+        });
         if (cancelled) {
           return;
         }
@@ -340,6 +522,9 @@ export function useAssistant(
     setSettings,
     selectedSkill,
     setSelectedSkill,
+    attachments,
+    addAttachments,
+    removeAttachment,
     messages,
     draft,
     setDraft,
@@ -361,8 +546,8 @@ export function useAssistant(
     restart,
     retry: canRetry
       ? () => {
-          const prompt = retryPrompt?.content ?? trailingTurn?.content;
-          if (!prompt) {
+          const prompt = retryPrompt?.content ?? trailingTurn?.content ?? "";
+          if (!prompt && !retryPrompt?.snapshot.attachmentIds?.length) {
             return;
           }
           const replace = trailingTurn?.incomplete ? trailingTurn : undefined;
@@ -372,6 +557,7 @@ export function useAssistant(
               retryPrompt?.snapshot,
               replace,
               retryPrompt?.skillTitle,
+              retryPrompt?.attachments,
             )
           ) {
             setDraft((previous) => (previous === prompt ? "" : previous));
@@ -392,6 +578,7 @@ export function useAssistant(
             completed?.snapshot,
             trailingTurn,
             completed?.skillTitle,
+            completed?.attachments,
           );
         }
       : undefined,

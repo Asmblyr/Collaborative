@@ -8,6 +8,7 @@ import type { AssistantSettings } from "./assistant-types";
 export interface SendSnapshot {
   content: string;
   messageId: string;
+  attachmentIds?: string[];
   settings: AssistantSettings;
   context: PageContext | null;
   dataAccess?: AssistantDataAccess;
@@ -214,6 +215,7 @@ export function buildAssistantSkillsUrl(
 export function createSendSnapshot(params: {
   content: string;
   messageId: string;
+  attachmentIds?: string[];
   settings: AssistantSettings;
   context: PageContext | null;
   dataAccess?: AssistantDataAccess;
@@ -222,6 +224,9 @@ export function createSendSnapshot(params: {
   return structuredClone({
     content: params.content,
     messageId: params.messageId,
+    ...(params.attachmentIds?.length
+      ? { attachmentIds: params.attachmentIds }
+      : {}),
     settings: params.settings,
     context: params.context,
     ...(params.dataAccess ? { dataAccess: params.dataAccess } : {}),

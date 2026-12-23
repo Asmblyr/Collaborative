@@ -3,6 +3,8 @@ import type { Knex } from "knex";
 import { parseId } from "../policies/validation.js";
 import { objectInput } from "../shared/input.js";
 import { historyCursor } from "./history-input.js";
+import type { FileStorage } from "../files/storage/types.js";
+import type { RuntimeSource } from "../shared/runtime-source.js";
 import {
   createConversation,
   deleteConversation,
@@ -15,6 +17,7 @@ export function registerAssistantHistoryRoutes(
   app: FastifyInstance,
   db: Knex,
   authorize: (authorization?: string) => Promise<{ principal: { id: string } }>,
+  storageSource: RuntimeSource<FileStorage> = null,
 ) {
   app.get<{ Querystring: { before?: string } }>(
     "/assistant/conversations",
@@ -88,6 +91,7 @@ export function registerAssistantHistoryRoutes(
         db,
         access.principal.id,
         parseId(request.params.id),
+        storageSource,
       );
       return reply.code(204).send();
     },

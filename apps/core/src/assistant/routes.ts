@@ -36,6 +36,9 @@ import {
 } from "../operations/limits.js";
 import type { GoogleConnections } from "../connections/google/connections.js";
 import type { MutationFactory } from "../items/mutation-context.js";
+import type { FileStorage } from "../files/storage/types.js";
+import { registerAssistantAttachmentRoutes } from "./attachments/routes.js";
+import { assistantAttachmentsStatus } from "./attachments/limits.js";
 
 export function registerAssistantRoutes(
   app: FastifyInstance,
@@ -45,6 +48,7 @@ export function registerAssistantRoutes(
   limits: OperationLimits = defaultOperationLimits,
   google: GoogleConnections | null = null,
   mutations?: MutationFactory,
+  storageSource: RuntimeSource<FileStorage> = null,
 ) {
   const requests = new AssistantRequests(database, () =>
     app.log.warn("Assistant cancellation check failed"),
@@ -79,7 +83,8 @@ export function registerAssistantRoutes(
   }
 
   if (database) {
-    registerAssistantHistoryRoutes(app, database, authorize);
+    registerAssistantHistoryRoutes(app, database, authorize, storageSource);
+    registerAssistantAttachmentRoutes(app, database, storageSource, authorize);
   }
 
   app.get("/assistant/status", async (request, reply) => {
@@ -87,7 +92,13 @@ export function registerAssistantRoutes(
     await authorize(request.headers.authorization);
     const assistant = await resolveRuntime(assistantSource);
     if (!assistant) return { data: { available: false } };
-    return { data: assistant.status(await loadAssistantDefaults(database!)) };
+    const storageConfigured = Boolean(await resolveRuntime(storageSource));
+    return {
+      data: {
+        ...assistant.status(await loadAssistantDefaults(database!)),
+        attachments: assistantAttachmentsStatus(storageConfigured),
+      },
+    };
   });
 
   app.post(
@@ -144,7 +155,14 @@ export function registerAssistantRoutes(
           access.principal.id,
           submission
             ? {
-                messages: [{ role: "user", content: submission.content }],
+                messages: [
+                  {
+                    role: "user",
+                    content:
+                      submission.content ||
+                      "Проанализируй прикреплённые файлы.",
+                  },
+                ],
                 settings: submission.settings,
                 context: submission.context,
                 ...(submission.dataAccess
@@ -192,6 +210,8 @@ export function registerAssistantRoutes(
                 database!,
                 access.principal.id,
                 savedTurn,
+                storageSource,
+                assistant.attachmentConfig(),
               )
             : undefined,
           (activity) => emit?.({ type: "activity", activity }),
