@@ -17,7 +17,7 @@ export interface ConversationSubmission {
   conversationId: string;
   messageId: string;
   content: string;
-  attachmentIds: string[];
+  attachmentIds?: string[];
   context: AssistantContext | null;
   dataAccess?: AssistantDataAccess;
   skillSlug?: string | null;

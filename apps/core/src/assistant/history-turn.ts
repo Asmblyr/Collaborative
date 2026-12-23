@@ -44,13 +44,12 @@ export async function beginSavedTurn(
     );
     await recoverConversation(trx, conversation);
     const scope = conversationScope(input.context, input.dataAccess);
+    const attachmentIds = input.attachmentIds ?? [];
     const requestHash = createHash("sha256")
       .update(
         JSON.stringify({
           content: input.content,
-          ...(input.attachmentIds.length
-            ? { attachmentIds: input.attachmentIds }
-            : {}),
+          ...(attachmentIds.length ? { attachmentIds } : {}),
           context: input.context,
           ...(input.dataAccess ? { dataAccess: input.dataAccess } : {}),
           ...(input.skillSlug ? { skillSlug: input.skillSlug } : {}),
@@ -154,7 +153,7 @@ export async function beginSavedTurn(
       owner,
       conversation.id,
       input.messageId,
-      input.attachmentIds,
+      attachmentIds,
     );
     const fallbackTitle =
       input.content.replace(/\s+/g, " ").slice(0, 100) ||
