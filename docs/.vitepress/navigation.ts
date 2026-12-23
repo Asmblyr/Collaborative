@@ -117,9 +117,14 @@ export function navigation(locale: "en" | "ru"): DefaultTheme.Config {
   });
   return {
     nav: [
-      entry(["Product", "Продукт", "/guide/features"]),
+      entry(["Guide", "Документация", "/guide/getting-started"]),
+      entry(["Features", "Возможности", "/guide/features"]),
       entry(["API and SDK", "API и SDK", "/reference/http"]),
       entry(["Security", "Безопасность", "/security/overview"]),
+      {
+        text: locale === "ru" ? "Релизы" : "Releases",
+        link: "https://github.com/Asmblyr/quorum/releases",
+      },
     ],
     sidebar: groups.map((group) => ({
       text: group[label],

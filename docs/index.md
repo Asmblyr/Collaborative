@@ -1,65 +1,164 @@
-# Quorum
+---
+layout: home
+title: Quorum — Self-hosted Airtable alternative on PostgreSQL
+titleTemplate: false
+description: Open-source collaborative workspace on PostgreSQL with live field locks, granular RBAC, built-in OIDC IdP, AI assistant with MCP, and TypeScript SDK by Asmblyr.
 
-An open-source self-hosted Airtable alternative on PostgreSQL by Asmblyr. The
-workspace brings together collection schemas, record editors, live collaboration,
-granular team permissions, files, AI assistant with MCP, and plugins.
-The project is in early beta; each team runs its own installation.
+hero:
+  name: Quorum
+  text: Self-hosted Airtable on PostgreSQL
+  tagline: Real-time collaboration with field-level locks, granular RBAC, built-in OIDC IdP, and an AI assistant with MCP — built by Asmblyr.
+  image:
+    light: /assets/brand/quorum-symbol.svg
+    dark: /assets/brand/quorum-symbol-dark.svg
+    alt: Quorum Active Grid emblem
+  actions:
+    - theme: brand
+      text: Get Started
+      link: /guide/getting-started
+    - theme: alt
+      text: Deploy with Docker & Helm
+      link: /guide/deployment
+    - theme: alt
+      text: GitHub
+      link: https://github.com/Asmblyr/quorum
 
-[GitHub](https://github.com/Asmblyr/quorum) · [Releases](https://github.com/Asmblyr/quorum/releases) · [Discussions](https://github.com/Asmblyr/quorum/discussions)
+features:
+  - title: Live presence & field locks
+    details: See who is viewing a record, prevent silent overwrites with soft field locks, and resolve edit conflicts cleanly across replicas.
+    link: /features/realtime
+    linkText: Live collaboration
+  - title: Granular RBAC to field & row
+    details: Model collections, relations, forms, and saved views with policy conditions enforced consistently across UI, HTTP API, AI, and MCP.
+    link: /features/access
+    linkText: Permissions & policies
+  - title: Built-in OIDC Identity Provider
+    details: Sign in with passkeys, Google, or Yandex SSO, and connect external applications and MCP clients directly to Quorum as an OAuth/OIDC provider.
+    link: /features/identity
+    linkText: Identity & SSO
+  - title: AI Assistant & External MCP
+    details: Streamed responses with context tools, explicit write proposals, quotas, and external MCP clients bounded by the caller's exact permissions.
+    link: /features/assistant
+    linkText: Assistant & MCP
+  - title: Typed SDK, CLI & Plugins
+    details: Generate strict TypeScript types from your live schema with @asmblyr/quorum-cli and extend Quorum with custom pages, field editors, and server routes.
+    link: /reference/sdk-guide
+    linkText: SDK & Plugin Kit
+  - title: PostgreSQL + S3, zero lock-in
+    details: Split stateless Core and UI containers backed by external PostgreSQL 17+ and S3-compatible storage, ready for Docker Compose or Kubernetes Helm.
+    link: /guide/deployment
+    linkText: Deployment guide
+---
 
-<a id="начать"></a>
+<ProductShowcase lang="en" />
 
-## Get started
+<div class="q-section">
+  <div class="q-section-header">
+    <span class="q-eyebrow">Quick start</span>
+    <h2>Deploy on your own PostgreSQL in minutes</h2>
+    <p>Run matching Core and UI containers via Docker Compose or Helm, then connect your apps with the published <code>@asmblyr/quorum-*</code> packages.</p>
+  </div>
+</div>
 
-- [Features and limits](./guide/features.md)
-- [First-time setup](./guide/getting-started.md)
-- [Docker, production, and upgrades](./guide/deployment.md)
-- [HTTP API](./reference/http.md)
-- [TypeScript SDK](./reference/sdk-guide.md) and [CLI](./reference/cli-guide.md)
+::: code-group
 
-<a id="работа-с-продуктом"></a>
+```sh [Docker Compose]
+cp deploy/env.example /private/quorum.env
+# Set DATABASE_URL, ASMBLYR_SETUP_TOKEN (32+ chars), AUTH_UI_URL, and SECRETS_LOCAL_KEY
 
-## Using the product
+export ASMBLYR_CORE_IMAGE=ghcr.io/asmblyr/quorum-core:0.2.0
+export ASMBLYR_UI_IMAGE=ghcr.io/asmblyr/quorum-ui:0.2.0
+export ASMBLYR_ENV_FILE=/private/quorum.env
+docker compose -f deploy/compose.yaml up -d --wait
+```
 
-The guides cover [data](./features/data.md), [permissions](./features/access.md),
-[users](./features/identity.md), [files](./features/files.md),
-[settings](./features/settings.md), [workspaces](./features/workspaces.md),
-[monitoring](./features/monitoring.md), [integrations](./features/integrations.md),
-[the assistant](./features/assistant.md), [external MCP](./features/external-mcp.md),
-[discussions and notifications](./features/notifications.md),
-[localization](./features/localization.md), and [plugins](./features/plugins.md).
-Each describes the current contract and its limits.
-[Personal Google Drive and Sheets connections](./features/google-workspace.md) have a separate guide.
-[Live collaboration](./features/realtime.md) covers presence, saved-record updates,
-field locks, and transport limits.
+```sh [Kubernetes (Helm)]
+helm upgrade --install quorum oci://ghcr.io/asmblyr/charts/quorum \
+  --version 0.2.0 \
+  --namespace quorum --create-namespace \
+  --values /private/quorum-values.yaml \
+  --wait --timeout 10m
+```
 
-| Task                                                             | Read more                                                       |
-| ---------------------------------------------------------------- | --------------------------------------------------------------- |
-| Collections, fields, relationships, records, filters, and search | [Data](./features/data.md)                                      |
-| Table views and workspaces                                       | [Workspaces](./features/workspaces.md)                          |
-| Users, sign-in, and sessions                                     | [Identity](./features/identity.md)                              |
-| Policies, permissions, and row conditions                        | [Access](./features/access.md)                                  |
-| Files and S3                                                     | [Files](./features/files.md)                                    |
-| API authentication, pagination, errors, and examples             | [HTTP](./reference/http.md) and [SDK](./reference/sdk-guide.md) |
+```sh [TypeScript SDK & CLI]
+npm install @asmblyr/quorum-sdk
+npm install -g @asmblyr/quorum-cli
 
-<a id="разработка-и-эксплуатация"></a>
+# Sign in and generate typed collection schemas from your live instance
+asm login https://quorum.example.com
+asm generate --out ./src/quorum.generated.ts
+```
 
-## Development and operations
+:::
 
-- [Local development and checks](./development/local-development.md)
-- [Architecture](./development/architecture.md)
-- [Quorum Live architecture](./architecture/realtime.md)
-- [Extension registry architecture](./architecture/extension-registry.md)
-- [Your first plugin](./development/first-extension.md)
-- [Assistant architecture and model context](./development/assistant-architecture.md)
-- [Published packages](./reference/packages.md)
-- [Documentation workflow](./development/documentation.md)
-- [Operations and recovery](./development/operations.md)
-- [Security boundaries](./security/overview.md)
-- [Branding and public assets](./assets/brand/README.md)
-- [Contributing](https://github.com/Asmblyr/quorum/blob/main/CONTRIBUTING.md)
+<div class="q-section">
+  <div class="q-section-header">
+    <span class="q-eyebrow">Comparison</span>
+    <h2>How Quorum compares</h2>
+    <p>Full MIT open source with no enterprise paywalls on permissions, live locks, OIDC, or MCP.</p>
+  </div>
+</div>
 
-The site is available in English and Russian. English is the default; the language
-menu opens the corresponding page in the other language. SDK and Kit guides are
-maintained in their source packages and copied into `reference` during generation.
-API identifiers and contracts are shared by both versions.
+| Capability                                | Quorum        | Airtable      | NocoDB    | Baserow   | Directus  |
+| ----------------------------------------- | ------------- | ------------- | --------- | --------- | --------- |
+| Self-hosted & MIT licensed                | **Yes (MIT)** | No (Cloud)    | AGPL / EE | MIT + EE  | BSL 1.1   |
+| Real-time field locks & conflict recovery | **Built-in**  | Presence only | Limited   | Presence  | No        |
+| AI Assistant + MCP with caller RBAC       | **Built-in**  | Paid add-on   | Partial   | Paid tier | Beta      |
+| Field- & row-level permissions            | **Included**  | Enterprise    | Paid tier | Paid tier | Included  |
+| Built-in OIDC Identity Provider           | **Included**  | No            | No        | No        | No        |
+| Native English & Russian UI + docs        | **Included**  | EN only       | Community | Community | Community |
+
+<div class="q-section">
+  <div class="q-section-header">
+    <span class="q-eyebrow">Documentation</span>
+    <h2>Explore the full reference</h2>
+    <p>Every guide describes the live contract and its boundaries. Open the interactive OpenAPI reference or jump straight into architecture and plugins.</p>
+  </div>
+
+  <div class="q-docs-grid">
+    <div class="q-docs-card">
+      <h3>Product</h3>
+      <ul>
+        <li><a href="/guide/features">Features &amp; limits</a></li>
+        <li><a href="/features/data">Collections &amp; records</a></li>
+        <li><a href="/features/workspaces">Workspaces &amp; views</a></li>
+        <li><a href="/features/realtime">Live collaboration</a></li>
+        <li><a href="/features/files">Files &amp; S3 storage</a></li>
+        <li><a href="/features/notifications">Discussions &amp; notifications</a></li>
+      </ul>
+    </div>
+    <div class="q-docs-card">
+      <h3>API, SDK &amp; CLI</h3>
+      <ul>
+        <li><a href="/reference/http">HTTP API &amp; OpenAPI</a></li>
+        <li><a href="/api/index.html" target="_blank" rel="noopener">Interactive Swagger UI</a></li>
+        <li><a href="/reference/sdk-guide">TypeScript SDK guide</a></li>
+        <li><a href="/reference/cli-guide">CLI &amp; type generation</a></li>
+        <li><a href="/reference/packages">Published npm packages</a></li>
+        <li><a href="/features/external-mcp">External MCP clients</a></li>
+      </ul>
+    </div>
+    <div class="q-docs-card">
+      <h3>Architecture &amp; Plugins</h3>
+      <ul>
+        <li><a href="/development/architecture">System architecture</a></li>
+        <li><a href="/architecture/realtime">Quorum Live architecture</a></li>
+        <li><a href="/development/first-extension">Build your first plugin</a></li>
+        <li><a href="/reference/kit-guide">Plugin Kit guide</a></li>
+        <li><a href="/development/assistant-architecture">Assistant &amp; context model</a></li>
+        <li><a href="/assets/brand/README">Brand assets</a></li>
+      </ul>
+    </div>
+    <div class="q-docs-card">
+      <h3>Security &amp; Operations</h3>
+      <ul>
+        <li><a href="/guide/deployment">Docker &amp; Kubernetes deploy</a></li>
+        <li><a href="/development/operations">Backups &amp; recovery</a></li>
+        <li><a href="/security/overview">Security boundaries</a></li>
+        <li><a href="/security/access-matrix">Access matrix</a></li>
+        <li><a href="/features/connections">Connections &amp; encrypted secrets</a></li>
+        <li><a href="/features/monitoring">Monitoring &amp; Sentry</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
