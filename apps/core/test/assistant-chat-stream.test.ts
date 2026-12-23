@@ -269,3 +269,109 @@ test("an SSE provider error keeps reported usage but never exposes its raw messa
     },
   );
 });
+
+test("streamed tool calls preserve Gemini extra_content thought_signature without leaking to UI", async () => {
+  const geminiConfig = assistantConfigFromEnv({
+    OPENAI_API_KEY: "test",
+    OPENAI_API_MODEL: "gemini-3-flash-preview",
+    OPENAI_API_BASE_URL:
+      "https://generativelanguage.googleapis.com/v1beta/openai/",
+  })!;
+  const geminiInput = parseAssistantInput(
+    { messages: [{ role: "user", content: "Find item 7" }] },
+    geminiConfig,
+  );
+  let calls = 0;
+  let executed = 0;
+  const updates: AssistantStreamEvent[] = [];
+  const provider = createAssistantProvider(geminiConfig, async (_url, init) => {
+    const sent = JSON.parse(init!.body as string);
+    assert.equal("store" in sent, false);
+    assert.equal("annotations" in sent.tools[0].function, false);
+    const stream = assistantSse();
+    if (calls++ === 0) {
+      stream.send(
+        chatChunk({
+          tool_calls: [
+            {
+              index: 0,
+              id: "call-gemini-1",
+              type: "function",
+              function: { name: "lookup", arguments: '{"id":' },
+              extra_content: {
+                google: { thought_signature: "PRIVATE_TOOL_SIG_A" },
+              },
+            },
+          ],
+        }),
+      );
+      stream.send(
+        chatChunk({
+          tool_calls: [
+            {
+              index: 0,
+              function: { arguments: "7}" },
+              extra_content: null,
+            },
+          ],
+        }),
+      );
+      stream.send(
+        chatChunk(
+          {
+            extra_content: {
+              google: { thought_signature: "PRIVATE_MSG_SIG_B" },
+            },
+          },
+          "tool_calls",
+        ),
+      );
+    } else {
+      const assistantMessage = sent.messages.at(-2);
+      assert.equal("refusal" in assistantMessage, false);
+      assert.deepEqual(assistantMessage.tool_calls[0].extra_content, {
+        google: { thought_signature: "PRIVATE_TOOL_SIG_A" },
+      });
+      assert.deepEqual(assistantMessage.extra_content, {
+        google: { thought_signature: "PRIVATE_MSG_SIG_B" },
+      });
+      assert.equal(sent.messages.at(-1).tool_call_id, "call-gemini-1");
+      stream.send(chatChunk({ content: "Найдено: 7" }, "stop"));
+    }
+    stream.end();
+    return stream.response;
+  });
+  const answer = await provider(geminiInput, undefined, null, {
+    record: (call) => call(),
+    onText: (event) => updates.push(event),
+    onActivity: (activity) => updates.push({ type: "activity", activity }),
+    tools: {
+      context: {},
+      proposals: [],
+      definitions: [
+        {
+          name: "lookup",
+          description: "Read",
+          parameters: {
+            type: "object",
+            properties: { id: { type: "number" } },
+            required: ["id"],
+            additionalProperties: false,
+          },
+          annotations: { readOnlyHint: true },
+        },
+      ],
+      execute: async (name, args) => {
+        assert.equal(name, "lookup");
+        assert.deepEqual(args, { id: 7 });
+        executed++;
+        return { id: 7 };
+      },
+    },
+  });
+  assert.equal(answer.content, "Найдено: 7");
+  assert.equal(executed, 1);
+  const serialized = JSON.stringify({ updates, answer });
+  assert.equal(serialized.includes("PRIVATE_TOOL_SIG_A"), false);
+  assert.equal(serialized.includes("PRIVATE_MSG_SIG_B"), false);
+});

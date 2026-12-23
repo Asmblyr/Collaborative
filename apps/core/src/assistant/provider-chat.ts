@@ -16,23 +16,30 @@ export type ChatParams = ChatCompletionCreateParamsNonStreaming & {
   thinking?: { type: "enabled" | "disabled" };
 };
 
+type StreamToolCall = ChatCompletionMessageFunctionToolCall & {
+  extra_content?: unknown;
+};
+
+type ChatReplyMessage = Omit<ChatCompletionMessage, "refusal"> & {
+  refusal?: string | null;
+  reasoning_content?: string;
+  extra_content?: unknown;
+};
+
 interface ChatReply {
   id?: string;
   model?: string;
   _request_id?: string | null;
   choices: {
-    message: ChatCompletionMessage & { reasoning_content?: string };
+    message: ChatReplyMessage;
     finish_reason: ChatCompletion.Choice["finish_reason"] | null;
   }[];
   usage?: ChatCompletion["usage"];
 }
 
-/** Assemble function calls and Z.ai reasoning for the next model call, not the UI. */
+/** Assemble function calls and provider-private turn state (Z.ai reasoning, Gemini extra_content) for the next model call, not the UI. */
 class ChatStreamReply {
-  private readonly tools = new Map<
-    number,
-    ChatCompletionMessageFunctionToolCall
-  >();
+  private readonly tools = new Map<number, StreamToolCall>();
   readonly reply: ChatReply;
 
   constructor(requestId: string | null) {
@@ -40,7 +47,7 @@ class ChatStreamReply {
       _request_id: requestId,
       choices: [
         {
-          message: { role: "assistant", content: "", refusal: null },
+          message: { role: "assistant", content: "" },
           finish_reason: null,
         },
       ],
@@ -61,6 +68,10 @@ class ChatStreamReply {
     const target = this.reply.choices[0];
     const delta = choice.delta as typeof choice.delta & {
       reasoning_content?: string;
+      extra_content?: unknown;
+      tool_calls?: (NonNullable<typeof choice.delta.tool_calls>[number] & {
+        extra_content?: unknown;
+      })[];
     };
     if (choice.finish_reason) {
       target.finish_reason = choice.finish_reason;
@@ -77,6 +88,9 @@ class ChatStreamReply {
       target.message.reasoning_content =
         (target.message.reasoning_content ?? "") + delta.reasoning_content;
     }
+    if (delta.extra_content != null) {
+      target.message.extra_content = delta.extra_content;
+    }
 
     for (const fragment of delta.tool_calls ?? []) {
       const tool = this.tools.get(fragment.index) ?? {
@@ -87,6 +101,9 @@ class ChatStreamReply {
       tool.id += fragment.id ?? "";
       tool.function.name += fragment.function?.name ?? "";
       tool.function.arguments += fragment.function?.arguments ?? "";
+      if (fragment.extra_content != null) {
+        tool.extra_content = fragment.extra_content;
+      }
       this.tools.set(fragment.index, tool);
     }
     if (this.tools.size) {
