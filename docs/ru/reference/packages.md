@@ -53,12 +53,12 @@ npx asm schema check --offline
 синхронно и пересобирайте lockfile до упаковки. Обычные SemVer-релизы (`X.Y.Z`)
 публикуются под `latest`, а пререлизы (`-rc.N` / `-beta.N`) — под `next` / `beta`.
 
-Для автоматизации задайте гранулярный npm-токен организации в GitHub Actions
-секрете `NPM_TOKEN` (с доступом ко всем пакетам `@asmblyr/*`) или настройте
-trusted publisher на каждый пакет для `Asmblyr/quorum` и `publish-packages.yml`.
-С правом `id-token: write` npm добавляет provenance в обоих режимах. Ручной
-`publish-packages.yml` проверяет и публикует согласованную бету по зависимостям
-из `main`; он не запускается при push/PR.
+Для автоматизации настройте npm trusted publishing (OIDC) на каждый пакет для
+`Asmblyr/quorum` и `publish-packages.yml` (долгоживущий секрет `NPM_TOKEN` не
+требуется). С правом `id-token: write` npm авторизуется через OIDC и
+автоматически добавляет provenance. Ручной `publish-packages.yml` проверяет,
+упаковывает все четыре согласованных пакета и публикует их по порядку
+зависимостей из `main`; он не запускается при push/PR.
 
 Частично опубликованный выпуск автоматически не откатывается: версии неизменяемы.
 Перед повтором проверьте npm. См. [trusted publishers](https://docs.npmjs.com/trusted-publishers/).
