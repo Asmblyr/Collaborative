@@ -55,12 +55,12 @@ Keep all four versions in lockstep and refresh the lockfile before packing.
 Regular SemVer releases (`X.Y.Z`) publish under `latest`; prereleases (`-rc.N` /
 `-beta.N`) publish under `next` / `beta` so they never overwrite `latest`.
 
-For automated npm releases, either configure an organization-scoped npm granular
-access token as the `NPM_TOKEN` GitHub Actions secret (covering all current and
-future `@asmblyr/*` packages) or configure npm trusted publishing per package for
-`Asmblyr/quorum` and `publish-packages.yml`. With `id-token: write`, npm attaches
-provenance attestations in both modes. The manual `publish-packages.yml` workflow
-runs checks, packs the same beta version, and publishes in dependency order from
-`main`; it never runs on a push or pull request. A partially successful release
-cannot be rolled back automatically: published versions are immutable; inspect npm
-before retrying. See [npm trusted publishers](https://docs.npmjs.com/trusted-publishers/).
+For automated npm releases, configure npm trusted publishing (OIDC) per package
+for `Asmblyr/quorum` and `publish-packages.yml` (no long-lived `NPM_TOKEN`
+secret required). With `id-token: write`, npm authenticates via OIDC and attaches
+provenance attestations automatically. The manual `publish-packages.yml` workflow
+runs checks, packs all four lockstep packages, and publishes in dependency order
+from `main`; it never runs on a push or pull request. A partially successful
+release cannot be rolled back automatically: published versions are immutable;
+inspect npm before retrying. See
+[npm trusted publishers](https://docs.npmjs.com/trusted-publishers/).
