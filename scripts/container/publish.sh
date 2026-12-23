@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 tags=("sha-${GITHUB_SHA}")
-version="0.2.1-edge.${GITHUB_RUN_NUMBER}"
+version="0.2.2-edge.${GITHUB_RUN_NUMBER}"
 if [[ "$GITHUB_REF" == refs/heads/main ]]; then
   tags+=(edge)
 elif [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then

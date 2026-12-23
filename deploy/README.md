@@ -118,7 +118,7 @@ GitHub Actions checks code, builds two images, tests them against disposable Pos
 - ghcr.io/asmblyr/quorum-ui
 - oci://ghcr.io/asmblyr/charts/quorum
 
-Images use sha-&lt;commit&gt;, edge for main, and versions for v\* tags. Main charts use 0.2.1-edge.&lt;run-number&gt;; release charts use the Git-tag version. [GitHub Releases](https://github.com/Asmblyr/quorum/releases) lists artifact versions/digests.
+Images use sha-&lt;commit&gt;, edge for main, and versions for v\* tags. Main charts use 0.2.2-edge.&lt;run-number&gt;; release charts use the Git-tag version. [GitHub Releases](https://github.com/Asmblyr/quorum/releases) lists artifact versions/digests.
 
 Build unpublished changes locally and install the repository chart. CI does not deploy servers.
 
