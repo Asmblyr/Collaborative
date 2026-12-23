@@ -194,6 +194,24 @@ if (!check) {
       path.join(root, "docs/public/assets/brand", file),
     );
   }
+  await mkdir(path.join(root, "docs/public/assets/screenshots"), {
+    recursive: true,
+  });
+  for (const file of [
+    "requests-table-dark.en.png",
+    "requests-table-light.en.png",
+    "requests-table-dark.ru.png",
+    "requests-table-light.ru.png",
+    "request-record-dark.en.png",
+    "request-record-light.en.png",
+    "request-record-dark.ru.png",
+    "request-record-light.ru.png",
+  ]) {
+    await cp(
+      path.join(root, "docs/assets/screenshots", file),
+      path.join(root, "docs/public/assets/screenshots", file),
+    );
+  }
   for (const name of ["sdk", "kit"]) {
     const typedocRoot = path.dirname(require.resolve("typedoc/package.json"));
     const result = spawnSync(

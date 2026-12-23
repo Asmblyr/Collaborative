@@ -12,6 +12,8 @@ dist/
 docs/.vitepress/*
 !docs/.vitepress/config.mts
 !docs/.vitepress/navigation.ts
+!docs/.vitepress/theme/
+!docs/.vitepress/theme/**
 apps/ui/src/generated/plugin-ui.ts
 apps/ui/src/generated/plugin-ui.css
 apps/ui/src/generated/plugin-nav-meta.ts
@@ -73,6 +75,7 @@ docs/ru/reference/sdk/
 docs/ru/reference/kit/
 docs/public/brand/
 docs/public/assets/brand/
+docs/public/assets/screenshots/
 
 # Machine-specific editor and OS files; retain shared editor settings
 /.vscode/*
