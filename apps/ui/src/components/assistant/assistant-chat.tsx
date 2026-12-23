@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Info, RotateCcw, Sparkles, X } from "lucide-react";
 import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   InputGroup,
@@ -9,11 +9,12 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@/components/ui/input-group";
+import { Message, MessageContent } from "@/components/ui/message";
 import {
-  Message,
-  MessageContent,
-  MessageHeader,
-} from "@/components/ui/message";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -215,13 +216,16 @@ export function AssistantChat({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="min-h-0 min-w-0 flex-1">
         <MessageScrollerProvider autoScroll>
-          <AssistantScrollOnSend messageId={lastUserMessage?.id} />
+          <AssistantScrollOnSend
+            messageId={lastUserMessage?.id}
+            pending={pending}
+          />
           <MessageScroller>
             <MessageScrollerViewport
               aria-label={copy("Сообщения чата")}
               tabIndex={0}
             >
-              <MessageScrollerContent className="gap-5 px-4 pb-5 pt-3">
+              <MessageScrollerContent className="gap-4 px-4 pb-5 pt-3">
                 {conversationMessages.length === 0 && !pending && (
                   <AssistantWelcome
                     context={welcomeContext}
@@ -264,6 +268,7 @@ export function AssistantChat({
                     <MessageScrollerItem
                       key={message.id}
                       messageId={message.id}
+                      disableContentVisibility={isLastMessage}
                     >
                       {contextBoundaries.has(message.id) && (
                         <AssistantContextBoundary
@@ -280,11 +285,8 @@ export function AssistantChat({
                               : "max-w-full"
                           }
                         >
-                          <MessageHeader>
-                            {message.role === "user" ? copy("Вы") : "Quorum"}
-                          </MessageHeader>
-                          {message.contextLabel && (
-                            <p className="text-[10px] text-muted-foreground">
+                          {message.contextLabel && message.role === "user" && (
+                            <p className="text-right text-[10px] text-muted-foreground">
                               {message.contextLabel}
                             </p>
                           )}
@@ -324,10 +326,10 @@ export function AssistantChat({
                           )}
                           {showContentBubble && (
                             <div
-                              className={`min-w-0 rounded-2xl px-3 py-2.5 ${
+                              className={`min-w-0 ${
                                 message.role === "user"
-                                  ? "whitespace-pre-wrap rounded-br-md bg-primary text-sm leading-6 text-primary-foreground [overflow-wrap:anywhere]"
-                                  : "rounded-bl-md bg-muted/60"
+                                  ? "whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm leading-6 text-primary-foreground [overflow-wrap:anywhere]"
+                                  : "px-0.5 py-0.5"
                               }`}
                             >
                               {message.role === "user" ? (
@@ -442,13 +444,12 @@ export function AssistantChat({
         </MessageScrollerProvider>
       </div>
       <form
-        className="assistant-composer shrink-0 border-t bg-background/60 p-3"
+        className="assistant-composer shrink-0 border-t border-border/60 bg-background/60 p-3"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
-        {contextControl}
         {error && (
           <div
             role="alert"
@@ -494,40 +495,43 @@ export function AssistantChat({
             listboxId={skillListboxId}
           />
           <InputGroup className="bg-background">
-            {selectedSkill && (
+            {(contextControl || selectedSkill) && (
               <InputGroupAddon
                 align="block-start"
-                className="pb-0 pt-2"
+                className="flex-wrap gap-1.5 pb-0 pt-2"
               >
-                <span
-                  data-slot="assistant-selected-skill"
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 text-xs text-foreground"
-                  title={copy("Активное умение: {{value0}}", {
-                    value0: selectedSkill.title,
-                  })}
-                >
-                  <span className="shrink-0 font-mono text-[11px] font-medium text-primary">
-                    /{selectedSkill.slug}
-                  </span>
-                  <span className="truncate text-xs font-medium">
-                    · {selectedSkill.title}
-                  </span>
-                  <button
-                    type="button"
-                    className="ml-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-primary/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label={copy("Убрать умение")}
-                    disabled={pending}
-                    onClick={() => {
-                      onSelectSkill?.(null);
-                      input.current?.focus();
-                    }}
+                {contextControl}
+                {selectedSkill && (
+                  <span
+                    data-slot="assistant-selected-skill"
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 text-xs text-foreground"
+                    title={copy("Активное умение: {{value0}}", {
+                      value0: selectedSkill.title,
+                    })}
                   >
-                    <X
-                      className="size-3"
-                      aria-hidden="true"
-                    />
-                  </button>
-                </span>
+                    <span className="shrink-0 font-mono text-[11px] font-medium text-primary">
+                      /{selectedSkill.slug}
+                    </span>
+                    <span className="truncate text-xs font-medium">
+                      · {selectedSkill.title}
+                    </span>
+                    <button
+                      type="button"
+                      className="ml-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-primary/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label={copy("Убрать умение")}
+                      disabled={pending}
+                      onClick={() => {
+                        onSelectSkill?.(null);
+                        input.current?.focus();
+                      }}
+                    >
+                      <X
+                        className="size-3"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </span>
+                )}
               </InputGroupAddon>
             )}
             <InputGroupTextarea
@@ -665,14 +669,39 @@ export function AssistantChat({
                   id="assistant-input-hint"
                   className="truncate text-[11px] font-normal text-muted-foreground"
                 >
-                  {copy("Shift + Enter — новая строка")}
+                  {copy("Shift + Enter")}
                 </span>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-xs"
+                      className="size-6 shrink-0 text-muted-foreground"
+                      aria-label={copy("О передаче данных AI-провайдеру")}
+                      title={copy(
+                        "Запрошенные данные передаются AI-провайдеру · ответы стоит проверять",
+                      )}
+                    >
+                      <Info className="size-3.5" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    side="top"
+                    align="start"
+                    className="w-64 p-2.5 text-xs leading-5 text-muted-foreground"
+                  >
+                    {copy(
+                      "Запрошенные данные передаются AI-провайдеру · ответы стоит проверять",
+                    )}
+                  </PopoverContent>
+                </Popover>
               </div>
               <InputGroupButton
                 type="submit"
                 variant="default"
                 size="icon-sm"
-                className="shrink-0 rounded-full"
+                className="shrink-0 rounded-lg"
                 disabled={!draft.trim() || pending || !sendEnabled}
                 aria-label={copy("Отправить сообщение")}
               >
@@ -681,11 +710,6 @@ export function AssistantChat({
             </InputGroupAddon>
           </InputGroup>
         </div>
-        <p className="assistant-composer-notice mt-2 text-center text-[11px] leading-4 text-muted-foreground">
-          {copy(
-            "Запрошенные данные передаются AI-провайдеру · ответы стоит проверять",
-          )}
-        </p>
       </form>
     </div>
   );

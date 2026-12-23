@@ -1,7 +1,6 @@
 "use client";
 
-import { useId } from "react";
-import { Switch } from "@asmblyr/quorum-kit/ui/switch";
+import { Plus, X } from "lucide-react";
 import { useUiCopy } from "@/lib/ui-copy";
 import { contextLabel, type PageContext } from "./assistant-context-types";
 import type { AssistantMessage } from "./assistant-types";
@@ -29,11 +28,16 @@ export function AssistantContextControl({
   dataAccess: AssistantDataAccess;
 }) {
   const copy = useUiCopy();
-  const switchId = useId();
   const state = assistantContextState(
     messages,
     enabled ? context : null,
     pending,
+    dataAccess,
+  );
+  const pageLabel = contextLabel(
+    context,
+    collectionDisplayName,
+    copy,
     dataAccess,
   );
   let detail = copy("Данные и подключения · по запросу");
@@ -46,42 +50,57 @@ export function AssistantContextControl({
           value0: workspaceName ?? copy("Все коллекции"),
         });
   }
-  const label = contextLabel(
-    enabled ? context : null,
-    collectionDisplayName,
-    copy,
-    dataAccess,
-  );
 
   return (
-    <div className="mb-2.5 space-y-1.5">
-      <div className="assistant-page-context flex items-center gap-2 rounded-lg border bg-muted/30 px-2.5 py-2 text-xs">
-        <label
-          htmlFor={switchId}
-          className="min-w-0 flex-1 cursor-pointer"
-        >
+    <div className="assistant-page-context flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {enabled ? (
           <span
-            className="block truncate font-medium"
-            title={label}
+            data-slot="assistant-context-chip"
+            className="inline-flex max-w-full items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+            title={`${pageLabel} · ${detail}`}
           >
-            {label}
+            <span className="truncate">{pageLabel}</span>
+            <button
+              type="button"
+              className="ml-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-primary/70 transition-colors hover:bg-primary/15 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={copy("Не передавать контекст страницы")}
+              title={copy("Не передавать контекст страницы")}
+              onClick={() => onEnabledChange(false)}
+            >
+              <X
+                className="size-3"
+                aria-hidden="true"
+              />
+            </button>
           </span>
-          <span className="assistant-context-detail block truncate text-[10px] text-muted-foreground">
-            {detail}
+        ) : (
+          <button
+            type="button"
+            data-slot="assistant-context-chip"
+            className="inline-flex max-w-full items-center gap-1 rounded-md border border-dashed border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={copy("Передавать контекст страницы")}
+            title={copy("Передавать контекст страницы")}
+            onClick={() => onEnabledChange(true)}
+          >
+            <Plus
+              className="size-3 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="truncate">{pageLabel}</span>
+          </button>
+        )}
+        {!dataAccess.enabled && (
+          <span className="inline-flex shrink-0 items-center rounded-md border border-status-warn-border bg-status-warn-bg px-1.5 py-0.5 text-[11px] font-medium text-status-warn-fg">
+            {copy("Данные выкл")}
           </span>
-        </label>
+        )}
         <AssistantContextHelp />
-        <Switch
-          id={switchId}
-          aria-label={copy("Передавать контекст страницы")}
-          checked={enabled}
-          onCheckedChange={onEnabledChange}
-        />
       </div>
       {state.changed && (
         <p
           role="status"
-          className="px-1 text-[11px] leading-4 text-muted-foreground"
+          className="text-[11px] leading-4 text-muted-foreground"
         >
           {state.activeLabel !== null ? (
             <>
