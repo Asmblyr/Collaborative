@@ -4,7 +4,7 @@ import type {
   ChatCompletionMessageParam,
 } from "openai/resources/chat/completions";
 import type { ResponseInput } from "openai/resources/responses/responses";
-import type { AssistantConfig } from "./config.js";
+import { isOpenAIHost, type AssistantConfig } from "./config.js";
 import type { AssistantInput } from "./validation.js";
 import type { AssistantToolDefinition } from "./tool-contract.js";
 import { AssistantProviderError, type AssistantAnswer } from "./provider.js";
@@ -23,8 +23,10 @@ export interface ProviderStep extends AssistantAnswer {
   calls: ToolCall[];
 }
 
-// Continuations are in memory for this turn only. In particular, preserve reasoning
-// alongside tool calls for both Responses and Z.ai; never send it to the UI or logs.
+// Continuations are in memory for this turn only. In particular, preserve
+// provider-private turn state (Responses reasoning, Z.ai reasoning_content,
+// Gemini extra_content/thought_signature) alongside tool calls; never send it
+// to the UI or logs.
 export function providerConversation(
   client: OpenAI,
   config: AssistantConfig,
@@ -33,6 +35,7 @@ export function providerConversation(
   definitions: AssistantToolDefinition[],
   signal: AbortSignal,
 ) {
+  const openai = !config.zai && isOpenAIHost(config.baseURL);
   const history = input.memory
     ? [
         {
@@ -87,7 +90,9 @@ export function providerConversation(
               ? {
                   tools: definitions.map((d) => ({
                     type: "function" as const,
-                    ...d,
+                    name: d.name,
+                    description: d.description,
+                    parameters: d.parameters,
                     strict: strictToolSchema(d.parameters),
                   })),
                   parallel_tool_calls: false,
@@ -162,7 +167,10 @@ export function providerConversation(
         messages: stepMessages,
         ...(config.zai
           ? { max_tokens: config.maxOutputTokens }
-          : { max_completion_tokens: config.maxOutputTokens, store: false }),
+          : {
+              max_completion_tokens: config.maxOutputTokens,
+              ...(openai ? { store: false } : {}),
+            }),
         ...(config.thinking !== "unsupported"
           ? { thinking: { type: input.thinking ? "enabled" : "disabled" } }
           : {}),
@@ -178,7 +186,9 @@ export function providerConversation(
               tools: definitions.map((d) => ({
                 type: "function" as const,
                 function: {
-                  ...d,
+                  name: d.name,
+                  description: d.description,
+                  parameters: d.parameters,
                   ...(config.zai
                     ? {}
                     : { strict: strictToolSchema(d.parameters) }),
@@ -196,9 +206,15 @@ export function providerConversation(
         onDelta,
       );
       const choice = response.choices?.[0];
-      // Both SDK responses and our stream accumulator retain Z.ai reasoning.
+      // Both SDK responses and our stream accumulator retain provider-private
+      // turn state (Z.ai reasoning_content, Gemini extra_content).
       if (choice?.message) {
-        messages.push(choice.message as ChatCompletionMessageParam);
+        const { refusal, ...rest } = choice.message;
+        messages.push(
+          (refusal === null
+            ? rest
+            : choice.message) as ChatCompletionMessageParam,
+        );
       }
       return {
         content: choice?.message.content || choice?.message.refusal || "",

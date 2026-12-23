@@ -319,3 +319,123 @@ test("cancellation reaches the SDK transport without retries", async () => {
   );
   assert.equal(calls, 1);
 });
+
+test("non-OpenAI chat-completions omits store and neither API leaks tool annotations", async () => {
+  const annotatedTool = {
+    name: "read_item",
+    description: "Read one item",
+    parameters: {
+      type: "object",
+      properties: { id: { type: "string" } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: "Read item",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  };
+
+  for (const baseURL of [
+    "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "https://gateway.ai.cloudflare.com/v1/acc/gw/compat/",
+  ]) {
+    const compat = assistantConfigFromEnv({
+      OPENAI_API_KEY: "test",
+      OPENAI_API_MODEL: "gemini-2.5-flash",
+      OPENAI_API_BASE_URL: baseURL,
+      OPENAI_API_MODEL_EFFORT: "low",
+    })!;
+    assert.equal(compat.api, "chat-completions");
+    const provider = createAssistantProvider(compat, async (_url, options) => {
+      const sent = JSON.parse(options!.body as string);
+      assert.equal("store" in sent, false);
+      assert.equal(sent.max_completion_tokens, 4096);
+      assert.equal(sent.reasoning_effort, "low");
+      assert.deepEqual(Object.keys(sent.tools[0].function).sort(), [
+        "description",
+        "name",
+        "parameters",
+        "strict",
+      ]);
+      assert.equal("annotations" in sent.tools[0].function, false);
+      return Response.json({
+        choices: [
+          {
+            message: { role: "assistant", content: "OK", refusal: null },
+            finish_reason: "stop",
+          },
+        ],
+      });
+    });
+    const answer = await provider(
+      parseAssistantInput(body, compat),
+      undefined,
+      null,
+      {
+        record: (call) => call(),
+        tools: {
+          context: {},
+          definitions: [annotatedTool],
+          proposals: [],
+          execute: async () => ({}),
+        },
+      },
+    );
+    assert.equal(answer.content, "OK");
+  }
+
+  for (const api of ["chat-completions", "responses"] as const) {
+    const openai = assistantConfigFromEnv({
+      OPENAI_API_KEY: "test",
+      OPENAI_API_MODEL: "gpt-4.1",
+      OPENAI_API_MODE: api,
+    })!;
+    const provider = createAssistantProvider(openai, async (_url, options) => {
+      const sent = JSON.parse(options!.body as string);
+      assert.equal(sent.store, false);
+      const declared =
+        api === "responses" ? sent.tools[0] : sent.tools[0].function;
+      assert.equal("annotations" in declared, false);
+      return Response.json(
+        api === "responses"
+          ? {
+              status: "completed",
+              output: [
+                {
+                  type: "message",
+                  role: "assistant",
+                  content: [{ type: "output_text", text: "OK" }],
+                },
+              ],
+            }
+          : {
+              choices: [
+                {
+                  message: { role: "assistant", content: "OK" },
+                  finish_reason: "stop",
+                },
+              ],
+            },
+      );
+    });
+    const answer = await provider(
+      parseAssistantInput(body, openai),
+      undefined,
+      null,
+      {
+        record: (call) => call(),
+        tools: {
+          context: {},
+          definitions: [annotatedTool],
+          proposals: [],
+          execute: async () => ({}),
+        },
+      },
+    );
+    assert.equal(answer.content, "OK");
+  }
+});

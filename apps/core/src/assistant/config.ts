@@ -37,6 +37,15 @@ function numberSetting(
   return number;
 }
 
+export function isOpenAIHost(value: string | URL): boolean {
+  try {
+    const url = typeof value === "string" ? new URL(value) : value;
+    return url.hostname === "api.openai.com";
+  } catch {
+    return false;
+  }
+}
+
 export function assistantConfigFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): AssistantConfig | null {
@@ -75,7 +84,7 @@ export function assistantConfigFromEnv(
   const glm53 = zai && /^glm-5\.3(?:$|-)/.test(model);
   const api =
     env.OPENAI_API_MODE?.trim() ||
-    (url.hostname === "api.openai.com" ? "responses" : "chat-completions");
+    (isOpenAIHost(url) ? "responses" : "chat-completions");
   if (api !== "responses" && api !== "chat-completions")
     throw new Error("Invalid OPENAI_API_MODE");
   if (zai && api !== "chat-completions")
