@@ -22,6 +22,10 @@ const values = [
   "coreSecretFiles[0].name=oauth",
   "--set",
   "coreSecretFiles[0].secretName=private-oauth",
+  "--set",
+  "coreProjectedTokens[0].name=openbao",
+  "--set",
+  "coreProjectedTokens[0].audience=openbao",
 ];
 const helm = (...args) =>
   execFileSync("helm", args, {
@@ -38,7 +42,7 @@ const ui = deployments.find((entry) => /name: verify-quorum-ui/.test(entry));
 assert.ok(ui);
 assert.doesNotMatch(
   ui,
-  /private-core|private-oauth|secret-oauth|DATABASE_URL|SECRETS_LOCAL_KEY|ASMBLYR_SETUP_TOKEN|SESSION_COOKIE_DOMAIN|envFrom/,
+  /private-core|private-oauth|secret-oauth|token-openbao|\/var\/run\/secrets\/quorum\/openbao|DATABASE_URL|SECRETS_LOCAL_KEY|ASMBLYR_SETUP_TOKEN|SESSION_COOKIE_DOMAIN|envFrom/,
 );
 const core = deployments.find((entry) =>
   /name: verify-quorum-core/.test(entry),
@@ -53,6 +57,8 @@ assert.doesNotMatch(migration, /SESSION_COOKIE_DOMAIN/);
 for (const document of [core, migration]) {
   assert.match(document, /mountPath: \/run\/secrets\/oauth/);
   assert.match(document, /secretName: "private-oauth"/);
+  assert.match(document, /mountPath: \/var\/run\/secrets\/quorum\/openbao/);
+  assert.match(document, /audience: "openbao"/);
   assert.match(document, /readOnly: true/);
   assert.match(document, /fsGroup: 1000/);
 }

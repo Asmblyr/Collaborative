@@ -96,6 +96,8 @@ coreEnv:
 
 Here quorum-oauth contains keys.json. See [operations](../docs/development/operations.md) for key creation. Files mount read-only into Core/migrations, never UI. Roll out Core after env/key changes; replicas need identical settings. Compose can mount equivalent files with a private volumes override for Core/migrations.
 
+For workload identity (such as OpenBao / Vault Transit Kubernetes auth or Yandex OIDC), `coreProjectedTokens` mounts audience-scoped projected ServiceAccount tokens read-only at `/var/run/secrets/quorum/<name>/token` into Core/migrations only, keeping `automountServiceAccountToken: false` and never exposing them to UI.
+
 Core probes: /health for process liveness and /ready for database/migrations. UI /healthz is database-independent. Containers run nonroot, without service-account tokens, and with read-only root filesystems. Bounded emptyDir volumes hold temporary files/UI cache. Configure component resources independently.
 
 ## Replicas and upgrades

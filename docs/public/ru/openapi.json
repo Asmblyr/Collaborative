@@ -14407,7 +14407,8 @@
                                 "provider": {
                                   "enum": [
                                     "local",
-                                    "yandex-kms"
+                                    "yandex-kms",
+                                    "openbao-transit"
                                   ]
                                 },
                                 "keyId": {
@@ -14415,6 +14416,26 @@
                                   "maxLength": 120
                                 },
                                 "serviceAccountId": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitMount": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitKey": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitNamespace": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitAuthMount": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitAuthRole": {
                                   "type": "string",
                                   "maxLength": 120
                                 }
@@ -14433,13 +14454,17 @@
                           "additionalProperties": false,
                           "required": [
                             "localKey",
-                            "workloadIdentity"
+                            "workloadIdentity",
+                            "openbaoTransit"
                           ],
                           "properties": {
                             "localKey": {
                               "type": "boolean"
                             },
                             "workloadIdentity": {
+                              "type": "boolean"
+                            },
+                            "openbaoTransit": {
                               "type": "boolean"
                             }
                           }
@@ -14878,7 +14903,8 @@
                                 "provider": {
                                   "enum": [
                                     "local",
-                                    "yandex-kms"
+                                    "yandex-kms",
+                                    "openbao-transit"
                                   ]
                                 },
                                 "keyId": {
@@ -14886,6 +14912,26 @@
                                   "maxLength": 120
                                 },
                                 "serviceAccountId": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitMount": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitKey": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitNamespace": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitAuthMount": {
+                                  "type": "string",
+                                  "maxLength": 120
+                                },
+                                "transitAuthRole": {
                                   "type": "string",
                                   "maxLength": 120
                                 }
@@ -14904,13 +14950,17 @@
                           "additionalProperties": false,
                           "required": [
                             "localKey",
-                            "workloadIdentity"
+                            "workloadIdentity",
+                            "openbaoTransit"
                           ],
                           "properties": {
                             "localKey": {
                               "type": "boolean"
                             },
                             "workloadIdentity": {
+                              "type": "boolean"
+                            },
+                            "openbaoTransit": {
                               "type": "boolean"
                             }
                           }
@@ -15071,7 +15121,8 @@
                           "provider": {
                             "enum": [
                               "local",
-                              "yandex-kms"
+                              "yandex-kms",
+                              "openbao-transit"
                             ]
                           },
                           "keyId": {
@@ -15079,6 +15130,26 @@
                             "maxLength": 120
                           },
                           "serviceAccountId": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "transitMount": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "transitKey": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "transitNamespace": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "transitAuthMount": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "transitAuthRole": {
                             "type": "string",
                             "maxLength": 120
                           }
@@ -15467,7 +15538,8 @@
                               "provider": {
                                 "enum": [
                                   "local",
-                                  "yandex-kms"
+                                  "yandex-kms",
+                                  "openbao-transit"
                                 ]
                               },
                               "keyId": {
@@ -15475,6 +15547,26 @@
                                 "maxLength": 120
                               },
                               "serviceAccountId": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "transitMount": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "transitKey": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "transitNamespace": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "transitAuthMount": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "transitAuthRole": {
                                 "type": "string",
                                 "maxLength": 120
                               }

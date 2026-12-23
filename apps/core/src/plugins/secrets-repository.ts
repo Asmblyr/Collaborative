@@ -8,8 +8,8 @@ import { EndpointError, type PluginSecrets } from "@asmblyr/quorum-kit";
 import { assertConnectionEncryption } from "../connections/vault.js";
 import type { IntegrationService } from "../integrations/service.js";
 import {
-  initialValues,
   integrationError,
+  normalizeEncryption,
   type IntegrationRow,
 } from "../integrations/types.js";
 import type { Ciphertext } from "../secrets/cipher.js";
@@ -235,7 +235,7 @@ export function createPluginSecretsReader(
       }
       const row = await integrationSettings.row();
       await assertConnectionEncryption(integrationSettings, row, db, true);
-      const stored = row.values.encryption ?? initialValues.encryption;
+      const stored = normalizeEncryption(row.values.encryption);
       return integrationSettings.providers
         .cipher(stored)
         .decrypt(secret.ciphertext, secretAad(plugin.name, key));
@@ -251,9 +251,11 @@ export async function rotatePluginSecrets(
   deadline: number,
 ): Promise<void> {
   const previous = settings.providers.cipher(
-    old.values.encryption ?? initialValues.encryption,
+    normalizeEncryption(old.values.encryption),
   );
-  const cipher = settings.providers.cipher(next.values.encryption!);
+  const cipher = settings.providers.cipher(
+    normalizeEncryption(next.values.encryption),
+  );
   const rows = await trx<PluginSecretRow>(pluginSecretsTable)
     .withSchema("public")
     .select();

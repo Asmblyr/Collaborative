@@ -28,6 +28,7 @@ export async function integrationsFixture(
   const original = await db("asmblyr_integration_settings").first();
   const local = localCipher(randomBytes(32).toString("base64url"));
   const remote = localCipher(randomBytes(32).toString("base64url"));
+  const transit = localCipher(randomBytes(32).toString("base64url"));
   let failRemoteAfter = Infinity;
   let remoteEncrypts = 0;
   let remoteUnavailable = false;
@@ -50,11 +51,39 @@ export async function integrationsFixture(
       return remote.decrypt({ ...value, provider: "local" }, context);
     },
   };
+  const openbao: SecretCipher = {
+    async encrypt(value, context) {
+      if (remoteUnavailable || ++remoteEncrypts > failRemoteAfter) {
+        throw new SecretError();
+      }
+      return {
+        ...(await transit.encrypt(value, context)),
+        provider: "openbao-transit",
+        keyId: "transit/quorum-secrets",
+        keyVersion: "1",
+      };
+    },
+    async decrypt(value, context) {
+      if (remoteUnavailable) {
+        throw new SecretError();
+      }
+      return transit.decrypt({ ...value, provider: "local" }, context);
+    },
+  };
   const objects = new Map<string, Buffer>();
   let checks = 0;
   const options: IntegrationOptions = {
-    env: { YC_OIDC_TOKEN_FILE: "test-only-projected-token" },
-    cipher: (value) => (value.provider === "local" ? local : kms),
+    env: {
+      YC_OIDC_TOKEN_FILE: "test-only-projected-token",
+      SECRETS_TRANSIT_ADDR: "https://openbao.test:8200",
+      SECRETS_TRANSIT_TOKEN: "test-only-transit-token",
+    },
+    cipher: (value) =>
+      value.provider === "local"
+        ? local
+        : value.provider === "openbao-transit"
+          ? openbao
+          : kms,
     storage: (value, secrets) => {
       assert.equal(secrets.secretAccessKey, "private-s3-secret");
       return {

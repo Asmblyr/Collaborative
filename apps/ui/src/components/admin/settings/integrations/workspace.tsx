@@ -29,7 +29,7 @@ const entries = [
   {
     id: "encryption" as const,
     icon: ShieldCheck,
-    description: "Локальный ключ или Yandex KMS через федерацию",
+    description: "Локальный ключ, Yandex KMS или OpenBao / Vault Transit",
   },
 ];
 
@@ -59,15 +59,24 @@ export function IntegrationsWorkspace({
           let detail: string;
           let status: string;
           if (entry.id === "encryption") {
-            const local = snapshot.encryption.value.provider === "local";
-            detail = local ? "AES-256-GCM" : "Yandex KMS";
-            const configured = local
-              ? snapshot.bootstrap.localKey
-              : snapshot.bootstrap.workloadIdentity &&
-                Boolean(
-                  snapshot.encryption.value.keyId &&
-                    snapshot.encryption.value.serviceAccountId,
-                );
+            const provider = snapshot.encryption.value.provider;
+            detail =
+              provider === "local"
+                ? "AES-256-GCM"
+                : provider === "openbao-transit"
+                  ? "OpenBao / Vault Transit"
+                  : "Yandex KMS";
+            const configured =
+              provider === "local"
+                ? snapshot.bootstrap.localKey
+                : provider === "openbao-transit"
+                  ? snapshot.bootstrap.openbaoTransit &&
+                    Boolean(snapshot.encryption.value.transitKey)
+                  : snapshot.bootstrap.workloadIdentity &&
+                    Boolean(
+                      snapshot.encryption.value.keyId &&
+                        snapshot.encryption.value.serviceAccountId,
+                    );
             status = configured ? "Включено" : "Нужна настройка";
           } else {
             detail =

@@ -2527,5 +2527,14 @@
   "copy.918b0307": "Available scopes: {{value0}}",
   "copy.985d2bf7": "The application will be able to refresh your session automatically without signing in again while this consent stays active.",
   "copy.214c0a9c": "Application groups and roles",
-  "copy.9a0c67ef": "Session refresh"
+  "copy.9a0c67ef": "Session refresh",
+  "copy.3134813b": "OpenBao / Vault Transit",
+  "copy.4d1268da": "Transit key",
+  "copy.7f1a31a3": "Transit mount path",
+  "copy.93528d92": "Auth role",
+  "copy.df862ce8": "Auth mount path",
+  "copy.318b1c4b": "Namespace (optional)",
+  "copy.71352dcf": "Local key, Yandex KMS, or OpenBao / Vault Transit",
+  "copy.92e27bc4": "OpenBao / Vault Transit is configured on the server. The token or role needs encrypt and decrypt permissions on this key.",
+  "copy.e5e6b3f2": "Add SECRETS_TRANSIT_ADDR and OpenBao / Vault authentication settings on the server."
 }

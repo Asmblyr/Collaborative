@@ -79,6 +79,7 @@ spec:
             - { name: tmp, mountPath: /tmp }
             {{- if eq $component "core" }}
             {{- include "quorum.secretMounts" $root | nindent 12 }}
+            {{- include "quorum.projectedTokenMounts" $root | nindent 12 }}
             {{- end }}
             {{- if eq $component "ui" }}
             - { name: cache, mountPath: /app/apps/ui/.next/cache }
@@ -88,6 +89,7 @@ spec:
           emptyDir: { sizeLimit: 64Mi }
         {{- if eq $component "core" }}
         {{- include "quorum.secretVolumes" $root | nindent 8 }}
+        {{- include "quorum.projectedTokenVolumes" $root | nindent 8 }}
         {{- end }}
         {{- if eq $component "ui" }}
         - name: cache

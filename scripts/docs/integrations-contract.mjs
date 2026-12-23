@@ -27,10 +27,16 @@ const assistant = object({
   thinking: { type: ["boolean", "null"] },
 });
 const encryption = object({
-  provider: { enum: ["local", "yandex-kms"] },
+  provider: { enum: ["local", "yandex-kms", "openbao-transit"] },
   keyId: identifier,
   serviceAccountId: identifier,
+  transitMount: identifier,
+  transitKey: identifier,
+  transitNamespace: identifier,
+  transitAuthMount: identifier,
+  transitAuthRole: identifier,
 });
+encryption.required = ["provider", "keyId", "serviceAccountId"];
 const google = object({
   enabled,
   clientId: { type: "string", maxLength: 256 },
@@ -50,7 +56,11 @@ const snapshot = object({
   storage: state(storage, ["accessKeyId", "secretAccessKey", "sessionToken"]),
   assistant: state(assistant, ["apiKey"]),
   encryption: state(encryption, []),
-  bootstrap: object({ localKey: enabled, workloadIdentity: enabled }),
+  bootstrap: object({
+    localKey: enabled,
+    workloadIdentity: enabled,
+    openbaoTransit: enabled,
+  }),
   savedSecretCount: { type: "integer", minimum: 0 },
 });
 const response = (data) => ({

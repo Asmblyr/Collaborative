@@ -28,9 +28,14 @@ export interface AssistantConnection {
   thinking: boolean | null;
 }
 export interface EncryptionConnection {
-  provider: "local" | "yandex-kms";
+  provider: "local" | "yandex-kms" | "openbao-transit";
   keyId: string;
   serviceAccountId: string;
+  transitMount?: string;
+  transitKey?: string;
+  transitNamespace?: string;
+  transitAuthMount?: string;
+  transitAuthRole?: string;
 }
 export interface IntegrationValues {
   monitoring: MonitoringConnection;
@@ -62,7 +67,11 @@ export interface IntegrationsSnapshot {
   storage: IntegrationState<StorageConnection>;
   assistant: IntegrationState<AssistantConnection>;
   encryption: IntegrationState<EncryptionConnection>;
-  bootstrap: { localKey: boolean; workloadIdentity: boolean };
+  bootstrap: {
+    localKey: boolean;
+    workloadIdentity: boolean;
+    openbaoTransit: boolean;
+  };
   savedSecretCount: number;
 }
 /** Secrets are write-only. Omission preserves an existing secret; null explicitly removes it. */

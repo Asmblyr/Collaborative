@@ -256,9 +256,14 @@ export function IntegrationEditor({
                     ? snapshot.bootstrap.localKey
                       ? "Локальный ключ настроен на сервере. Сохраните его резервную копию вместе с базой."
                       : "Добавьте SECRETS_LOCAL_KEY на сервере: 32 случайных байта в base64url."
-                    : snapshot.bootstrap.workloadIdentity
-                      ? "Файл токена федерации настроен. Сервисному аккаунту нужны права на шифрование и расшифровку этим ключом."
-                      : "Добавьте YC_OIDC_TOKEN_FILE на сервере и настройте федерацию Yandex Cloud.",
+                    : (value as IntegrationValues["encryption"]).provider ===
+                        "openbao-transit"
+                      ? snapshot.bootstrap.openbaoTransit
+                        ? "OpenBao / Vault Transit настроен на сервере. Токену или роли нужны права на encrypt и decrypt этим ключом."
+                        : "Добавьте SECRETS_TRANSIT_ADDR и параметры авторизации OpenBao / Vault на сервере."
+                      : snapshot.bootstrap.workloadIdentity
+                        ? "Файл токена федерации настроен. Сервисному аккаунту нужны права на шифрование и расшифровку этим ключом."
+                        : "Добавьте YC_OIDC_TOKEN_FILE на сервере и настройте федерацию Yandex Cloud.",
                 )}
               </p>
             )}

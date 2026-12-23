@@ -25,6 +25,10 @@ coreEnv: {}
 # Existing Secrets mounted read-only at /run/secrets/<name> in Core and migrations.
 # Example: [{ name: oauth, secretName: quorum-oauth }]
 coreSecretFiles: []
+# Optional projected Kubernetes ServiceAccount tokens mounted read-only at
+# /var/run/secrets/quorum/<name>/token in Core and migrations (never UI).
+# Example: [{ name: openbao, audience: openbao, expirationSeconds: 3600 }]
+coreProjectedTokens: []
 
 core:
   replicas: 1

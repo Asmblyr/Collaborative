@@ -67,6 +67,36 @@ function identifier(value: unknown, allowEmpty = true) {
   }
   return result;
 }
+function transitPath(value: unknown) {
+  if (value === undefined) {
+    return "";
+  }
+  const raw = textInput(value, 120, true).replace(/^\/+|\/+$/g, "");
+  if (!raw) {
+    return "";
+  }
+  for (const segment of raw.split("/")) {
+    if (
+      !segment ||
+      segment === "." ||
+      segment === ".." ||
+      !/^[A-Za-z0-9_.-]+$/.test(segment)
+    ) {
+      throw integrationError("integration_value_invalid");
+    }
+  }
+  return raw;
+}
+function transitKeyName(value: unknown) {
+  if (value === undefined) {
+    return "";
+  }
+  const raw = textInput(value, 120, true);
+  if (raw && (raw === "." || raw === ".." || !/^[A-Za-z0-9_.-]+$/.test(raw))) {
+    throw integrationError("integration_value_invalid");
+  }
+  return raw;
+}
 function number(value: unknown, min: number, max: number) {
   if (
     typeof value !== "number" ||
@@ -154,19 +184,46 @@ export function valueInput(
     return result;
   }
   if (section === "encryption") {
-    const value = objectInput(input, ["provider", "keyId", "serviceAccountId"]);
-    if (value.provider !== "local" && value.provider !== "yandex-kms") {
+    const value = objectInput(input, [
+      "provider",
+      "keyId",
+      "serviceAccountId",
+      "transitMount",
+      "transitKey",
+      "transitNamespace",
+      "transitAuthMount",
+      "transitAuthRole",
+    ]);
+    if (
+      value.provider !== "local" &&
+      value.provider !== "yandex-kms" &&
+      value.provider !== "openbao-transit"
+    ) {
       throw integrationError("integration_value_invalid");
     }
     const result: IntegrationValues["encryption"] = {
       provider: value.provider,
-      keyId: identifier(value.keyId),
-      serviceAccountId: identifier(value.serviceAccountId),
+      keyId: value.keyId === undefined ? "" : identifier(value.keyId),
+      serviceAccountId:
+        value.serviceAccountId === undefined
+          ? ""
+          : identifier(value.serviceAccountId),
+      transitMount: transitPath(value.transitMount),
+      transitKey: transitKeyName(value.transitKey),
+      transitNamespace: transitPath(value.transitNamespace),
+      transitAuthMount: transitPath(value.transitAuthMount),
+      transitAuthRole:
+        value.transitAuthRole === undefined
+          ? ""
+          : identifier(value.transitAuthRole),
     };
     if (
       result.provider === "yandex-kms" &&
       (!result.keyId || !result.serviceAccountId)
     ) {
+      throw integrationError("integration_value_invalid");
+    }
+    if (result.provider === "openbao-transit" && !result.transitKey) {
       throw integrationError("integration_value_invalid");
     }
     return result;
