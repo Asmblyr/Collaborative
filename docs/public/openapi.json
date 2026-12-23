@@ -174,6 +174,223 @@
         ]
       }
     },
+    "/assistant/attachments": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "operationId": "post__assistant_attachments",
+        "summary": "POST /assistant/attachments",
+        "description": "Active human with assistant access; uploads a personal draft attachment (up to 10 MB in S3 or up to 200 KB inline text/CSV). Source: apps/core/src/assistant/attachments/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Draft attachment saved and ready to attach to a message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "filename": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "enum": [
+                            "image",
+                            "table",
+                            "document"
+                          ]
+                        },
+                        "size": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "previewUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sheetCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "rowCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "columns": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "pageCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "filename",
+                        "mimeType",
+                        "kind",
+                        "size",
+                        "previewUrl"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported format, corrupted archive, or empty file"
+          },
+          "413": {
+            "description": "Attachment size limit exceeded"
+          },
+          "503": {
+            "description": "Configured S3 storage is required for binary attachments"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/assistant/attachments/routes.ts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/attachments/{id}": {
+      "delete": {
+        "tags": [
+          "assistant"
+        ],
+        "operationId": "delete__assistant_attachments_id",
+        "summary": "DELETE /assistant/attachments/:id",
+        "description": "Active human with assistant access; deletes own unattached draft attachment. Source: apps/core/src/assistant/attachments/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unattached draft attachment deleted"
+          },
+          "404": {
+            "description": "Attachment does not exist or belongs to another user"
+          },
+          "409": {
+            "description": "Attachment is already linked to a sent message"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/assistant/attachments/routes.ts"
+      }
+    },
+    "/assistant/attachments/{id}/preview": {
+      "get": {
+        "tags": [
+          "assistant"
+        ],
+        "operationId": "get__assistant_attachments_id_preview",
+        "summary": "GET /assistant/attachments/:id/preview",
+        "description": "Active human with assistant access; previews own uploaded image, including superusers. Source: apps/core/src/assistant/attachments/routes.ts",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bytes of own raster image; private, no-store, nosniff, and restrictive CSP.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Preview is only available for images"
+          },
+          "404": {
+            "description": "Attachment does not exist or belongs to another user"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/assistant/attachments/routes.ts"
+      }
+    },
     "/assistant/conversations": {
       "get": {
         "tags": [
@@ -540,6 +757,76 @@
                               "content": {
                                 "type": "string"
                               },
+                              "attachments": {
+                                "type": "array",
+                                "maxItems": 4,
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "filename": {
+                                      "type": "string"
+                                    },
+                                    "mimeType": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "enum": [
+                                        "image",
+                                        "table",
+                                        "document"
+                                      ]
+                                    },
+                                    "size": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "previewUrl": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "sheetCount": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "rowCount": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "columns": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "pageCount": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "truncated": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "filename",
+                                    "mimeType",
+                                    "kind",
+                                    "size",
+                                    "previewUrl"
+                                  ]
+                                }
+                              },
                               "activity": {
                                 "type": "array",
                                 "maxItems": 64,
@@ -847,8 +1134,16 @@
                       },
                       "content": {
                         "type": "string",
-                        "minLength": 1,
+                        "minLength": 0,
                         "maxLength": 8000
+                      },
+                      "attachmentIds": {
+                        "type": "array",
+                        "maxItems": 4,
+                        "items": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
                       },
                       "settings": {
                         "type": "object",
@@ -1100,7 +1395,7 @@
                             },
                             "content": {
                               "type": "string",
-                              "minLength": 1,
+                              "minLength": 0,
                               "maxLength": 8000
                             }
                           },

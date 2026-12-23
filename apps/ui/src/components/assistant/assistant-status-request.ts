@@ -1,3 +1,4 @@
+import type { AssistantAttachmentsStatus } from "@asmblyr/quorum-contracts";
 import type { AssistantStatus, ReasoningEffort } from "./assistant-types";
 import type { AssistantStatusFailure } from "./assistant-status-state";
 
@@ -49,6 +50,32 @@ function parseSettings(value: unknown): AssistantStatus["settings"] {
   };
 }
 
+function parseAttachments(
+  value: unknown,
+): AssistantAttachmentsStatus | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const entry = object(value);
+  if (
+    typeof entry.enabled !== "boolean" ||
+    typeof entry.storageConfigured !== "boolean" ||
+    !Array.isArray(entry.acceptedExtensions) ||
+    !entry.acceptedExtensions.every((ext) => typeof ext === "string")
+  ) {
+    throw new AssistantStatusRequestError();
+  }
+  return {
+    enabled: entry.enabled,
+    storageConfigured: entry.storageConfigured,
+    maxPerMessage: positiveInteger(entry.maxPerMessage),
+    maxFileBytes: positiveInteger(entry.maxFileBytes),
+    maxImageBytes: positiveInteger(entry.maxImageBytes),
+    maxInlineBytes: positiveInteger(entry.maxInlineBytes),
+    acceptedExtensions: [...entry.acceptedExtensions],
+  };
+}
+
 export function parseAssistantStatus(value: unknown): AssistantStatus {
   const data = object(object(value).data);
   if (data.available === false) {
@@ -61,6 +88,7 @@ export function parseAssistantStatus(value: unknown): AssistantStatus {
     throw new AssistantStatusRequestError();
   }
   const limits = object(data.limits);
+  const attachments = parseAttachments(data.attachments);
   return {
     available: true,
     ...(typeof data.model === "string" ? { model: data.model } : {}),
@@ -70,6 +98,7 @@ export function parseAssistantStatus(value: unknown): AssistantStatus {
       maxConversationChars: positiveInteger(limits.maxConversationChars),
     },
     settings: parseSettings(data.settings),
+    ...(attachments ? { attachments } : {}),
   };
 }
 

@@ -10,6 +10,16 @@ import type {
 } from "@asmblyr/quorum-contracts";
 import { InputError } from "../shared/input.js";
 import { AssistantProviderError } from "./provider.js";
+import type { FileStorage } from "../files/storage/types.js";
+import {
+  resolveRuntime,
+  type RuntimeSource,
+} from "../shared/runtime-source.js";
+import {
+  toAttachmentSummary,
+  type AssistantAttachmentRow,
+} from "./attachments/limits.js";
+import { loadMessageAttachments } from "./attachments/service.js";
 
 export interface ConversationRow {
   id: string;
@@ -144,20 +154,32 @@ export async function readConversation(
     }
     const messages = await query.orderBy("sequence", "desc").limit(101);
     const page = messages.slice(0, 100);
+    const ordered = page.reverse();
+    const attachmentsByMessage = await loadMessageAttachments(
+      trx,
+      owner,
+      ordered.map((message) => message.id),
+    );
     return {
       conversation: conversationValue(row),
-      messages: page.reverse().map((message) => ({
-        id: message.id,
-        role: message.role,
-        content: message.content,
-        activity: message.activity,
-        status: message.status,
-        createdAt: message.created_at.toISOString(),
-        contextScope: message.context_scope,
-        contextLabel: message.context_label,
-        truncated: message.truncated,
-        summary: message.summary,
-      })),
+      messages: ordered.map((message) => {
+        const attachments = attachmentsByMessage.get(message.id);
+        return {
+          id: message.id,
+          role: message.role,
+          content: message.content,
+          ...(attachments?.length
+            ? { attachments: attachments.map(toAttachmentSummary) }
+            : {}),
+          activity: message.activity,
+          status: message.status,
+          createdAt: message.created_at.toISOString(),
+          contextScope: message.context_scope,
+          contextLabel: message.context_label,
+          truncated: message.truncated,
+          summary: message.summary,
+        };
+      }),
       nextCursor: messages.length > 100 ? String(messages[99].sequence) : null,
     };
   });
@@ -202,8 +224,9 @@ export async function deleteConversation(
   db: Knex,
   owner: string,
   id: string,
+  storageSource: RuntimeSource<FileStorage> = null,
 ): Promise<void> {
-  await db.transaction(async (trx) => {
+  const objectsToDelete = await db.transaction(async (trx) => {
     const row = await ownedConversation(trx, owner, id, true);
     await recoverConversation(trx, row);
     if (row.active_message_id) {
@@ -213,6 +236,30 @@ export async function deleteConversation(
         "Дождитесь завершения ответа.",
       );
     }
+    const attachments = await trx<AssistantAttachmentRow>(
+      "asmblyr_assistant_attachments",
+    )
+      .withSchema("public")
+      .where({ user_id: owner, conversation_id: id })
+      .whereNotNull("object_key")
+      .select("storage", "object_key");
     await conversationTable(trx).where({ id, user_id: owner }).delete();
+    return attachments;
   });
+
+  if (!objectsToDelete.length) {
+    return;
+  }
+  const provider = await resolveRuntime(storageSource);
+  if (!provider) {
+    return;
+  }
+  const keys = new Set(
+    objectsToDelete
+      .filter((entry) => entry.object_key && entry.storage === provider.id)
+      .map((entry) => entry.object_key!),
+  );
+  for (const key of keys) {
+    await provider.delete(key).catch(() => {});
+  }
 }

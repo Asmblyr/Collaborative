@@ -19,6 +19,9 @@ const toolLabels: Record<string, string> = {
   present_record: "Готовлю карточку записи",
   present_form: "Готовлю форму создания",
   present_plugin_result: "Готовлю заполненную форму",
+  inspect_attachment: "Изучаю вложенный файл",
+  query_attachment_rows: "Ищу строки во вложенной таблице",
+  aggregate_attachment: "Считаю показатели по вложенной таблице",
 };
 
 /** Only controlled labels and counters leave Core; no arguments or model reasoning. */

@@ -30,20 +30,51 @@ const conversation = object({
   compactionCount: { type: "integer", minimum: 0 },
   busyUntil: nullable(timestamp),
 });
-const message = object({
-  id: uuid,
-  role: { enum: ["user", "assistant"] },
-  content: string,
-  activity,
-  status: {
-    enum: ["pending", "completed", "failed", "cancelled", "interrupted"],
+const attachmentSummary = object(
+  {
+    id: uuid,
+    filename: string,
+    mimeType: string,
+    kind: { enum: ["image", "table", "document"] },
+    size: { type: "integer", minimum: 1 },
+    previewUrl: nullable(string),
+    sheetCount: { type: "integer", minimum: 0 },
+    rowCount: { type: "integer", minimum: 0 },
+    columns: { type: "array", items: string },
+    pageCount: { type: "integer", minimum: 0 },
+    truncated: { type: "boolean" },
   },
-  createdAt: timestamp,
-  contextScope: string,
-  contextLabel: string,
-  truncated: { type: "boolean" },
-  summary: nullable(summary),
-});
+  ["id", "filename", "mimeType", "kind", "size", "previewUrl"],
+);
+const message = object(
+  {
+    id: uuid,
+    role: { enum: ["user", "assistant"] },
+    content: string,
+    attachments: { type: "array", maxItems: 4, items: attachmentSummary },
+    activity,
+    status: {
+      enum: ["pending", "completed", "failed", "cancelled", "interrupted"],
+    },
+    createdAt: timestamp,
+    contextScope: string,
+    contextLabel: string,
+    truncated: { type: "boolean" },
+    summary: nullable(summary),
+  },
+  [
+    "id",
+    "role",
+    "content",
+    "activity",
+    "status",
+    "createdAt",
+    "contextScope",
+    "contextLabel",
+    "truncated",
+    "summary",
+  ],
+);
 const json = (schema) => ({ "application/json": { schema } });
 const response = (
   schema,
@@ -112,8 +143,74 @@ export function assistantHistoryContract(key) {
       },
     };
   }
+  if (key === "POST /assistant/attachments") {
+    return {
+      requestBody: {
+        required: true,
+        content: {
+          "application/octet-stream": {
+            schema: { type: "string", format: "binary" },
+          },
+        },
+      },
+      responses: {
+        201: response(
+          attachmentSummary,
+          "Черновик вложения сохранён и готов к привязке к сообщению",
+        ),
+        400: {
+          description:
+            "Неподдерживаемый формат, повреждённый архив или пустой файл",
+        },
+        413: { description: "Превышен лимит размера вложения" },
+        503: {
+          description:
+            "Для бинарных вложений требуется настроенное S3-хранилище",
+        },
+      },
+    };
+  }
+  if (key === "GET /assistant/attachments/:id/preview") {
+    return {
+      parameters: [id],
+      responses: {
+        200: {
+          description:
+            "Байты собственного растрового изображения; private, no-store, nosniff и ограничительная CSP.",
+          content: {
+            "application/octet-stream": {
+              schema: { type: "string", format: "binary" },
+            },
+          },
+        },
+        400: { description: "Предпросмотр доступен только для изображений" },
+        404: {
+          description:
+            "Вложение отсутствует или принадлежит другому пользователю",
+        },
+      },
+    };
+  }
+  if (key === "DELETE /assistant/attachments/:id") {
+    return {
+      parameters: [id],
+      responses: {
+        204: { description: "Неприкреплённый черновик вложения удалён" },
+        404: {
+          description:
+            "Вложение отсутствует или принадлежит другому пользователю",
+        },
+        409: { description: "Вложение уже отправлено в сообщении" },
+      },
+    };
+  }
   if (key === "POST /assistant/messages") {
-    const content = { type: "string", minLength: 1, maxLength: 8000 };
+    const content = { type: "string", minLength: 0, maxLength: 8000 };
+    const attachmentIds = {
+      type: "array",
+      maxItems: 4,
+      items: uuid,
+    };
     const optional = {
       settings: {
         type: "object",
@@ -134,7 +231,13 @@ export function assistantHistoryContract(key) {
         content: json({
           oneOf: [
             object(
-              { conversationId: uuid, messageId: uuid, content, ...optional },
+              {
+                conversationId: uuid,
+                messageId: uuid,
+                content,
+                attachmentIds,
+                ...optional,
+              },
               ["conversationId", "messageId", "content"],
             ),
             object(

@@ -1,8 +1,16 @@
 import type { Knex } from "knex";
+import type { AssistantConfig } from "./config.js";
 import type { AssistantInput, ChatMessage } from "./validation.js";
+import type { FileStorage } from "../files/storage/types.js";
+import type { RuntimeSource } from "../shared/runtime-source.js";
 import { AssistantProviderError } from "./provider.js";
 import { conversationTable, ownedConversation } from "./history-repository.js";
 import type { SavedTurn } from "./history-turn.js";
+import { loadMessageAttachments } from "./attachments/service.js";
+import {
+  buildTurnAttachmentPayload,
+  formatHistoryAttachmentMarker,
+} from "./attachments/model-payload.js";
 
 export type SummarizeConversation = (source: string) => Promise<string>;
 export type PrepareAssistantHistory = (
@@ -18,6 +26,7 @@ interface MemoryRow {
 }
 interface HistoryPair {
   sequence: number;
+  userMessageId: string;
   userContent: string;
   assistantContent: string;
 }
@@ -116,6 +125,11 @@ export function prepareConversationHistory(
   db: Knex,
   owner: string,
   turn: SavedTurn,
+  storageSource: RuntimeSource<FileStorage> = null,
+  attachmentConfig: Pick<AssistantConfig, "api" | "baseURL"> = {
+    api: "chat-completions",
+    baseURL: "https://api.openai.com/v1/",
+  },
 ): PrepareAssistantHistory {
   return async (input, summarize) => {
     await ownedConversation(db, owner, turn.conversationId);
@@ -126,11 +140,27 @@ export function prepareConversationHistory(
         context_scope: turn.scope,
       })
       .first();
-    const latest = input.messages.at(-1)!;
+    const baseLatest = input.messages.at(-1)!;
+    const latestPayload = turn.attachments.length
+      ? await buildTurnAttachmentPayload(
+          turn.attachments,
+          storageSource,
+          attachmentConfig,
+        )
+      : null;
+    const latest: ChatMessage = latestPayload
+      ? {
+          ...baseLatest,
+          ...(latestPayload.attachmentContext
+            ? { attachmentContext: latestPayload.attachmentContext }
+            : {}),
+          ...(latestPayload.media.length ? { media: latestPayload.media } : {}),
+        }
+      : baseLatest;
 
     // Bounded chunks also recover conversations left without a summary by a failed call.
     for (let attempt = 0; attempt < 7; attempt++) {
-      const rows = (await db("asmblyr_assistant_messages as a")
+      const rawRows = (await db("asmblyr_assistant_messages as a")
         .withSchema("public")
         .join("asmblyr_assistant_messages as u", "u.id", "a.reply_to")
         .where({
@@ -144,14 +174,37 @@ export function prepareConversationHistory(
         .limit(33)
         .select({
           sequence: "a.sequence",
+          userMessageId: "u.id",
           userContent: "u.content",
           assistantContent: "a.content",
         })) as HistoryPair[];
+      const historyAttachments = await loadMessageAttachments(
+        db,
+        owner,
+        rawRows.map((row) => row.userMessageId),
+      );
+      const rows = rawRows.map((row) => {
+        const attached = historyAttachments.get(row.userMessageId);
+        if (!attached?.length) {
+          return row;
+        }
+        return {
+          ...row,
+          userContent: `${row.userContent}${formatHistoryAttachmentMarker(attached)}`,
+        };
+      });
       const pairs = rows.slice(0, 32);
       const messages = [...pairs.flatMap(pairMessages), latest];
+      const compactionCheckMessages = [
+        ...pairs.flatMap(pairMessages),
+        baseLatest,
+      ];
       if (
         rows.length <= 32 &&
-        !needsConversationCompaction(messages, memory?.content ?? "")
+        !needsConversationCompaction(
+          compactionCheckMessages,
+          memory?.content ?? "",
+        )
       ) {
         return { ...input, messages, memory: memory?.content };
       }

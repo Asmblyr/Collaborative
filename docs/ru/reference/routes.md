@@ -1,6 +1,6 @@
 # Матрица HTTP-маршрутов
 
-Сгенерировано из Core и проверенного каталога доступа. 282 деклараций.
+Сгенерировано из Core и проверенного каталога доступа. 285 деклараций.
 
 Это описание границ; их исполнение проверяют интеграционные тесты. Динамические маршруты плагинов и внутренние endpoints oidc-provider не перечисляются отдельно.
 
@@ -8,6 +8,9 @@
 | --- | --- | --- |
 | `GET /.well-known/oauth-authorization-server` | Public MCP/OAuth discovery metadata; no credentials or user data. | `apps/core/src/mcp/routes.ts` |
 | `GET /.well-known/oauth-protected-resource/api/mcp` | Public MCP/OAuth discovery metadata; no credentials or user data. | `apps/core/src/mcp/routes.ts` |
+| `POST /assistant/attachments` | Активный человек с доступом к ассистенту; загрузка личного черновика вложения (S3 до 10 МБ или inline текст/CSV до 200 КБ) | `apps/core/src/assistant/attachments/routes.ts` |
+| `DELETE /assistant/attachments/:id` | Активный человек с доступом к ассистенту; удаление собственного неприкреплённого черновика вложения | `apps/core/src/assistant/attachments/routes.ts` |
+| `GET /assistant/attachments/:id/preview` | Активный человек с доступом к ассистенту; предпросмотр собственного изображения, включая superuser | `apps/core/src/assistant/attachments/routes.ts` |
 | `GET /assistant/conversations` | Активный человек с доступом к чату; только собственные сессии | `apps/core/src/assistant/history-routes.ts` |
 | `POST /assistant/conversations` | Активный человек с доступом к чату; создаёт собственную сессию с пустым контекстом | `apps/core/src/assistant/history-routes.ts` |
 | `DELETE /assistant/conversations/:id` | Активный человек с доступом к чату; только собственная неактивная сессия | `apps/core/src/assistant/history-routes.ts` |

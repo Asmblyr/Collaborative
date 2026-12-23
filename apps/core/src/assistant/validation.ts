@@ -9,9 +9,20 @@ import {
   type AssistantContext,
 } from "./context-input.js";
 
+export interface AssistantMessageMediaPart {
+  kind: "image" | "pdf";
+  filename: string;
+  mimeType: string;
+  dataUrl: string;
+}
+
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+  /** Server-derived multimodal attachment parts; never accepted from request JSON. */
+  media?: AssistantMessageMediaPart[];
+  /** Server-derived untrusted attachment text block appended for the model only. */
+  attachmentContext?: string;
 }
 export interface AssistantInput {
   messages: ChatMessage[];

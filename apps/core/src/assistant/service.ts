@@ -42,6 +42,13 @@ export class AssistantService {
     ),
   ) {}
 
+  attachmentConfig(): Pick<AssistantConfig, "api" | "baseURL"> {
+    return {
+      api: this.config.api,
+      baseURL: this.config.baseURL,
+    };
+  }
+
   status(defaults: AssistantDefaults = initialAssistantDefaults) {
     const config = applyAssistantDefaults(this.config, defaults);
     return {

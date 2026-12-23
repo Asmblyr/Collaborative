@@ -342,6 +342,10 @@ export function AssistantWidget() {
                   currentCollection={activeContext?.collection ?? null}
                   selectedSkill={assistant.selectedSkill}
                   onSelectSkill={assistant.setSelectedSkill}
+                  attachments={assistant.attachments}
+                  attachmentsStatus={assistant.status.attachments}
+                  onAddAttachments={assistant.addAttachments}
+                  onRemoveAttachment={assistant.removeAttachment}
                   onSkillMenuOpenChange={(menuIsOpen) => {
                     skillMenuOpenRef.current = menuIsOpen;
                   }}

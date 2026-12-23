@@ -341,6 +341,9 @@ export type TermInput = Pick<
   "name" | "description" | "aliases" | "enabled"
 >;
 export type {
+  AssistantAttachmentKind,
+  AssistantAttachmentSummary,
+  AssistantAttachmentsStatus,
   AssistantDataAccess,
   AssistantSelection,
   AssistantSelectionQuery,

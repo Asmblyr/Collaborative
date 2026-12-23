@@ -1,7 +1,24 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Info, RotateCcw, Sparkles, X } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+} from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Info,
+  Paperclip,
+  RotateCcw,
+  Sparkles,
+  Upload,
+  X,
+} from "lucide-react";
 import { Button } from "@asmblyr/quorum-kit/ui/button";
 import {
   InputGroup,
@@ -23,16 +40,22 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
-import type { AssistantMessage } from "./assistant-types";
+import type { AssistantMessage, ComposerAttachment } from "./assistant-types";
 import type { PageContext } from "./assistant-context-types";
 import { AssistantWelcome } from "./assistant-welcome";
 import { AssistantMessageContent } from "./assistant-message-content";
 import { AssistantFilterProposal } from "./assistant-filter-proposal";
 import type {
+  AssistantAttachmentsStatus,
   AssistantProgress as Progress,
   AssistantSkillSummary,
   AssistantTurnSummary,
 } from "@asmblyr/quorum-contracts";
+import {
+  AssistantComposerAttachments,
+  AssistantMessageAttachments,
+} from "./assistant-attachments-view";
+import { normalizePastedFile } from "./assistant-attachments-client";
 import { AssistantProgress } from "./assistant-progress";
 import { AssistantSelectionCard } from "./assistant-selection";
 import { AssistantPluginResultCard } from "./assistant-plugin-result";
@@ -76,6 +99,10 @@ export function AssistantChat({
   selectedSkill = null,
   onSelectSkill,
   onSkillMenuOpenChange,
+  attachments = [],
+  attachmentsStatus,
+  onAddAttachments,
+  onRemoveAttachment,
 }: {
   messages: AssistantMessage[];
   draft: string;
@@ -99,10 +126,15 @@ export function AssistantChat({
   selectedSkill?: AssistantSkillSummary | null;
   onSelectSkill?: (skill: AssistantSkillSummary | null) => void;
   onSkillMenuOpenChange?: (open: boolean) => void;
+  attachments?: readonly ComposerAttachment[];
+  attachmentsStatus?: AssistantAttachmentsStatus;
+  onAddAttachments?: (files: readonly File[]) => void;
+  onRemoveAttachment?: (localId: string) => void;
 }) {
   const copy = useUiCopy();
 
   const input = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
   const skillListboxId = useId();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -111,6 +143,24 @@ export function AssistantChat({
     null,
   );
   const [activeSkillIndex, setActiveSkillIndex] = useState(0);
+  const [draggingFiles, setDraggingFiles] = useState(false);
+
+  const hasReadyAttachments = attachments.some(
+    (item) => item.status === "ready",
+  );
+  const hasUploadingAttachments = attachments.some(
+    (item) => item.status === "uploading",
+  );
+  const canAttachFiles = Boolean(
+    onAddAttachments &&
+      !pending &&
+      sendEnabled &&
+      (attachmentsStatus?.enabled ?? true),
+  );
+  const maxAttachments = attachmentsStatus?.maxPerMessage ?? 4;
+  const acceptAttr = attachmentsStatus?.acceptedExtensions.length
+    ? attachmentsStatus.acceptedExtensions.join(",")
+    : ".png,.jpg,.jpeg,.webp,.gif,.csv,.tsv,.xlsx,.pdf,.docx,.txt,.md,.json,.yaml,.yml,.log,.xml";
 
   const slashQuery = parseSlashSkillQuery(draft);
   const effectiveDismissed =
@@ -212,8 +262,85 @@ export function AssistantChat({
       input.current?.focus();
     }
   }
+  function handleDragOver(event: DragEvent<HTMLDivElement>) {
+    if (!canAttachFiles || !event.dataTransfer.types.includes("Files")) {
+      return;
+    }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    if (!draggingFiles) {
+      setDraggingFiles(true);
+    }
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+      setDraggingFiles(false);
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    if (!canAttachFiles) {
+      return;
+    }
+    event.preventDefault();
+    setDraggingFiles(false);
+    const dropped = Array.from(event.dataTransfer.files);
+    if (dropped.length) {
+      onAddAttachments?.(dropped);
+    }
+  }
+
+  function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    if (!canAttachFiles) {
+      return;
+    }
+    const pastedFiles: File[] = [];
+    const items = event.clipboardData?.items;
+    if (items) {
+      for (const item of Array.from(items)) {
+        if (item.kind === "file") {
+          const file = item.getAsFile();
+          if (file) {
+            pastedFiles.push(normalizePastedFile(file, pastedFiles.length));
+          }
+        }
+      }
+    }
+    if (!pastedFiles.length && event.clipboardData?.files?.length) {
+      for (const file of Array.from(event.clipboardData.files)) {
+        pastedFiles.push(normalizePastedFile(file, pastedFiles.length));
+      }
+    }
+    if (pastedFiles.length) {
+      event.preventDefault();
+      onAddAttachments?.(pastedFiles);
+    }
+  }
+
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div
+      className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      {draggingFiles && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-2 z-30 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/60 bg-background/90 px-4 text-center backdrop-blur-xs"
+        >
+          <Upload className="size-6 text-primary" />
+          <p className="text-sm font-medium text-foreground">
+            {copy("Отпустите файлы, чтобы прикрепить к сообщению")}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {attachmentsStatus?.storageConfigured === false
+              ? copy("CSV, TSV, TXT, MD, JSON, YAML, XML · до 200 КБ")
+              : copy("Изображения, CSV/XLSX, PDF, DOCX, текст · до 10 МБ")}
+          </p>
+        </div>
+      )}
       <div className="min-h-0 min-w-0 flex-1">
         <MessageScrollerProvider autoScroll>
           <AssistantScrollOnSend
@@ -312,6 +439,12 @@ export function AssistantChat({
                               </span>
                             </div>
                           )}
+                          {message.role === "user" &&
+                            Boolean(message.attachments?.length) && (
+                              <AssistantMessageAttachments
+                                attachments={message.attachments}
+                              />
+                            )}
                           {message.role === "assistant" && (
                             <AssistantProgress
                               activity={message.activity}
@@ -495,7 +628,7 @@ export function AssistantChat({
             listboxId={skillListboxId}
           />
           <InputGroup className="bg-background">
-            {(contextControl || selectedSkill) && (
+            {(contextControl || selectedSkill || attachments.length > 0) && (
               <InputGroupAddon
                 align="block-start"
                 className="flex-wrap gap-1.5 pb-0 pt-2"
@@ -532,11 +665,19 @@ export function AssistantChat({
                     </button>
                   </span>
                 )}
+                {attachments.length > 0 && onRemoveAttachment && (
+                  <AssistantComposerAttachments
+                    attachments={attachments}
+                    disabled={pending}
+                    onRemove={onRemoveAttachment}
+                  />
+                )}
               </InputGroupAddon>
             )}
             <InputGroupTextarea
               ref={input}
               value={draft}
+              onPaste={handlePaste}
               onChange={(event) => {
                 const nextValue = event.target.value;
                 onDraft(nextValue);
@@ -634,6 +775,48 @@ export function AssistantChat({
               className="assistant-composer-actions justify-between gap-2"
             >
               <div className="flex min-w-0 items-center gap-1.5">
+                {onAddAttachments && (
+                  <>
+                    <input
+                      ref={fileInput}
+                      type="file"
+                      multiple
+                      accept={acceptAttr}
+                      className="hidden"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      onChange={(event) => {
+                        const chosen = Array.from(event.target.files ?? []);
+                        event.target.value = "";
+                        if (chosen.length) {
+                          onAddAttachments(chosen);
+                        }
+                      }}
+                    />
+                    <InputGroupButton
+                      type="button"
+                      variant={attachments.length > 0 ? "secondary" : "ghost"}
+                      size="icon-xs"
+                      className="size-6 shrink-0"
+                      disabled={
+                        !canAttachFiles || attachments.length >= maxAttachments
+                      }
+                      aria-label={copy("Прикрепить файл")}
+                      title={
+                        attachmentsStatus?.storageConfigured === false
+                          ? copy(
+                              "Прикрепить файл (CSV, TSV, текст до 200 КБ; для изображений, PDF и XLSX подключите S3)",
+                            )
+                          : copy(
+                              "Прикрепить файл (изображение, CSV/XLSX, PDF, DOCX, текст)",
+                            )
+                      }
+                      onClick={() => fileInput.current?.click()}
+                    >
+                      <Paperclip className="size-3.5" />
+                    </InputGroupButton>
+                  </>
+                )}
                 {onSelectSkill && (
                   <InputGroupButton
                     type="button"
@@ -702,7 +885,12 @@ export function AssistantChat({
                 variant="default"
                 size="icon-sm"
                 className="shrink-0 rounded-lg"
-                disabled={!draft.trim() || pending || !sendEnabled}
+                disabled={
+                  (!draft.trim() && !hasReadyAttachments) ||
+                  hasUploadingAttachments ||
+                  pending ||
+                  !sendEnabled
+                }
                 aria-label={copy("Отправить сообщение")}
               >
                 <ArrowUp />

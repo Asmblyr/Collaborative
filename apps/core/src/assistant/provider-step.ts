@@ -1,11 +1,15 @@
 import type OpenAI from "openai";
 import type {
+  ChatCompletionContentPart,
   ChatCompletionCreateParamsNonStreaming,
   ChatCompletionMessageParam,
 } from "openai/resources/chat/completions";
-import type { ResponseInput } from "openai/resources/responses/responses";
+import type {
+  ResponseInput,
+  ResponseInputContent,
+} from "openai/resources/responses/responses";
 import { isOpenAIHost, type AssistantConfig } from "./config.js";
-import type { AssistantInput } from "./validation.js";
+import type { AssistantInput, ChatMessage } from "./validation.js";
 import type { AssistantToolDefinition } from "./tool-contract.js";
 import { AssistantProviderError, type AssistantAnswer } from "./provider.js";
 import { responseMetadata } from "./telemetry/usage.js";
@@ -23,6 +27,67 @@ export interface ProviderStep extends AssistantAnswer {
   calls: ToolCall[];
 }
 
+const BASE64_DATA_URI_RE =
+  /data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g;
+
+function measureTextContextBytes(payload: unknown): number {
+  const serialized = JSON.stringify(payload, (_key, value) => {
+    if (typeof value === "string" && value.startsWith("data:")) {
+      return value.replace(BASE64_DATA_URI_RE, "<binary-attachment>");
+    }
+    return value;
+  });
+  return Buffer.byteLength(serialized);
+}
+
+function toResponseInputMessage(message: ChatMessage): ResponseInput[number] {
+  const combinedText = message.attachmentContext
+    ? `${message.content}${message.attachmentContext}`
+    : message.content;
+  if (message.role !== "user" || !message.media?.length) {
+    return { role: message.role, content: combinedText };
+  }
+  const parts: ResponseInputContent[] = [
+    { type: "input_text", text: combinedText },
+    ...message.media.map(
+      (part): ResponseInputContent =>
+        part.kind === "image"
+          ? {
+              type: "input_image",
+              image_url: part.dataUrl,
+              detail: "auto",
+            }
+          : {
+              type: "input_file",
+              filename: part.filename,
+              file_data: part.dataUrl,
+            },
+    ),
+  ];
+  return { role: "user", content: parts };
+}
+
+function toChatCompletionMessage(
+  message: ChatMessage,
+): ChatCompletionMessageParam {
+  const combinedText = message.attachmentContext
+    ? `${message.content}${message.attachmentContext}`
+    : message.content;
+  if (message.role !== "user" || !message.media?.length) {
+    return { role: message.role, content: combinedText };
+  }
+  const parts: ChatCompletionContentPart[] = [
+    { type: "text", text: combinedText },
+    ...message.media.map(
+      (part): ChatCompletionContentPart => ({
+        type: "image_url",
+        image_url: { url: part.dataUrl },
+      }),
+    ),
+  ];
+  return { role: "user", content: parts };
+}
+
 // Continuations are in memory for this turn only. In particular, preserve
 // provider-private turn state (Responses reasoning, Z.ai reasoning_content,
 // Gemini extra_content/thought_signature) alongside tool calls; never send it
@@ -36,7 +101,7 @@ export function providerConversation(
   signal: AbortSignal,
 ) {
   const openai = !config.zai && isOpenAIHost(config.baseURL);
-  const history = input.memory
+  const history: ChatMessage[] = input.memory
     ? [
         {
           role: "user" as const,
@@ -47,10 +112,10 @@ export function providerConversation(
         ...input.messages,
       ]
     : input.messages;
-  const responses: ResponseInput = [...history];
+  const responses: ResponseInput = history.map(toResponseInputMessage);
   const messages: ChatCompletionMessageParam[] = [
     { role: "system", content: instructions },
-    ...history,
+    ...history.map(toChatCompletionMessage),
   ];
   return {
     async next(
@@ -63,12 +128,10 @@ export function providerConversation(
       const stepMessages: ChatCompletionMessageParam[] = finalize
         ? [...messages, { role: "system", content: finalAnswerInstructions }]
         : messages;
-      const contextBytes = Buffer.byteLength(
-        JSON.stringify(
-          config.api === "responses"
-            ? { instructions: stepInstructions, responses, definitions }
-            : { messages: stepMessages, definitions },
-        ),
+      const contextBytes = measureTextContextBytes(
+        config.api === "responses"
+          ? { instructions: stepInstructions, responses, definitions }
+          : { messages: stepMessages, definitions },
       );
       if (contextBytes > 100000) {
         throw new AssistantProviderError(
