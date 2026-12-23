@@ -39,6 +39,7 @@ import type { MutationFactory } from "../items/mutation-context.js";
 import type { FileStorage } from "../files/storage/types.js";
 import { registerAssistantAttachmentRoutes } from "./attachments/routes.js";
 import { assistantAttachmentsStatus } from "./attachments/limits.js";
+import { countDiscoverableCollections } from "../tools/list-collections.js";
 
 export function registerAssistantRoutes(
   app: FastifyInstance,
@@ -89,14 +90,19 @@ export function registerAssistantRoutes(
 
   app.get("/assistant/status", async (request, reply) => {
     reply.header("Cache-Control", "no-store");
-    await authorize(request.headers.authorization);
+    const access = await authorize(request.headers.authorization);
     const assistant = await resolveRuntime(assistantSource);
     if (!assistant) return { data: { available: false } };
-    const storageConfigured = Boolean(await resolveRuntime(storageSource));
+    const [storageConfigured, availableCollectionsCount] = await Promise.all([
+      resolveRuntime(storageSource).then(Boolean),
+      countDiscoverableCollections(database!, access),
+    ]);
     return {
       data: {
         ...assistant.status(await loadAssistantDefaults(database!)),
         attachments: assistantAttachmentsStatus(storageConfigured),
+        availableCollectionsCount,
+        canManageCollections: access.principal.superuser,
       },
     };
   });

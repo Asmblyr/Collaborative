@@ -211,6 +211,10 @@ export function AssistantWidget() {
                     triggerVariant="status"
                     dataEnabled={dataEnabled}
                     descriptionId={descriptionId}
+                    availableCollectionsCount={
+                      assistant.status.availableCollectionsCount
+                    }
+                    canManageCollections={assistant.status.canManageCollections}
                   />
                 </div>
               </div>
@@ -346,6 +350,11 @@ export function AssistantWidget() {
                   attachmentsStatus={assistant.status.attachments}
                   onAddAttachments={assistant.addAttachments}
                   onRemoveAttachment={assistant.removeAttachment}
+                  dataEnabled={dataEnabled}
+                  availableCollectionsCount={
+                    assistant.status.availableCollectionsCount
+                  }
+                  canManageCollections={assistant.status.canManageCollections}
                   onSkillMenuOpenChange={(menuIsOpen) => {
                     skillMenuOpenRef.current = menuIsOpen;
                   }}

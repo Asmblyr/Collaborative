@@ -136,6 +136,8 @@ export interface AssistantStatus {
     defaultThinking: boolean;
   };
   attachments?: AssistantAttachmentsStatus;
+  availableCollectionsCount?: number;
+  canManageCollections?: boolean;
 }
 
 export const welcomeMessage: AssistantMessage = {

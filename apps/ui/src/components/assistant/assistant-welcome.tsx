@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import {
   ChevronRight,
   Columns3,
   Database,
+  Info,
   ListFilter,
   Network,
   Search,
@@ -29,13 +31,20 @@ export function AssistantWelcome({
   onPrompt,
   skills = [],
   onSkillExample,
+  dataEnabled = true,
+  availableCollectionsCount,
+  canManageCollections = false,
 }: {
   context: PageContext | null;
   onPrompt: (prompt: string) => void;
   skills?: readonly AssistantSkillSummary[];
   onSkillExample?: (skill: AssistantSkillSummary, prompt: string) => void;
+  dataEnabled?: boolean;
+  availableCollectionsCount?: number;
+  canManageCollections?: boolean;
 }) {
   const copy = useUiCopy();
+  const noCollectionsExposed = dataEnabled && availableCollectionsCount === 0;
   const skillExamples = collectWelcomeSkillExamples(
     skills,
     context?.collection,
@@ -134,6 +143,42 @@ export function AssistantWelcome({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-1">
+        {noCollectionsExposed && (
+          <div
+            role="status"
+            className="mb-2 flex flex-col gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs leading-5 text-foreground"
+          >
+            <div className="flex items-start gap-2">
+              <Info
+                className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                aria-hidden="true"
+              />
+              <p>
+                {canManageCollections
+                  ? copy(
+                      "Для ассистента пока не открыта ни одна коллекция. Включите доступ ассистента в настройках нужных коллекций.",
+                    )
+                  : copy(
+                      "У вас пока нет коллекций с открытым доступом для ассистента. Можно задавать вопросы в чате или прикреплять файлы.",
+                    )}
+              </p>
+            </div>
+            {canManageCollections && (
+              <div>
+                <Button
+                  asChild
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs"
+                >
+                  <Link href="/admin/collections">
+                    {copy("Открыть коллекции")}
+                  </Link>
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
         {actions.map(({ icon: Icon, title, description, prompt }) => (
           <Button
             key={title}

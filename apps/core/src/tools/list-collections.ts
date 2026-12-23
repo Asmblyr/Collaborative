@@ -50,6 +50,31 @@ function parseCatalogQuery(args: unknown): CatalogQuery {
   return { q: q.trim(), page, limit };
 }
 
+export async function countDiscoverableCollections(
+  db: Knex,
+  access: Access,
+): Promise<number> {
+  const query = db("asmblyr_collections")
+    .withSchema("public")
+    .where("mcp_enabled", true)
+    .whereRaw("left(name, 8) <> ?", ["asmblyr_"]);
+
+  if (!access.principal.superuser) {
+    const readable = [...access.grants.keys()]
+      .filter((key) => key.endsWith(":read"))
+      .map((key) => key.slice(0, -5))
+      .filter((name) => grantFor(access, name, "read") !== null);
+    if (!readable.length) {
+      return 0;
+    }
+    query.whereIn("name", readable);
+  }
+  const row = await query
+    .count<{ count: string | number }>("* as count")
+    .first();
+  return Number(row?.count ?? 0);
+}
+
 export async function discoverCollections(
   db: Knex,
   access: Access,
