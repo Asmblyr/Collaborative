@@ -13,59 +13,86 @@ import { AssistantUsageSummary } from "./assistant-usage-summary";
 import { AssistantMessageContent } from "./assistant-message-content";
 import { normalizeStreamingMarkdown } from "./assistant-markdown-preview";
 
-export function AssistantProgress({
-  activity = [],
-  draft = "",
-  working,
+export function AssistantLiveStatus({
   startedAt,
   progress,
-  summary,
   stopping,
   onStop,
 }: {
-  activity?: AssistantActivity[];
-  draft?: string;
-  working: boolean;
   startedAt?: number;
   progress: Progress | null;
-  summary?: AssistantTurnSummary;
   stopping: boolean;
   onStop: () => void;
 }) {
   const copy = useUiCopy();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (!working) {
-      return;
-    }
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [working]);
-  const seconds = working
-    ? Math.max(0, Math.floor((now - (startedAt ?? now)) / 1000))
-    : Math.round((summary?.durationMs ?? 0) / 1000);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - (startedAt ?? now)) / 1000));
 
+  return (
+    <div
+      data-slot="assistant-live-status"
+      className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/40 px-2.5 py-1.5 text-xs leading-5 text-muted-foreground"
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="size-1.5 shrink-0 rounded-full bg-primary motion-safe:animate-pulse motion-reduce:animate-none"
+        />
+        <p
+          role="status"
+          aria-live="polite"
+          className="truncate motion-safe:animate-pulse motion-reduce:animate-none"
+        >
+          {stopping
+            ? copy("Останавливаю запрос…")
+            : copy(progress?.label ?? "Подключаюсь…")}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <span className="tabular-nums text-[11px] text-muted-foreground/80">
+          {copy("Работает уже {{value0}} с", { value0: seconds })}
+        </span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          disabled={stopping}
+          onClick={onStop}
+          aria-label={copy("Остановить запрос")}
+        >
+          <Square className="size-3" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function AssistantProgress({
+  activity = [],
+  draft = "",
+  working,
+  summary,
+}: {
+  activity?: AssistantActivity[];
+  draft?: string;
+  working: boolean;
+  summary?: AssistantTurnSummary;
+}) {
+  const copy = useUiCopy();
+  const seconds = Math.round((summary?.durationMs ?? 0) / 1000);
   const previewDraft = draft ? normalizeStreamingMarkdown(draft) : "";
 
   if (working) {
     const notes = activity.filter((entry) => entry.kind === "note");
+    if (!notes.length && !previewDraft) {
+      return null;
+    }
     return (
-      <div className="space-y-3 text-xs leading-5 text-muted-foreground">
-        <div className="flex items-center justify-between gap-2 border-b pb-2">
-          <p className="tabular-nums">
-            {copy("Работает уже {{value0}} с", { value0: seconds })}
-          </p>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            disabled={stopping}
-            onClick={onStop}
-            aria-label={copy("Остановить запрос")}
-          >
-            <Square className="size-3" />
-          </Button>
-        </div>
+      <div className="space-y-3 border-l pl-3 text-xs leading-5 text-muted-foreground">
         {notes.map((note, index) => (
           <AssistantMessageContent
             key={index}
@@ -81,15 +108,6 @@ export function AssistantProgress({
             />
           </div>
         )}
-        <p
-          role="status"
-          aria-live="polite"
-          className="motion-safe:animate-pulse motion-reduce:animate-none"
-        >
-          {stopping
-            ? copy("Останавливаю запрос…")
-            : copy(progress?.label ?? "Подключаюсь…")}
-        </p>
       </div>
     );
   }

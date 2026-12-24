@@ -25,7 +25,9 @@ const MessageScrollerContext =
 
 const SCROLL_EDGE_THRESHOLD = 48;
 const USER_SCROLL_UP_EPSILON = 2;
+const INSTANT_SCROLL_GUARD_MS = 120;
 const SMOOTH_SCROLL_GUARD_MS = 600;
+const SCROLLBAR_EDGE_HIT_PX = 16;
 
 export function computeScrollerMetrics(
   scrollTop: number,
@@ -38,36 +40,55 @@ export function computeScrollerMetrics(
   isAtEnd: boolean;
 } {
   const maxScroll = Math.max(0, scrollHeight - clientHeight);
+  const clampedScrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
   const isScrollable = maxScroll > 1;
-  const isAtStart = !isScrollable || scrollTop <= threshold;
-  const isAtEnd = !isScrollable || maxScroll - scrollTop <= threshold;
+  const isAtStart = !isScrollable || clampedScrollTop <= threshold;
+  const isAtEnd = !isScrollable || maxScroll - clampedScrollTop <= threshold;
 
   return { isScrollable, isAtStart, isAtEnd };
 }
 
-/** Keep auto-scroll attached while content grows; disengage only on upward user intent. */
+/** Keep auto-scroll attached while content grows or layout clamps; disengage on upward user intent. */
 export function nextAutoScrollFollowing({
   previousFollowing,
   previousScrollTop,
   scrollTop,
+  previousMaxScroll,
+  maxScroll,
   isAtEnd,
   userInteracting,
 }: {
   previousFollowing: boolean;
   previousScrollTop: number;
   scrollTop: number;
+  previousMaxScroll?: number;
+  maxScroll?: number;
   isAtEnd: boolean;
   userInteracting: boolean;
 }): boolean {
+  if (userInteracting) {
+    return false;
+  }
   if (isAtEnd) {
     return true;
   }
+
+  const maxScrollShrink =
+    previousMaxScroll !== undefined && maxScroll !== undefined
+      ? Math.max(0, previousMaxScroll - maxScroll)
+      : 0;
+  // A scrollTop drop bounded by maxScroll shrinking (composer textarea collapse,
+  // provisional activity clearing) is browser clamping, not upward user scroll.
+  const clampedByLayout =
+    maxScrollShrink > 0 &&
+    scrollTop >= previousScrollTop - maxScrollShrink - USER_SCROLL_UP_EPSILON;
   if (
-    userInteracting ||
+    !clampedByLayout &&
     scrollTop < previousScrollTop - USER_SCROLL_UP_EPSILON
   ) {
     return false;
   }
+
   return previousFollowing;
 }
 
@@ -90,8 +111,23 @@ function MessageScrollerProvider({
   const followingRef = React.useRef(autoScroll);
   const programmaticScrollRef = React.useRef(false);
   const programmaticTimerRef = React.useRef<number | null>(null);
+  const settleFrameRef = React.useRef<number | null>(null);
+  const followFrameRef = React.useRef<number | null>(null);
   const lastScrollTopRef = React.useRef(0);
+  const lastMaxScrollRef = React.useRef(0);
   const userScrollingUpRef = React.useRef(false);
+  const scrollbarDraggingRef = React.useRef(false);
+
+  const cancelPendingFrames = React.useCallback(() => {
+    if (settleFrameRef.current !== null) {
+      window.cancelAnimationFrame(settleFrameRef.current);
+      settleFrameRef.current = null;
+    }
+    if (followFrameRef.current !== null) {
+      window.cancelAnimationFrame(followFrameRef.current);
+      followFrameRef.current = null;
+    }
+  }, []);
 
   const clearProgrammaticGuard = React.useCallback(() => {
     if (programmaticTimerRef.current !== null) {
@@ -100,6 +136,24 @@ function MessageScrollerProvider({
     }
     programmaticScrollRef.current = false;
   }, []);
+
+  const armProgrammaticGuard = React.useCallback((durationMs: number) => {
+    if (programmaticTimerRef.current !== null) {
+      window.clearTimeout(programmaticTimerRef.current);
+    }
+    programmaticScrollRef.current = true;
+    programmaticTimerRef.current = window.setTimeout(() => {
+      programmaticTimerRef.current = null;
+      programmaticScrollRef.current = false;
+    }, durationMs);
+  }, []);
+
+  const disengageFollowing = React.useCallback(() => {
+    userScrollingUpRef.current = true;
+    followingRef.current = false;
+    cancelPendingFrames();
+    clearProgrammaticGuard();
+  }, [cancelPendingFrames, clearProgrammaticGuard]);
 
   const setViewport = React.useCallback((element: HTMLDivElement | null) => {
     if (viewportRef.current !== element) {
@@ -134,71 +188,106 @@ function MessageScrollerProvider({
     return next;
   }, []);
 
-  const scrollToBottomInstant = React.useCallback(
+  const applyBottomScroll = React.useCallback(
     (element: HTMLDivElement) => {
-      clearProgrammaticGuard();
-      programmaticScrollRef.current = true;
-      element.scrollTop = element.scrollHeight;
-      lastScrollTopRef.current = element.scrollTop;
+      const maxScroll = Math.max(
+        0,
+        element.scrollHeight - element.clientHeight,
+      );
+      element.scrollTop = maxScroll;
+      const clampedScrollTop = Math.max(
+        0,
+        Math.min(element.scrollTop, maxScroll),
+      );
+      lastScrollTopRef.current = clampedScrollTop;
+      lastMaxScrollRef.current = maxScroll;
       syncMetrics(element);
-      window.requestAnimationFrame(() => {
-        if (programmaticTimerRef.current === null) {
-          programmaticScrollRef.current = false;
-        }
-      });
     },
-    [clearProgrammaticGuard, syncMetrics],
+    [syncMetrics],
+  );
+
+  const scrollToBottomInstant = React.useCallback(
+    (element: HTMLDivElement, settle = false) => {
+      if (settleFrameRef.current !== null) {
+        window.cancelAnimationFrame(settleFrameRef.current);
+        settleFrameRef.current = null;
+      }
+      armProgrammaticGuard(INSTANT_SCROLL_GUARD_MS);
+      applyBottomScroll(element);
+      if (settle) {
+        settleFrameRef.current = window.requestAnimationFrame(() => {
+          settleFrameRef.current = null;
+          if (
+            !followingRef.current ||
+            userScrollingUpRef.current ||
+            scrollbarDraggingRef.current
+          ) {
+            return;
+          }
+          const current = viewportRef.current;
+          if (!current) {
+            return;
+          }
+          armProgrammaticGuard(INSTANT_SCROLL_GUARD_MS);
+          applyBottomScroll(current);
+        });
+      }
+    },
+    [applyBottomScroll, armProgrammaticGuard],
   );
 
   const scrollToEnd = React.useCallback(
     (options?: MessageScrollerScrollOptions) => {
       followingRef.current = true;
       userScrollingUpRef.current = false;
+      scrollbarDraggingRef.current = false;
       const element = viewportRef.current;
       if (!element) {
         return;
       }
       const behavior = options?.behavior ?? "smooth";
       if (behavior === "auto" || behavior === "instant") {
-        scrollToBottomInstant(element);
+        scrollToBottomInstant(element, true);
         return;
       }
-      clearProgrammaticGuard();
-      programmaticScrollRef.current = true;
+      cancelPendingFrames();
+      armProgrammaticGuard(SMOOTH_SCROLL_GUARD_MS);
+      const maxScroll = Math.max(
+        0,
+        element.scrollHeight - element.clientHeight,
+      );
       element.scrollTo({
-        top: element.scrollHeight,
+        top: maxScroll,
         behavior,
       });
       syncMetrics(element);
-      programmaticTimerRef.current = window.setTimeout(() => {
-        programmaticTimerRef.current = null;
-        programmaticScrollRef.current = false;
-      }, SMOOTH_SCROLL_GUARD_MS);
     },
-    [clearProgrammaticGuard, scrollToBottomInstant, syncMetrics],
+    [
+      armProgrammaticGuard,
+      cancelPendingFrames,
+      scrollToBottomInstant,
+      syncMetrics,
+    ],
   );
 
   const scrollToStart = React.useCallback(
     (options?: MessageScrollerScrollOptions) => {
       followingRef.current = false;
       userScrollingUpRef.current = false;
+      scrollbarDraggingRef.current = false;
       const element = viewportRef.current;
       if (!element) {
         return;
       }
-      clearProgrammaticGuard();
-      programmaticScrollRef.current = true;
+      cancelPendingFrames();
+      armProgrammaticGuard(SMOOTH_SCROLL_GUARD_MS);
       element.scrollTo({
         top: 0,
         behavior: options?.behavior ?? "smooth",
       });
       syncMetrics(element);
-      programmaticTimerRef.current = window.setTimeout(() => {
-        programmaticTimerRef.current = null;
-        programmaticScrollRef.current = false;
-      }, SMOOTH_SCROLL_GUARD_MS);
     },
-    [clearProgrammaticGuard, syncMetrics],
+    [armProgrammaticGuard, cancelPendingFrames, syncMetrics],
   );
 
   React.useEffect(() => {
@@ -208,9 +297,17 @@ function MessageScrollerProvider({
     }
 
     if (autoScroll && followingRef.current) {
-      scrollToBottomInstant(element);
+      scrollToBottomInstant(element, true);
     } else {
-      lastScrollTopRef.current = element.scrollTop;
+      const maxScroll = Math.max(
+        0,
+        element.scrollHeight - element.clientHeight,
+      );
+      lastScrollTopRef.current = Math.max(
+        0,
+        Math.min(element.scrollTop, maxScroll),
+      );
+      lastMaxScrollRef.current = maxScroll;
     }
     const frame = window.requestAnimationFrame(() => {
       syncMetrics(element);
@@ -219,9 +316,9 @@ function MessageScrollerProvider({
     let lastTouchY: number | null = null;
     const handleWheel = (event: WheelEvent) => {
       if (event.deltaY < 0) {
-        userScrollingUpRef.current = true;
-        clearProgrammaticGuard();
-        followingRef.current = false;
+        disengageFollowing();
+      } else if (event.deltaY > 0) {
+        userScrollingUpRef.current = false;
       }
     };
     const handleTouchStart = (event: TouchEvent) => {
@@ -231,9 +328,9 @@ function MessageScrollerProvider({
       const currentY = event.touches[0]?.clientY;
       if (currentY !== undefined && lastTouchY !== null) {
         if (currentY > lastTouchY + USER_SCROLL_UP_EPSILON) {
-          userScrollingUpRef.current = true;
-          clearProgrammaticGuard();
-          followingRef.current = false;
+          disengageFollowing();
+        } else if (currentY < lastTouchY - USER_SCROLL_UP_EPSILON) {
+          userScrollingUpRef.current = false;
         }
         lastTouchY = currentY;
       }
@@ -241,43 +338,108 @@ function MessageScrollerProvider({
     const handleTouchEnd = () => {
       lastTouchY = null;
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key === "ArrowUp" ||
+        event.key === "PageUp" ||
+        event.key === "Home" ||
+        (event.key === " " && event.shiftKey)
+      ) {
+        disengageFollowing();
+      } else if (
+        event.key === "ArrowDown" ||
+        event.key === "PageDown" ||
+        event.key === "End" ||
+        (event.key === " " && !event.shiftKey)
+      ) {
+        userScrollingUpRef.current = false;
+      }
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      const hasOverflow = element.scrollHeight > element.clientHeight + 1;
+      if (!hasOverflow) {
+        return;
+      }
+      const rect = element.getBoundingClientRect();
+      const nearScrollbarEdge =
+        rect.right - event.clientX <= SCROLLBAR_EDGE_HIT_PX ||
+        event.clientX - rect.left <= SCROLLBAR_EDGE_HIT_PX;
+      if (event.target === element || nearScrollbarEdge) {
+        scrollbarDraggingRef.current = true;
+        clearProgrammaticGuard();
+        cancelPendingFrames();
+      }
+    };
+    const handlePointerEnd = () => {
+      scrollbarDraggingRef.current = false;
+    };
     const handleScroll = () => {
+      const maxScroll = Math.max(
+        0,
+        element.scrollHeight - element.clientHeight,
+      );
+      const clampedScrollTop = Math.max(
+        0,
+        Math.min(element.scrollTop, maxScroll),
+      );
       const next = syncMetrics(element);
-      const currentScrollTop = element.scrollTop;
-      if (!programmaticScrollRef.current) {
+
+      if (
+        clampedScrollTop >
+        lastScrollTopRef.current + USER_SCROLL_UP_EPSILON
+      ) {
+        userScrollingUpRef.current = false;
+      }
+
+      if (!programmaticScrollRef.current || scrollbarDraggingRef.current) {
         followingRef.current = nextAutoScrollFollowing({
           previousFollowing: followingRef.current,
           previousScrollTop: lastScrollTopRef.current,
-          scrollTop: currentScrollTop,
+          scrollTop: clampedScrollTop,
+          previousMaxScroll: lastMaxScrollRef.current,
+          maxScroll,
           isAtEnd: next.isAtEnd,
           userInteracting: userScrollingUpRef.current,
         });
-      } else if (next.isAtEnd) {
-        clearProgrammaticGuard();
       }
-      if (next.isAtEnd) {
-        userScrollingUpRef.current = false;
-      }
-      lastScrollTopRef.current = currentScrollTop;
+
+      lastScrollTopRef.current = clampedScrollTop;
+      lastMaxScrollRef.current = maxScroll;
     };
 
     element.addEventListener("wheel", handleWheel, { passive: true });
     element.addEventListener("touchstart", handleTouchStart, { passive: true });
     element.addEventListener("touchmove", handleTouchMove, { passive: true });
     element.addEventListener("touchend", handleTouchEnd, { passive: true });
+    element.addEventListener("keydown", handleKeyDown);
+    element.addEventListener("pointerdown", handlePointerDown, {
+      passive: true,
+    });
+    window.addEventListener("pointerup", handlePointerEnd, { passive: true });
+    window.addEventListener("pointercancel", handlePointerEnd, {
+      passive: true,
+    });
     element.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.cancelAnimationFrame(frame);
+      cancelPendingFrames();
       clearProgrammaticGuard();
+      scrollbarDraggingRef.current = false;
       element.removeEventListener("wheel", handleWheel);
       element.removeEventListener("touchstart", handleTouchStart);
       element.removeEventListener("touchmove", handleTouchMove);
       element.removeEventListener("touchend", handleTouchEnd);
+      element.removeEventListener("keydown", handleKeyDown);
+      element.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointerup", handlePointerEnd);
+      window.removeEventListener("pointercancel", handlePointerEnd);
       element.removeEventListener("scroll", handleScroll);
     };
   }, [
     autoScroll,
+    cancelPendingFrames,
     clearProgrammaticGuard,
+    disengageFollowing,
     mountGeneration,
     scrollToBottomInstant,
     syncMetrics,
@@ -289,14 +451,32 @@ function MessageScrollerProvider({
       return;
     }
 
-    let pendingFrame: number | null = null;
-    const followIfNeeded = () => {
-      if (pendingFrame !== null) {
+    // ResizeObserver runs after layout and before paint so bottom-locked streaming stays glitch-free.
+    const handleResize = () => {
+      if (
+        autoScroll &&
+        followingRef.current &&
+        !userScrollingUpRef.current &&
+        !scrollbarDraggingRef.current
+      ) {
+        scrollToBottomInstant(element);
         return;
       }
-      pendingFrame = window.requestAnimationFrame(() => {
-        pendingFrame = null;
-        if (autoScroll && followingRef.current) {
+      syncMetrics(element);
+    };
+
+    const handleMutation = () => {
+      if (followFrameRef.current !== null) {
+        return;
+      }
+      followFrameRef.current = window.requestAnimationFrame(() => {
+        followFrameRef.current = null;
+        if (
+          autoScroll &&
+          followingRef.current &&
+          !userScrollingUpRef.current &&
+          !scrollbarDraggingRef.current
+        ) {
           scrollToBottomInstant(element);
         } else {
           syncMetrics(element);
@@ -306,7 +486,7 @@ function MessageScrollerProvider({
 
     const resizeObserver =
       typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(followIfNeeded)
+        ? new ResizeObserver(handleResize)
         : null;
     resizeObserver?.observe(element);
 
@@ -317,7 +497,7 @@ function MessageScrollerProvider({
 
     const mutationObserver =
       contentElement && typeof MutationObserver !== "undefined"
-        ? new MutationObserver(followIfNeeded)
+        ? new MutationObserver(handleMutation)
         : null;
     if (contentElement && mutationObserver) {
       mutationObserver.observe(contentElement, {
@@ -328,8 +508,9 @@ function MessageScrollerProvider({
     }
 
     return () => {
-      if (pendingFrame !== null) {
-        window.cancelAnimationFrame(pendingFrame);
+      if (followFrameRef.current !== null) {
+        window.cancelAnimationFrame(followFrameRef.current);
+        followFrameRef.current = null;
       }
       resizeObserver?.disconnect();
       mutationObserver?.disconnect();
@@ -383,7 +564,7 @@ function MessageScroller({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="message-scroller"
       className={cn(
-        "group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden",
+        "group/message-scroller relative flex size-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
         className,
       )}
       {...props}
@@ -402,7 +583,7 @@ function MessageScrollerViewport({
       ref={setViewport}
       data-slot="message-scroller-viewport"
       className={cn(
-        "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content",
+        "min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none] [scrollbar-width:thin] [scrollbar-gutter:stable]",
         className,
       )}
       {...props}
@@ -420,7 +601,7 @@ function MessageScrollerContent({
     <div
       ref={setContent}
       data-slot="message-scroller-content"
-      className={cn("flex h-max min-h-full flex-col gap-6", className)}
+      className={cn("flex min-h-full flex-col gap-6", className)}
       {...props}
     />
   );
@@ -430,24 +611,20 @@ function MessageScrollerItem({
   className,
   messageId,
   scrollAnchor = false,
-  disableContentVisibility = false,
+  disableContentVisibility,
   ...props
 }: React.ComponentProps<"div"> & {
   messageId?: string;
   scrollAnchor?: boolean;
   disableContentVisibility?: boolean;
 }) {
+  void disableContentVisibility;
   return (
     <div
       data-slot="message-scroller-item"
       data-message-id={messageId}
       data-scroll-anchor={scrollAnchor || undefined}
-      className={cn(
-        "min-w-0 shrink-0",
-        !disableContentVisibility &&
-          "[contain-intrinsic-size:auto_10rem] [content-visibility:auto]",
-        className,
-      )}
+      className={cn("min-w-0 shrink-0", className)}
       {...props}
     />
   );
