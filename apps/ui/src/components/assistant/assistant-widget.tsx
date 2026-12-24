@@ -173,7 +173,7 @@ export function AssistantWidget() {
             data-thinking={assistant.pending}
             onOpenAutoFocus={(event) => {
               event.preventDefault();
-              document.getElementById(titleId)?.focus();
+              document.getElementById(titleId)?.focus({ preventScroll: true });
             }}
             onInteractOutside={(event) => event.preventDefault()}
             onEscapeKeyDown={(event) => {

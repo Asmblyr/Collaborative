@@ -16,6 +16,7 @@ import {
   Paperclip,
   RotateCcw,
   Sparkles,
+  Square,
   Upload,
   X,
 } from "lucide-react";
@@ -56,7 +57,7 @@ import {
   AssistantMessageAttachments,
 } from "./assistant-attachments-view";
 import { normalizePastedFile } from "./assistant-attachments-client";
-import { AssistantProgress } from "./assistant-progress";
+import { AssistantLiveStatus, AssistantProgress } from "./assistant-progress";
 import { AssistantSelectionCard } from "./assistant-selection";
 import { AssistantPluginResultCard } from "./assistant-plugin-result";
 import { AssistantConnectionWrite } from "./assistant-connection-write";
@@ -220,7 +221,7 @@ export function AssistantChat({
         if (slashQuery !== null) {
           setDismissedSlashDraft(draft);
         }
-        input.current?.focus();
+        input.current?.focus({ preventScroll: true });
       }
     };
     document.addEventListener("mousedown", handlePointerDown);
@@ -237,7 +238,7 @@ export function AssistantChat({
     if (slashQuery !== null) {
       setDismissedSlashDraft(draft);
     }
-    input.current?.focus();
+    input.current?.focus({ preventScroll: true });
   }
 
   function attachSkill(skill: AssistantSkillSummary) {
@@ -249,7 +250,7 @@ export function AssistantChat({
     setPickerQuery("");
     setDismissedSlashDraft(null);
     setActiveSkillIndex(0);
-    input.current?.focus();
+    input.current?.focus({ preventScroll: true });
   }
 
   const conversationMessages = messages.filter(
@@ -265,7 +266,7 @@ export function AssistantChat({
       setPickerOpen(false);
       setPickerQuery("");
       setDismissedSlashDraft(null);
-      input.current?.focus();
+      input.current?.focus({ preventScroll: true });
     }
   }
   function handleDragOver(event: DragEvent<HTMLDivElement>) {
@@ -347,7 +348,7 @@ export function AssistantChat({
           </p>
         </div>
       )}
-      <div className="min-h-0 min-w-0 flex-1">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <MessageScrollerProvider autoScroll>
           <AssistantScrollOnSend
             messageId={lastUserMessage?.id}
@@ -368,7 +369,7 @@ export function AssistantChat({
                     canManageCollections={canManageCollections}
                     onPrompt={(prompt) => {
                       onDraft(prompt);
-                      input.current?.focus();
+                      input.current?.focus({ preventScroll: true });
                     }}
                     onSkillExample={(skill, prompt) => {
                       onSelectSkill?.(skill);
@@ -376,13 +377,16 @@ export function AssistantChat({
                       setPickerOpen(false);
                       setPickerQuery("");
                       setDismissedSlashDraft(null);
-                      input.current?.focus();
+                      input.current?.focus({ preventScroll: true });
                     }}
                   />
                 )}
                 {conversationMessages.map((message, index) => {
                   const isLastMessage =
                     index === conversationMessages.length - 1;
+                  const isWorkingMessage =
+                    message.role === "assistant" &&
+                    Boolean(message.streaming && pending);
                   const trimmedContent = message.content.trim();
                   const redundantStatusBubble =
                     message.role === "assistant" &&
@@ -404,7 +408,6 @@ export function AssistantChat({
                     <MessageScrollerItem
                       key={message.id}
                       messageId={message.id}
-                      disableContentVisibility={isLastMessage}
                     >
                       {contextBoundaries.has(message.id) && (
                         <AssistantContextBoundary
@@ -458,12 +461,8 @@ export function AssistantChat({
                             <AssistantProgress
                               activity={message.activity}
                               draft={message.activityDraft}
-                              working={Boolean(message.streaming && pending)}
-                              startedAt={message.startedAt}
-                              progress={progress}
+                              working={isWorkingMessage}
                               summary={message.summary}
-                              stopping={stopping}
-                              onStop={onStop}
                             />
                           )}
                           {showContentBubble && (
@@ -482,6 +481,14 @@ export function AssistantChat({
                                 />
                               )}
                             </div>
+                          )}
+                          {isWorkingMessage && (
+                            <AssistantLiveStatus
+                              startedAt={message.startedAt}
+                              progress={progress}
+                              stopping={stopping}
+                              onStop={onStop}
+                            />
                           )}
                           {message.truncated && (
                             <p className="text-xs text-muted-foreground">
@@ -664,7 +671,7 @@ export function AssistantChat({
                       disabled={pending}
                       onClick={() => {
                         onSelectSkill?.(null);
-                        input.current?.focus();
+                        input.current?.focus({ preventScroll: true });
                       }}
                     >
                       <X
@@ -889,21 +896,35 @@ export function AssistantChat({
                   </PopoverContent>
                 </Popover>
               </div>
-              <InputGroupButton
-                type="submit"
-                variant="default"
-                size="icon-sm"
-                className="shrink-0 rounded-lg"
-                disabled={
-                  (!draft.trim() && !hasReadyAttachments) ||
-                  hasUploadingAttachments ||
-                  pending ||
-                  !sendEnabled
-                }
-                aria-label={copy("Отправить сообщение")}
-              >
-                <ArrowUp />
-              </InputGroupButton>
+              {pending ? (
+                <InputGroupButton
+                  type="button"
+                  variant="secondary"
+                  size="icon-sm"
+                  className="shrink-0 rounded-lg"
+                  disabled={stopping}
+                  onClick={onStop}
+                  aria-label={copy("Остановить запрос")}
+                  title={copy("Остановить запрос")}
+                >
+                  <Square className="size-3.5 fill-current" />
+                </InputGroupButton>
+              ) : (
+                <InputGroupButton
+                  type="submit"
+                  variant="default"
+                  size="icon-sm"
+                  className="shrink-0 rounded-lg"
+                  disabled={
+                    (!draft.trim() && !hasReadyAttachments) ||
+                    hasUploadingAttachments ||
+                    !sendEnabled
+                  }
+                  aria-label={copy("Отправить сообщение")}
+                >
+                  <ArrowUp />
+                </InputGroupButton>
+              )}
             </InputGroupAddon>
           </InputGroup>
         </div>
