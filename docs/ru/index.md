@@ -66,15 +66,15 @@ features:
 cp deploy/env.example /private/quorum.env
 # Укажите DATABASE_URL, ASMBLYR_SETUP_TOKEN (от 32 символов), AUTH_UI_URL и SECRETS_LOCAL_KEY
 
-export ASMBLYR_CORE_IMAGE=ghcr.io/asmblyr/quorum-core:0.3.1
-export ASMBLYR_UI_IMAGE=ghcr.io/asmblyr/quorum-ui:0.3.1
+export ASMBLYR_CORE_IMAGE=ghcr.io/asmblyr/quorum-core:0.4.0
+export ASMBLYR_UI_IMAGE=ghcr.io/asmblyr/quorum-ui:0.4.0
 export ASMBLYR_ENV_FILE=/private/quorum.env
 docker compose -f deploy/compose.yaml up -d --wait
 ```
 
 ```sh [Kubernetes (Helm)]
 helm upgrade --install quorum oci://ghcr.io/asmblyr/charts/quorum \
-  --version 0.3.1 \
+  --version 0.4.0 \
   --namespace quorum --create-namespace \
   --values /private/quorum-values.yaml \
   --wait --timeout 10m
