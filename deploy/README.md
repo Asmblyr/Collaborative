@@ -36,7 +36,7 @@ The optional Core `SESSION_COOKIE_DOMAIN` (`sessionCookieDomain` in Helm) shares
 
 ## Kubernetes and Helm
 
-The [chart](helm/quorum) creates two Deployments, two ClusterIP Services, optional Ingress, and a migration Job, all scoped to the release namespace. It creates no database, bucket, CRDs, cluster roles, ingress controller, or cert-manager.
+The [chart](helm/quorum) creates two Deployments, two ClusterIP Services, optional Ingress, an optional Core ServiceAccount, and a migration Job, all scoped to the release namespace. It creates no database, bucket, CRDs, cluster roles, ingress controller, or cert-manager.
 
 Prepare the namespace and a quorum-core Secret with Core parameters from deploy/env.example. The Secret and external database must exist before Helm: migrations run as a pre-install/upgrade hook.
 
@@ -96,7 +96,22 @@ coreEnv:
 
 Here quorum-oauth contains keys.json. See [operations](../docs/development/operations.md) for key creation. Files mount read-only into Core/migrations, never UI. Roll out Core after env/key changes; replicas need identical settings. Compose can mount equivalent files with a private volumes override for Core/migrations.
 
-For workload identity (such as OpenBao / Vault Transit Kubernetes auth or Yandex OIDC), `coreProjectedTokens` mounts audience-scoped projected ServiceAccount tokens read-only at `/var/run/secrets/quorum/<name>/token` into Core/migrations only, keeping `automountServiceAccountToken: false` and never exposing them to UI.
+For workload identity (such as OpenBao / Vault Transit Kubernetes auth, AWS IRSA, GCP WIF, or Yandex OIDC), configure `coreServiceAccount` and `coreProjectedTokens`:
+
+```yaml
+coreServiceAccount:
+  create: true
+  # name: "" # Defaults to <release>-quorum-core when create is true.
+  annotations: {} # Optional cloud WIF/IRSA annotations.
+coreProjectedTokens:
+  - name: openbao
+    audience: openbao
+    expirationSeconds: 3600
+```
+
+`coreServiceAccount.create` defaults to `false` to preserve existing Vault/WIF subject bindings on upgrade. When enabled, the chart creates a dedicated `ServiceAccount` (`automountServiceAccountToken: false`; `name` cannot be `"default"`) and assigns it to Core (never UI). Non-empty `coreServiceAccount.annotations` require `coreServiceAccount.create: true`; roll out Core after changing ServiceAccount annotations (such as AWS EKS IRSA role ARNs) because Kubernetes admission webhooks inject them at Pod creation time.
+
+Because migrations run as a `pre-install,pre-upgrade` hook before regular chart resources are created, a chart-managed `ServiceAccount` (`create: true`) is attached to the migration Job via Helm `lookup` only during live `helm upgrade` against the Kubernetes API once the ServiceAccount already exists in the release namespace — not during offline rendering (`helm template`, Argo CD, or `--dry-run=client`), where `lookup` is disabled and migrations keep using the namespace `default` ServiceAccount. If migrations require the dedicated ServiceAccount on the very first `helm install`, under Argo CD / `helm template` GitOps workflows, or under policies forbidding the `default` ServiceAccount (e.g. CIS 5.1.5), pre-create the `ServiceAccount` in the namespace and set `coreServiceAccount.create: false` with `coreServiceAccount.name: <sa>` so both Core and migrations use it immediately. `coreProjectedTokens` mounts audience-scoped projected ServiceAccount tokens read-only at `/var/run/secrets/quorum/<name>/token` into Core and migrations only, keeping `automountServiceAccountToken: false` and never exposing them to UI.
 
 Core probes: /health for process liveness and /ready for database/migrations. UI /healthz is database-independent. Containers run nonroot, without service-account tokens, and with read-only root filesystems. Bounded emptyDir volumes hold temporary files/UI cache. Configure component resources independently.
 

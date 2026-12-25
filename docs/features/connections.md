@@ -62,9 +62,11 @@ path "transit/decrypt/quorum-secrets" {
 }
 ```
 
-In Kubernetes, mount a dedicated projected ServiceAccount token into Core and migrations (never UI) via `coreProjectedTokens` in the Helm chart:
+In Kubernetes, configure a dedicated Core ServiceAccount via `coreServiceAccount` and mount a projected ServiceAccount token into Core and migrations (never UI) via `coreProjectedTokens` in the Helm chart:
 
 ```yaml
+coreServiceAccount:
+  create: true
 coreProjectedTokens:
   - name: openbao
     audience: openbao
@@ -75,7 +77,7 @@ coreEnv:
   SECRETS_TRANSIT_JWT_FILE: /var/run/secrets/quorum/openbao/token
 ```
 
-Bind the OpenBao Kubernetes auth role (`quorum`) to Quorum's ServiceAccount, namespace, and audience (`openbao`), and attach the policy above. Quorum caches the client token, refreshes it before lease expiry, and retries once on `403`. For self-signed cluster TLS, pass the CA bundle through `NODE_EXTRA_CA_CERTS` (mounted via `coreSecretFiles`).
+Bind the OpenBao Kubernetes auth role (`quorum`) to Core's dedicated ServiceAccount (`<release>-quorum-core` by default when `coreServiceAccount.create: true`, or your pre-created `coreServiceAccount.name`), namespace, and audience (`openbao`), and attach the policy above. UI never receives this ServiceAccount or projected token. With `coreServiceAccount.create: true`, the `pre-install,pre-upgrade` migration Job attaches the ServiceAccount via Helm `lookup` only during live `helm upgrade` against the Kubernetes API once it exists — not during offline rendering (`helm template`, Argo CD, `--dry-run=client`). If migrations require the dedicated ServiceAccount on the first `helm install`, under Argo CD / `helm template` workflows, or under policies forbidding the `default` ServiceAccount (e.g. CIS 5.1.5), pre-create the ServiceAccount and set `coreServiceAccount.create: false` with `coreServiceAccount.name`. Quorum caches the client token, refreshes it before lease expiry, and retries once on `403`. For self-signed cluster TLS, pass the CA bundle through `NODE_EXTRA_CA_CERTS` (mounted via `coreSecretFiles`).
 
 The bootstrap key is not set through the admin. Do not replace it with a random new value on an existing installation: old ciphertext requires the old key. Database backups need a separate protected copy of the local key or continued access to the relevant KMS key versions. After moving to KMS, the old local key may still be needed to restore older backups.
 

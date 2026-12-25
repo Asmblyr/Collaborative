@@ -46,6 +46,53 @@
         }
       }
     },
+    "coreServiceAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "create": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
+        },
+        "annotations": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "if": {
+        "required": ["create"],
+        "properties": {
+          "create": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "name": {
+            "not": {
+              "const": "default"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "annotations": {
+            "maxProperties": 0
+          }
+        }
+      }
+    },
     "publicUrl": {
       "type": "string",
       "pattern": "^https?://[^/]+/?$"

@@ -29,6 +29,12 @@ spec:
       annotations:
         {{- toYaml $root.Values.podAnnotations | nindent 8 }}
     spec:
+      {{- if eq $component "core" }}
+      {{- $saName := include "quorum.coreServiceAccountName" $root }}
+      {{- if $saName }}
+      serviceAccountName: {{ $saName | quote }}
+      {{- end }}
+      {{- end }}
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 40
       securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
