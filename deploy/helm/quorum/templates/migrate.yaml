@@ -21,6 +21,10 @@ spec:
         app.kubernetes.io/component: migrate
     spec:
       restartPolicy: Never
+      {{- $migrateSaName := include "quorum.migrateServiceAccountName" . }}
+      {{- if $migrateSaName }}
+      serviceAccountName: {{ $migrateSaName | quote }}
+      {{- end }}
       automountServiceAccountToken: false
       securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       imagePullSecrets:

@@ -30,6 +30,26 @@ coreSecretFiles: []
 # Example: [{ name: openbao, audience: openbao, expirationSeconds: 3600 }]
 coreProjectedTokens: []
 
+coreServiceAccount:
+  # Create a dedicated ServiceAccount for Core (never UI).
+  # Defaults to false to preserve existing Vault/WIF subject bindings on upgrade.
+  create: false
+  # Name of the ServiceAccount to use.
+  # When create is true and name is empty, defaults to "<release>-quorum-core"
+  # (cannot be "default" when create is true).
+  # When create is false and name is set, uses the existing ServiceAccount for Core and migrations.
+  # Note: migrations run as a pre-install/pre-upgrade hook before chart resources are created.
+  # When create is true, migrations attach this ServiceAccount via Helm lookup only during live
+  # `helm upgrade` against the Kubernetes API once it exists — NOT during offline rendering
+  # (`helm template`, Argo CD, `--dry-run=client`), where migrations keep using the default SA.
+  # If migrations need the dedicated SA on the first `helm install`, under Argo CD / `helm template`
+  # GitOps workflows, or under policies forbidding the `default` SA (e.g. CIS 5.1.5), pre-create
+  # the ServiceAccount and set create: false with name.
+  name: ""
+  # Optional annotations when create is true (e.g. AWS IRSA, GCP WIF, Yandex Cloud WIF).
+  # Roll out Core pods after changing annotations so admission webhooks inject updated values.
+  annotations: {}
+
 core:
   replicas: 1
   resources:

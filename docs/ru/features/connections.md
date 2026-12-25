@@ -115,10 +115,13 @@ path "transit/decrypt/quorum-secrets" {
 }
 ```
 
-В Kubernetes подключите отдельный projected ServiceAccount token в Core и
+В Kubernetes настройте выделенный ServiceAccount для Core через
+`coreServiceAccount` и подключите projected ServiceAccount token в Core и
 миграции (но не в UI) через `coreProjectedTokens` в Helm-чарте:
 
 ```yaml
+coreServiceAccount:
+  create: true
 coreProjectedTokens:
   - name: openbao
     audience: openbao
@@ -129,11 +132,21 @@ coreEnv:
   SECRETS_TRANSIT_JWT_FILE: /var/run/secrets/quorum/openbao/token
 ```
 
-Привяжите роль Kubernetes auth в OpenBao (`quorum`) к ServiceAccount, namespace
-и audience (`openbao`) установки Quorum и назначьте ей политику выше. Quorum
-кэширует client token, обновляет его до истечения lease и делает один повтор
-при `403`. Для собственного CA кластера передайте bundle через
-`NODE_EXTRA_CA_CERTS` (через `coreSecretFiles`).
+Привяжите роль Kubernetes auth в OpenBao (`quorum`) к выделенному ServiceAccount
+Core (`<release>-quorum-core` по умолчанию при `coreServiceAccount.create: true`
+или к заранее созданному `coreServiceAccount.name`), namespace и audience
+(`openbao`) и назначьте ей политику выше. UI не получает этот ServiceAccount и
+projected token. При `coreServiceAccount.create: true` Job миграций
+(`pre-install,pre-upgrade`) подключает ServiceAccount через Helm `lookup` только
+во время живого `helm upgrade` к Kubernetes API, когда он уже существует — но не
+при офлайн-рендеринге (`helm template`, Argo CD, `--dry-run=client`). Если
+выделенный ServiceAccount нужен миграциям уже на первом `helm install`, в
+Argo CD / `helm template` или при политиках, запрещающих `default`
+ServiceAccount (например, CIS 5.1.5), создайте ServiceAccount заранее и задайте
+`coreServiceAccount.create: false` с `coreServiceAccount.name`. Quorum кэширует
+client token, обновляет его до истечения lease и делает один повтор при `403`.
+Для собственного CA кластера передайте bundle через `NODE_EXTRA_CA_CERTS`
+(через `coreSecretFiles`).
 
 Bootstrap-ключ не задаётся через админку. Его нельзя заменять случайным новым
 значением поверх действующей установки: прежние ciphertext требуют прежнего

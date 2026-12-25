@@ -50,7 +50,8 @@ Next не проксирует API. UI получает только внутр�
 ## Kubernetes и Helm
 
 Чарт находится в [`deploy/helm/quorum`](helm/quorum).
-Он создаёт два Deployment, два ClusterIP Service, опциональный Ingress и Job миграций.
+Он создаёт два Deployment, два ClusterIP Service, опциональный Ingress,
+опциональный ServiceAccount для Core и Job миграций.
 Все ресурсы относятся к namespace релиза; чарт не создаёт БД, bucket, CRD,
 кластерные роли, ingress-контроллер или cert-manager.
 
@@ -129,11 +130,45 @@ coreEnv:
 использовать одинаковые настройки. В Docker Compose аналогичные файлы подключаются
 через приватный override с `volumes` для Core и при необходимости миграций.
 
-Для workload identity (например, Kubernetes auth в OpenBao / Vault Transit или
-Yandex OIDC) параметр `coreProjectedTokens` монтирует audience-scoped projected
-ServiceAccount tokens только для чтения по пути `/var/run/secrets/quorum/<name>/token`
-исключительно в Core и Job миграций (не в UI), сохраняя
-`automountServiceAccountToken: false`.
+Для workload identity (например, Kubernetes auth в OpenBao / Vault Transit,
+AWS IRSA, GCP WIF или Yandex OIDC) настройте `coreServiceAccount` и
+`coreProjectedTokens`:
+
+```yaml
+coreServiceAccount:
+  create: true
+  # name: "" # По умолчанию <release>-quorum-core при create: true.
+  annotations: {} # Опциональные аннотации cloud WIF/IRSA.
+coreProjectedTokens:
+  - name: openbao
+    audience: openbao
+    expirationSeconds: 3600
+```
+
+`coreServiceAccount.create` по умолчанию имеет значение `false`, чтобы при
+обновлении сохранять существующие привязки subject в Vault/WIF. При включении
+чарт создаёт выделенный `ServiceAccount` (`automountServiceAccountToken: false`;
+имя `name` не может быть `"default"`) и назначает его Core (никогда UI).
+Непустые `coreServiceAccount.annotations` допустимы только при
+`coreServiceAccount.create: true`; после изменения аннотаций ServiceAccount
+(например, роли AWS EKS IRSA) выполните rollout Core, так как admission webhooks
+Kubernetes подставляют их в момент создания Pod.
+
+Поскольку миграции запускаются как hook `pre-install,pre-upgrade` до создания
+основных ресурсов чарта, управляемый чартом `ServiceAccount` (`create: true`)
+подключается к Job миграций через Helm `lookup` только во время живого
+`helm upgrade` к Kubernetes API, когда ServiceAccount уже существует в namespace
+релиза — но не при офлайн-рендеринге (`helm template`, Argo CD,
+`--dry-run=client`), где `lookup` отключён и миграции продолжают использовать
+`default` ServiceAccount. Если выделенный ServiceAccount нужен миграциям уже на
+первом `helm install`, в GitOps-процессах на базе Argo CD / `helm template` или
+при политиках, запрещающих `default` ServiceAccount (например, CIS 5.1.5),
+создайте `ServiceAccount` заранее в namespace и задайте
+`coreServiceAccount.create: false` вместе с `coreServiceAccount.name: <sa>`,
+чтобы и Core, и миграции использовали его сразу. Параметр `coreProjectedTokens`
+монтирует audience-scoped projected ServiceAccount tokens только для чтения по
+пути `/var/run/secrets/quorum/<name>/token` исключительно в Core и Job миграций
+(не в UI), сохраняя `automountServiceAccountToken: false`.
 
 Проверки Core: `/health` для жизни процесса, `/ready` для БД и миграций.
 UI проверяется через `/healthz`, независимо от БД. Контейнеры работают без root,

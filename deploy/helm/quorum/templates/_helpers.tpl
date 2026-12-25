@@ -81,3 +81,24 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | quote }}
           expirationSeconds: {{ .expirationSeconds | default 3600 }}
 {{- end }}
 {{- end -}}
+
+{{- define "quorum.coreServiceAccountName" -}}
+{{- $sa := .Values.coreServiceAccount | default dict -}}
+{{- if $sa.name -}}
+{{- $sa.name -}}
+{{- else if $sa.create -}}
+{{- printf "%s-core" (include "quorum.name" .) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "quorum.migrateServiceAccountName" -}}
+{{- $sa := .Values.coreServiceAccount | default dict -}}
+{{- $saName := include "quorum.coreServiceAccountName" . -}}
+{{- if $saName -}}
+{{- if not $sa.create -}}
+{{- $saName -}}
+{{- else if (lookup "v1" "ServiceAccount" .Release.Namespace $saName) -}}
+{{- $saName -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
