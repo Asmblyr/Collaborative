@@ -28,6 +28,11 @@ export interface ConsentDetails {
   email: string;
   name: string;
   description: string;
+  clientName?: string;
+  isDynamicClient?: boolean;
+  clientKind?: "dcr" | "cimd" | null;
+  clientOrigin?: string | null;
+  resourceUri?: string;
   redirectUri: string;
   scopes: string;
   allowRefreshTokens?: boolean;
@@ -110,12 +115,54 @@ export function OAuthConsent({ details }: { details: ConsentDetails }) {
         </div>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {copy("Войти в")} {details.name}
+            {details.isDynamicClient
+              ? copy("Подключить {{value0}} к {{value1}}", {
+                  value0: details.clientName || copy("Внешний клиент"),
+                  value1: details.name,
+                })
+              : `${copy("Войти в")} ${details.name}`}
           </h1>
           {details.description && (
             <p className="mt-2 text-sm text-muted-foreground">
               {details.description}
             </p>
+          )}
+          {details.isDynamicClient && (
+            <dl className="mt-3 space-y-1.5 rounded-xl border bg-muted/40 p-3 text-xs">
+              <div className="flex justify-between gap-2">
+                <dt className="text-muted-foreground">{copy("Клиент")}</dt>
+                <dd className="text-right">
+                  <span className="break-all font-medium">
+                    {details.clientName || copy("Внешний клиент")}
+                  </span>
+                  {details.clientKind === "dcr" && (
+                    <span className="block text-[11px] text-muted-foreground">
+                      {copy("Непроверенное имя клиента (DCR)")}
+                    </span>
+                  )}
+                </dd>
+              </div>
+              {details.clientKind === "cimd" && details.clientOrigin && (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted-foreground">
+                    {copy("Источник клиента")}
+                  </dt>
+                  <dd className="break-all font-mono">
+                    {details.clientOrigin}
+                  </dd>
+                </div>
+              )}
+              <div className="flex justify-between gap-2">
+                <dt className="text-muted-foreground">{copy("Ресурс")}</dt>
+                <dd className="break-all font-medium">{details.name}</dd>
+              </div>
+              {details.resourceUri && (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted-foreground">URL</dt>
+                  <dd className="break-all font-mono">{details.resourceUri}</dd>
+                </div>
+              )}
+            </dl>
           )}
         </div>
         <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/60 p-4">
@@ -145,9 +192,13 @@ export function OAuthConsent({ details }: { details: ConsentDetails }) {
               )}
             </p>
             <p className="text-muted-foreground">
-              {copy(
-                "Разрешение сохранится для следующих входов. Отозвать его можно в настройках профиля, на вкладке «Приложения».",
-              )}
+              {details.isDynamicClient
+                ? copy(
+                    "Доступ выдаётся этому клиенту для указанного ресурса. При каждом новом подключении потребуется подтверждение. Отозвать доступ можно в настройках профиля, на вкладке «Приложения».",
+                  )
+                : copy(
+                    "Разрешение сохранится для следующих входов. Отозвать его можно в настройках профиля, на вкладке «Приложения».",
+                  )}
             </p>
             {details.allowRefreshTokens && (
               <p className="text-muted-foreground">

@@ -47,6 +47,9 @@ function isBlockedIpv4(octets: number[]): boolean {
   if (a === 192 && b === 0 && (c === 0 || c === 2)) {
     return true;
   }
+  if (a === 192 && b === 88 && c === 99) {
+    return true;
+  }
   if (a === 192 && b === 168) {
     return true;
   }
@@ -62,7 +65,7 @@ function isBlockedIpv4(octets: number[]): boolean {
   return a >= 224;
 }
 
-function expandIpv6(address: string): number[] | null {
+export function expandIpv6(address: string): number[] | null {
   const withoutZone = address.split("%")[0].toLowerCase();
   let normalized = withoutZone;
 
@@ -114,10 +117,16 @@ export function isBlockedIp(address: string): boolean {
     if (!groups) {
       return true;
     }
-    const allZero = groups.every((group) => group === 0);
-    const isLoopback =
-      groups.slice(0, 7).every((group) => group === 0) && groups[7] === 1;
-    if (allZero || isLoopback) {
+    // ::/96 IPv4-compatible IPv6 (covers ::, ::1, ::127.0.0.1, ::169.254.169.254, ::10.0.0.1)
+    if (groups.slice(0, 6).every((group) => group === 0)) {
+      return true;
+    }
+    // ::ffff:0:0:0/96 IPv4-translated IPv6 (covers ::ffff:0:127.0.0.1, ::ffff:0:169.254.169.254)
+    if (
+      groups.slice(0, 4).every((group) => group === 0) &&
+      groups[4] === 0xffff &&
+      groups[5] === 0
+    ) {
       return true;
     }
     // IPv4-mapped (::ffff:0:0/96) and NAT64 (64:ff9b::/96)
@@ -144,6 +153,21 @@ export function isBlockedIp(address: string): boolean {
     ) {
       return true;
     }
+    // 6to4 (2002::/16)
+    if (groups[0] === 0x2002) {
+      return true;
+    }
+    // Teredo (2001:0000::/32), Benchmarking (2001:0002::/48), ORCHID/ORCHIDv2 (2001:0010::/28, 2001:0020::/28), Documentation (2001:0db8::/32)
+    if (
+      groups[0] === 0x2001 &&
+      (groups[1] === 0x0000 ||
+        groups[1] === 0x0002 ||
+        (groups[1] & 0xfff0) === 0x0010 ||
+        (groups[1] & 0xfff0) === 0x0020 ||
+        groups[1] === 0x0db8)
+    ) {
+      return true;
+    }
     if ((groups[0] & 0xfe00) === 0xfc00) {
       return true;
     }
@@ -151,9 +175,6 @@ export function isBlockedIp(address: string): boolean {
       return true;
     }
     if ((groups[0] & 0xff00) === 0xff00) {
-      return true;
-    }
-    if (groups[0] === 0x2001 && groups[1] === 0x0db8) {
       return true;
     }
     return false;

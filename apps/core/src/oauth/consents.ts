@@ -3,6 +3,10 @@ import type { Knex } from "knex";
 import { securityEvent } from "../auth/security-events.js";
 import type { OAuthApplications } from "./applications.js";
 import { digest } from "./crypto.js";
+import {
+  isRedirectUriAllowedForResource,
+  normalizeResourceUri,
+} from "./resource-uri.js";
 
 interface ConsentRow {
   id: string;
@@ -13,6 +17,7 @@ interface ConsentRow {
   approved_at: Date;
   last_used_at: Date | null;
   service_scopes: string[];
+  static_consented: boolean;
 }
 
 export interface ConsentRequest {
@@ -46,6 +51,7 @@ function covers(
 ): boolean {
   return Boolean(
     row &&
+      row.static_consented &&
       !request.forceConsent &&
       row.audience === audience &&
       request.scopes.every((scope) => row.scopes.includes(scope)) &&
@@ -69,9 +75,10 @@ export class OAuthConsents {
     const row = await this.db<ConsentRow>("public.asmblyr_oauth_consents")
       .where({ app_id: appId, user_id: userId })
       .first();
+    const effectiveAudience = app.audience || app.resource_uri || "";
     return covers(
       row,
-      app.audience,
+      effectiveAudience,
       request,
       await this.apps!.serviceScopes(appId, userId),
     );
@@ -83,7 +90,16 @@ export class OAuthConsents {
     request: ConsentRequest,
     reuse: boolean,
     expectedServiceScopes?: string[],
+    options: {
+      clientId?: string;
+      isDynamicClient?: boolean;
+      resourceUri?: string;
+      redirectUri?: string;
+    } = {},
   ) {
+    const isDynamic = options.isDynamicClient === true;
+    const effectiveReuse = isDynamic ? false : reuse;
+    const boundClientId = options.clientId ?? appId;
     return this.db.transaction(async (trx) => {
       // Same lock order as application edits and personal revocation.
       const app = await trx("public.asmblyr_oauth_apps")
@@ -92,15 +108,45 @@ export class OAuthConsents {
         .first<{
           id: string;
           audience: string;
+          resource_uri: string | null;
+          allow_dynamic_clients: boolean;
+          dynamic_redirect_schemes: string[];
           policy_managed: boolean;
           allow_refresh_tokens: boolean;
           refresh_token_ttl: number;
-        }>("id", "audience", "policy_managed", "allow_refresh_tokens", "refresh_token_ttl");
+        }>("id", "audience", "resource_uri", "allow_dynamic_clients", "dynamic_redirect_schemes", "policy_managed", "allow_refresh_tokens", "refresh_token_ttl");
       if (!app || !(await this.apps?.allowed(appId, userId, trx))) {
         throw Object.assign(new Error("Application access denied"), {
           statusCode: 403,
         });
       }
+      if (isDynamic) {
+        const normalizedResource = options.resourceUri
+          ? normalizeResourceUri(options.resourceUri)
+          : null;
+        if (
+          !app.allow_dynamic_clients ||
+          !normalizedResource ||
+          normalizedResource !== app.resource_uri
+        ) {
+          throw Object.assign(new Error("Application unavailable"), {
+            statusCode: 403,
+          });
+        }
+        if (
+          !options.redirectUri ||
+          !isRedirectUriAllowedForResource(
+            options.redirectUri,
+            app.dynamic_redirect_schemes ?? [],
+          )
+        ) {
+          throw Object.assign(
+            new Error("Redirect URI is not allowed for this resource"),
+            { statusCode: 400 },
+          );
+        }
+      }
+      const effectiveAudience = app.audience || app.resource_uri || "";
       const allowedPolicyScopes = [
         "openid",
         "profile",
@@ -120,7 +166,7 @@ export class OAuthConsents {
       const serviceScopes = await this.apps!.serviceScopes(appId, userId, trx);
       if (
         app.policy_managed &&
-        !reuse &&
+        !effectiveReuse &&
         (expectedServiceScopes === undefined ||
           JSON.stringify([...new Set(expectedServiceScopes)].sort()) !==
             JSON.stringify(serviceScopes))
@@ -135,37 +181,67 @@ export class OAuthConsents {
       let row = await trx<ConsentRow>("public.asmblyr_oauth_consents")
         .where({ app_id: appId, user_id: userId })
         .first();
-      if (reuse && !covers(row, app.audience, request, serviceScopes)) {
-        throw Object.assign(
-          new Error("Согласие изменилось. Подтвердите доступ заново."),
-          {
-            statusCode: 409,
-          },
-        );
-      }
-      if (!reuse) {
-        const previousScopes =
-          row && row.audience === app.audience ? row.scopes : [];
-        const scopes = [
-          ...new Set([...previousScopes, ...request.scopes]),
-        ].sort();
-        const values = {
-          id: row?.id ?? randomUUID(),
-          app_id: appId,
-          user_id: userId,
-          audience: app.audience,
-          scopes: trx.raw("?::jsonb", [JSON.stringify(scopes)]),
-          approved_at: trx.fn.now(),
-          service_scopes: trx.raw("?::jsonb", [JSON.stringify(serviceScopes)]),
-        };
-        [row] = await trx<ConsentRow>("public.asmblyr_oauth_consents")
-          .insert(values)
-          .onConflict(["app_id", "user_id"])
-          .merge(values)
-          .returning("*");
+      if (isDynamic) {
+        // Never pollute or auto-approve static consent on hybrid apps; create a non-reusable anchor row only when absent.
+        if (!row) {
+          [row] = await trx<ConsentRow>("public.asmblyr_oauth_consents")
+            .insert({
+              id: randomUUID(),
+              app_id: appId,
+              user_id: userId,
+              audience: effectiveAudience,
+              scopes: trx.raw("?::jsonb", [JSON.stringify([])]),
+              approved_at: trx.fn.now(),
+              service_scopes: trx.raw("?::jsonb", [JSON.stringify([])]),
+              static_consented: false,
+            })
+            .returning("*");
+        }
         await securityEvent(trx, userId, "oauth.consent_granted", appId, {
           scopes: request.scopes,
+          clientId: boundClientId,
         });
+      } else {
+        if (
+          effectiveReuse &&
+          !covers(row, effectiveAudience, request, serviceScopes)
+        ) {
+          throw Object.assign(
+            new Error("Согласие изменилось. Подтвердите доступ заново."),
+            {
+              statusCode: 409,
+            },
+          );
+        }
+        if (!effectiveReuse) {
+          const previousScopes =
+            row && row.static_consented && row.audience === effectiveAudience
+              ? row.scopes
+              : [];
+          const scopes = [
+            ...new Set([...previousScopes, ...request.scopes]),
+          ].sort();
+          const values = {
+            id: row?.id ?? randomUUID(),
+            app_id: appId,
+            user_id: userId,
+            audience: effectiveAudience,
+            scopes: trx.raw("?::jsonb", [JSON.stringify(scopes)]),
+            approved_at: trx.fn.now(),
+            service_scopes: trx.raw("?::jsonb", [
+              JSON.stringify(serviceScopes),
+            ]),
+            static_consented: true,
+          };
+          [row] = await trx<ConsentRow>("public.asmblyr_oauth_consents")
+            .insert(values)
+            .onConflict(["app_id", "user_id"])
+            .merge(values)
+            .returning("*");
+          await securityEvent(trx, userId, "oauth.consent_granted", appId, {
+            scopes: request.scopes,
+          });
+        }
       }
       const grantId = randomBytes(32).toString("base64url");
       const grantTtlSeconds = app.allow_refresh_tokens
@@ -174,10 +250,11 @@ export class OAuthConsents {
       await trx("public.asmblyr_oauth_grants").insert({
         grant_hash: digest(grantId),
         consent_id: row!.id,
+        client_id: boundClientId,
         expires_at: new Date(Date.now() + grantTtlSeconds * 1000),
         service_scopes: JSON.stringify(serviceScopes),
       });
-      return { grantId, audience: app.audience, grantTtlSeconds };
+      return { grantId, audience: effectiveAudience, grantTtlSeconds };
     });
   }
 
@@ -220,12 +297,14 @@ export class OAuthConsents {
       await trx("public.asmblyr_oauth_consents")
         .where({ id: consent.id })
         .delete();
-      await trx("public.asmblyr_oauth_state")
-        .whereIn("grant_hash", grants)
-        .orWhere((query) =>
-          query.where({ model: "Grant" }).whereIn("id_hash", grants),
-        )
-        .delete();
+      if (grants.length) {
+        await trx("public.asmblyr_oauth_state")
+          .whereIn("grant_hash", grants)
+          .orWhere((query) =>
+            query.where({ model: "Grant" }).whereIn("id_hash", grants),
+          )
+          .delete();
+      }
       await securityEvent(trx, userId, "oauth.consent_revoked", appId);
     });
   }

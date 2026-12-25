@@ -13,6 +13,7 @@ export function isCorePath(url: string): boolean {
   return (
     /^\/api(?:\/|$)/.test(path) ||
     path === "/.well-known/oauth-authorization-server" ||
+    path === "/.well-known/oauth-authorization-server/oauth" ||
     path === "/.well-known/oauth-protected-resource/api/mcp" ||
     /^\/sign\/sso\//.test(path) ||
     path === "/connections/google/callback" ||

@@ -15,6 +15,8 @@ export function ApplicationConnectionCard({
   confidential,
   policyManaged,
   allowRefreshTokens,
+  resourceUri = "",
+  allowDynamicClients = false,
   secret,
   onRotate,
   onAcknowledgeSecret,
@@ -25,12 +27,24 @@ export function ApplicationConnectionCard({
   confidential: boolean;
   policyManaged: boolean;
   allowRefreshTokens: boolean;
+  resourceUri?: string;
+  allowDynamicClients?: boolean;
   secret: string;
   onRotate: () => Promise<boolean>;
   onAcknowledgeSecret: () => void;
 }) {
   const copy = useUiCopy();
   const [confirmRotate, setConfirmRotate] = useState(false);
+
+  const rfc8414MetadataUrl = (() => {
+    try {
+      const parsed = new URL(issuer);
+      const path = parsed.pathname === "/" ? "" : parsed.pathname;
+      return `${parsed.origin}/.well-known/oauth-authorization-server${path}`;
+    } catch {
+      return `${issuer}/.well-known/oauth-authorization-server`;
+    }
+  })();
 
   async function copyValue(value: string) {
     try {
@@ -89,6 +103,22 @@ export function ApplicationConnectionCard({
           <p className="break-all text-xs text-muted-foreground">
             Discovery: {issuer}/.well-known/openid-configuration
           </p>
+          {(allowDynamicClients || resourceUri.trim()) && (
+            <div className="space-y-1.5 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
+              <p className="font-medium text-foreground">
+                {copy("Настройка внешнего MCP-сервера")}
+              </p>
+              <p className="break-all">JWKS: {issuer}/jwks</p>
+              <p className="break-all">
+                OAuth AS Metadata (RFC 8414): {rfc8414MetadataUrl}
+              </p>
+              <p>
+                {copy(
+                  "Опубликуйте /.well-known/oauth-protected-resource с authorization_servers = [Issuer] и проверяйте подпись RS256, iss и aud по JWKS.",
+                )}
+              </p>
+            </div>
+          )}
           <p className="text-xs text-muted-foreground">
             {copy("Доступные scopes: {{value0}}", {
               value0: [

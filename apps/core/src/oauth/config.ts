@@ -1,11 +1,13 @@
 import { readFile } from "node:fs/promises";
 import type { Configuration } from "oidc-provider";
+import type { CimdFetchOptions } from "./cimd-fetch.js";
 
 export interface OAuthConfig {
   issuer: string;
   jwks: NonNullable<Configuration["jwks"]>;
   cookieKeys: string[];
   storageKey: string;
+  cimd?: CimdFetchOptions;
 }
 
 export async function oauthFromEnv(

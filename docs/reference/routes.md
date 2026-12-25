@@ -1,12 +1,14 @@
 # HTTP route matrix
 
-Generated from Core and the reviewed access catalog. 285 declarations.
+Generated from Core and the reviewed access catalog. 291 declarations.
 
 This describes access boundaries; integration tests verify enforcement. Dynamic plugin routes and internal oidc-provider endpoints are not listed individually.
 
 | Method and path | Access | Source in the repository |
 | --- | --- | --- |
 | `GET /.well-known/oauth-authorization-server` | Public MCP/OAuth discovery metadata; no credentials or user data. | `apps/core/src/mcp/routes.ts` |
+| `GET /.well-known/oauth-authorization-server/oauth` | Public RFC 8414 OAuth authorization server metadata for /oauth; no credentials or user data. | `apps/core/src/oauth/routes.ts` |
+| `OPTIONS /.well-known/oauth-authorization-server/oauth` | Public CORS preflight without credentials; no data access. | `apps/core/src/oauth/routes.ts` |
 | `GET /.well-known/oauth-protected-resource/api/mcp` | Public MCP/OAuth discovery metadata; no credentials or user data. | `apps/core/src/mcp/routes.ts` |
 | `POST /assistant/attachments` | Active human with assistant access; uploads a personal draft attachment (up to 10 MB in S3 or up to 200 KB inline text/CSV) | `apps/core/src/assistant/attachments/routes.ts` |
 | `DELETE /assistant/attachments/:id` | Active human with assistant access; deletes own unattached draft attachment | `apps/core/src/assistant/attachments/routes.ts` |
@@ -153,8 +155,12 @@ This describes access boundaries; integration tests verify enforcement. Dynamic 
 | `GET /oauth-apps/status` | Human with oauth/read or update; superuser bypass | `apps/core/src/oauth/routes.ts` |
 | `GET /oauth-interactions/:uid` | Human; interaction UID, own session, application rules, and consent | `apps/core/src/oauth/interactions.ts` |
 | `POST /oauth-interactions/:uid` | Human; interaction UID, own session, application rules, and consent | `apps/core/src/oauth/interactions.ts` |
+| `GET /oauth/.well-known/oauth-authorization-server` | Public RFC 8414 OAuth authorization server metadata for /oauth; no credentials or user data. | `apps/core/src/oauth/routes.ts` |
+| `OPTIONS /oauth/.well-known/oauth-authorization-server` | Public CORS preflight without credentials; no data access. | `apps/core/src/oauth/routes.ts` |
 | `ALL /oauth/*` | oidc-provider protocol endpoints: discovery/JWKS are public; other routes use OAuth/OIDC checks | `apps/core/src/oauth/routes.ts` |
 | `POST /oauth/complete/:uid` | Current user, signed OAuth interaction cookies, and matching Origin; user ID must match the session | `apps/core/src/oauth/interactions.ts` |
+| `OPTIONS /oauth/register` | Public CORS preflight without credentials; no data access. | `apps/core/src/oauth/routes.ts` |
+| `POST /oauth/register` | Public rate-limited RFC 7591 dynamic client registration for public PKCE clients (loopback HTTP or allowlisted custom URI schemes only); grants no access without an opted-in protected resource and explicit user consent. | `apps/core/src/oauth/routes.ts` |
 | `GET /permissions` | Human with policies/read or update; superuser bypass | `apps/core/src/permissions/routes.ts` |
 | `POST /permissions` | Human superuser only: edit policy contents and permissions | `apps/core/src/permissions/routes.ts` |
 | `DELETE /permissions/:id` | Human superuser only: edit policy contents and permissions | `apps/core/src/permissions/routes.ts` |

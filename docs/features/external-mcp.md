@@ -19,6 +19,11 @@ transport sessions and protocol 2026-07-28 are not implemented. Authorization
 metadata is served at `/.well-known/oauth-protected-resource/api/mcp` and
 `/.well-known/oauth-authorization-server` on the public administration origin.
 
+To protect **external** MCP servers using Quorum as an OAuth 2.1 Authorization
+Server (RFC 8707 resource indicators, hardened DCR, and SSRF-safe CIMD under
+`/oauth`), see
+[External MCP servers and OAuth 2.1 protected resources](./integrations.md#external-mcp-servers-and-oauth-2-1-protected-resources).
+
 ## Shared kernel and permissions
 
 The website assistant's in-memory adapter and HTTP adapter use the same MCP

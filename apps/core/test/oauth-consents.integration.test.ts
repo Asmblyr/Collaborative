@@ -250,12 +250,17 @@ test("Consent migration preserves existing applications, never backfills approva
   const policyMigration = createRequire(import.meta.url)(
     "../migrations/20261007030000_oauth_policy_access.cjs",
   ) as { up(db: Knex): Promise<void>; down(db: Knex): Promise<void> };
+  const externalResourcesMigration = createRequire(import.meta.url)(
+    "../migrations/20261225010000_oauth_external_resources.cjs",
+  ) as { up(db: Knex): Promise<void>; down(db: Knex): Promise<void> };
   try {
     await f.db.transaction(async (trx) => {
+      await externalResourcesMigration.down(trx);
       await policyMigration.down(trx);
       await migration.down(trx);
       await migration.up(trx);
       await policyMigration.up(trx);
+      await externalResourcesMigration.up(trx);
       assert.equal(
         (await trx("public.asmblyr_oauth_apps").first()).id,
         f.application.id,
