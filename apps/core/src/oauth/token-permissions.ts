@@ -15,11 +15,11 @@ export interface TokenPermissionContext {
   grantId?: string;
 }
 
-async function resolvePermissionTarget(
+async function resolveAppRoles(
   db: Knex,
   apps: OAuthApplications,
   token: TokenPermissionContext,
-): Promise<{ app: ApplicationRow; binding?: GrantBinding }> {
+): Promise<{ app: ApplicationRow; roles: string[] | undefined }> {
   const { appId, clientId, accountId, grantId } = token;
   if (!clientId || !accountId) {
     throw new errors.AccessDenied();
@@ -49,7 +49,19 @@ async function resolvePermissionTarget(
     throw new errors.AccessDenied();
   }
 
-  return { app, binding };
+  if (!app.policy_managed) {
+    return { app, roles: undefined };
+  }
+  if (!binding) {
+    throw new errors.AccessDenied();
+  }
+
+  const currentScopes = await apps.serviceScopes(app.id, accountId);
+  // A pending authorization or refresh token must never gain permissions added after consent.
+  const roles = currentScopes.filter((scope) =>
+    binding.service_scopes.includes(scope),
+  );
+  return { app, roles };
 }
 
 export async function applicationRoles(
@@ -57,18 +69,7 @@ export async function applicationRoles(
   apps: OAuthApplications,
   token: TokenPermissionContext,
 ): Promise<string[] | undefined> {
-  const { app, binding } = await resolvePermissionTarget(db, apps, token);
-  if (!app.policy_managed) {
-    return undefined;
-  }
-  if (!binding) {
-    throw new errors.AccessDenied();
-  }
-  const currentScopes = await apps.serviceScopes(app.id, token.accountId!);
-  // A pending authorization or refresh token must never gain permissions added after consent.
-  return currentScopes.filter((scope) =>
-    binding.service_scopes.includes(scope),
-  );
+  return (await resolveAppRoles(db, apps, token)).roles;
 }
 
 export async function applicationTokenPermissions(
@@ -76,17 +77,10 @@ export async function applicationTokenPermissions(
   apps: OAuthApplications,
   token: TokenPermissionContext,
 ): Promise<Record<string, unknown>> {
-  const { app, binding } = await resolvePermissionTarget(db, apps, token);
-  if (!app.policy_managed) {
+  const { app, roles } = await resolveAppRoles(db, apps, token);
+  if (roles === undefined) {
     return {};
   }
-  if (!binding) {
-    throw new errors.AccessDenied();
-  }
-  const currentScopes = await apps.serviceScopes(app.id, token.accountId!);
-  const roles = currentScopes.filter((scope) =>
-    binding.service_scopes.includes(scope),
-  );
   const audience = app.audience || app.resource_uri || "";
   return {
     groups: roles,

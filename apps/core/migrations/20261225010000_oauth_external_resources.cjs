@@ -19,7 +19,12 @@ exports.up = async function (knex) {
   await knex.raw(`
     ALTER TABLE public.asmblyr_oauth_apps
     ADD CONSTRAINT asmblyr_oauth_apps_dynamic_resource_check
-      CHECK (allow_dynamic_clients = false OR resource_uri IS NOT NULL)
+      CHECK (
+        allow_dynamic_clients = false OR
+        (resource_uri IS NOT NULL AND length(btrim(resource_uri)) > 0)
+      ),
+    ADD CONSTRAINT asmblyr_oauth_apps_dynamic_schemes_array_check
+      CHECK (jsonb_typeof(dynamic_redirect_schemes) = 'array')
   `);
 
   await knex.schema
@@ -30,12 +35,22 @@ exports.up = async function (knex) {
       table.text("client_name").notNullable();
       table.jsonb("redirect_uris").notNullable();
       table
+        .jsonb("grant_types")
+        .notNullable()
+        .defaultTo(knex.raw("'[\"authorization_code\",\"refresh_token\"]'::jsonb"));
+      table
         .timestamp("created_at", { useTz: true })
         .notNullable()
         .defaultTo(knex.fn.now());
       table.timestamp("last_used_at", { useTz: true }).nullable();
       table.timestamp("expires_at", { useTz: true }).notNullable().index();
       table.check("kind IN ('dcr', 'cimd')");
+    });
+
+  await knex.schema
+    .withSchema("public")
+    .alterTable("asmblyr_oauth_consents", (table) => {
+      table.boolean("static_consented").notNullable().defaultTo(true);
     });
 
   await knex.schema
@@ -55,6 +70,7 @@ exports.down = async function (knex) {
     LOCK TABLE
       public.asmblyr_oauth_apps,
       public.asmblyr_oauth_dynamic_clients,
+      public.asmblyr_oauth_consents,
       public.asmblyr_oauth_grants,
       public.asmblyr_oauth_state
     IN ACCESS EXCLUSIVE MODE
@@ -68,9 +84,14 @@ exports.down = async function (knex) {
   const dynamicClient = await knex("public.asmblyr_oauth_dynamic_clients").first(
     "client_id",
   );
-  const boundGrant = await knex("public.asmblyr_oauth_grants")
-    .whereNotNull("client_id")
-    .first("grant_hash");
+  const dynamicConsent = await knex("public.asmblyr_oauth_consents")
+    .where({ static_consented: false })
+    .first("id");
+  const dynamicGrant = await knex("public.asmblyr_oauth_grants as g")
+    .join("public.asmblyr_oauth_consents as c", "c.id", "g.consent_id")
+    .whereNotNull("g.client_id")
+    .whereRaw("g.client_id <> c.app_id::text")
+    .first("g.grant_hash");
   const nonUuidState = await knex("public.asmblyr_oauth_state")
     .whereNotNull("client_id")
     .whereRaw(
@@ -78,7 +99,13 @@ exports.down = async function (knex) {
     )
     .first("id_hash");
 
-  if (configuredApp || dynamicClient || boundGrant || nonUuidState) {
+  if (
+    configuredApp ||
+    dynamicClient ||
+    dynamicConsent ||
+    dynamicGrant ||
+    nonUuidState
+  ) {
     throw new Error(
       "Cannot discard configured external OAuth resources or dynamic clients",
     );
@@ -97,11 +124,18 @@ exports.down = async function (knex) {
 
   await knex.schema
     .withSchema("public")
+    .alterTable("asmblyr_oauth_consents", (table) => {
+      table.dropColumn("static_consented");
+    });
+
+  await knex.schema
+    .withSchema("public")
     .dropTable("asmblyr_oauth_dynamic_clients");
 
   await knex.raw(`
     ALTER TABLE public.asmblyr_oauth_apps
-    DROP CONSTRAINT IF EXISTS asmblyr_oauth_apps_dynamic_resource_check
+    DROP CONSTRAINT IF EXISTS asmblyr_oauth_apps_dynamic_resource_check,
+    DROP CONSTRAINT IF EXISTS asmblyr_oauth_apps_dynamic_schemes_array_check
   `);
 
   await knex.raw(`

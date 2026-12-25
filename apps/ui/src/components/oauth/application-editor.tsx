@@ -82,6 +82,8 @@ export function ApplicationEditor({
       .map((uri) => uri.trim())
       .filter(Boolean);
     const resourceUri = draft.resourceUri.trim();
+    const allowEmptyRedirects =
+      draft.allowDynamicClients && (!id || draft.clientType === "public");
     if (!draft.name.trim()) {
       setTab("general");
       setError(copy("Укажите название приложения"));
@@ -92,7 +94,7 @@ export function ApplicationEditor({
       setError(copy("Для динамических клиентов укажите URL ресурса"));
       return;
     }
-    if (!draft.allowDynamicClients && !redirectUris.length) {
+    if (!allowEmptyRedirects && !redirectUris.length) {
       setTab("general");
       setError(copy("Укажите хотя бы один адрес возврата"));
       return;

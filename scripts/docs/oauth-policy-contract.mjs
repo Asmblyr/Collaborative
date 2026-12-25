@@ -198,7 +198,7 @@ export function oauthPolicyContract(key) {
         { url: "http://localhost:3001" },
       ],
       description:
-        "Hardened RFC 7591 Dynamic Client Registration on /oauth. Accepts only public PKCE clients (token_endpoint_auth_method=none) with loopback HTTP or safe custom IDE URI scheme callbacks (external HTTPS redirects are rejected). Registered clients expire after 30 days and can authorize only against opted-in protected resources via RFC 8707 resource parameter.",
+        "Hardened RFC 7591 Dynamic Client Registration on /oauth. Enabled only when at least one enabled application has allowDynamicClients=true (403 otherwise). Accepts only public PKCE clients (token_endpoint_auth_method=none) with loopback HTTP or safe custom IDE URI scheme callbacks (external HTTPS redirects are rejected). Unused registrations expire after 24 hours (extended to 30 days on first authorization) and can authorize only against opted-in protected resources via RFC 8707 resource parameter.",
       requestBody: { required: true, content: json(registrationRequest) },
       responses: {
         201: {
@@ -225,8 +225,13 @@ export function oauthPolicyContract(key) {
           description:
             "RFC 7591 error (invalid_client_metadata or invalid_redirect_uri)",
         },
+        403: {
+          description:
+            "Dynamic client registration is not enabled for any application",
+        },
         413: { description: "Payload exceeds 16 KiB limit" },
-        429: { description: "Rate limited" },
+        429: { description: "Rate limited (temporarily_unavailable)" },
+        503: { description: "Dynamic client registration capacity reached" },
       },
     };
   }

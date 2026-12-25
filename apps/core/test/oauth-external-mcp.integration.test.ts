@@ -22,6 +22,7 @@ async function runDynamicAuthFlow(
     scope?: string;
     headers?: Record<string, string>;
     approve?: boolean;
+    beforeInteraction?: () => Promise<void>;
   },
 ) {
   const jar = new Map<string, string>();
@@ -55,6 +56,10 @@ async function runDynamicAuthFlow(
   const uid = new URL(String(start.headers.location)).pathname
     .split("/")
     .at(-1)!;
+
+  if (params.beforeInteraction) {
+    await params.beforeInteraction();
+  }
 
   const headers = params.headers ?? f.auth;
   const detailsRes = await f.app.inject({
@@ -96,7 +101,7 @@ async function runDynamicAuthFlow(
   };
 }
 
-test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refresh rotation + revocation", async (t) => {
+test("RFC 8414 discovery, CORS, DCR opt-in gating, RFC 8707, RS256 JWT, policy roles, refresh rotation, and security boundaries", async (t) => {
   const f = await oauthFixture();
   const policyIds: string[] = [];
 
@@ -190,8 +195,24 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
 
   try {
     await t.test(
-      "RFC 8414 and OIDC discovery advertise DCR/CIMD and public CORS without credentials",
+      "RFC 8414 and OIDC discovery advertise DCR/CIMD and public CORS; DCR fails closed (403) before any app opts in",
       async () => {
+        // Before any app opts into allowDynamicClients, DCR returns 403 and inserts nothing.
+        const dcrClosed = await f.app.inject({
+          method: "POST",
+          url: "/oauth/register",
+          payload: {
+            client_name: "Early Client",
+            redirect_uris: ["http://127.0.0.1:4567/cb"],
+          },
+        });
+        assert.equal(dcrClosed.statusCode, 403, dcrClosed.body);
+        assert.equal(dcrClosed.json().error, "invalid_client_metadata");
+        assert.deepEqual(
+          await f.db("public.asmblyr_oauth_dynamic_clients"),
+          [],
+        );
+
         for (const url of [
           "/.well-known/oauth-authorization-server/oauth",
           "/oauth/.well-known/oauth-authorization-server",
@@ -333,12 +354,21 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
     assert.equal(dcrClient.token_endpoint_auth_method, "none");
     assert.equal(typeof dcrClient.client_id_issued_at, "number");
 
+    // Unused DCR client starts with a ~24h TTL before authorization.
+    const initialDynRow = await f
+      .db("public.asmblyr_oauth_dynamic_clients")
+      .where({ client_id: dcrClient.client_id })
+      .first();
+    const initialTtlHours =
+      (new Date(initialDynRow.expires_at).getTime() - Date.now()) / 3600_000;
+    assert.ok(initialTtlHours > 23 && initialTtlHours <= 24.1);
+
     const jwks = (await f.app.inject({ url: "/oauth/jwks" })).json();
     const keys = createLocalJWKSet(jwks);
 
     let activeRefreshToken = "";
     await t.test(
-      "DCR authorize -> consent -> token exchange issues RS256 JWT with aud, groups, and resource_access",
+      "DCR authorize -> consent -> token exchange issues RS256 JWT with aud, groups, and resource_access, extends TTL, and rejects /oauth/me",
       async () => {
         const flow = await runDynamicAuthFlow(f, {
           clientId: dcrClient.client_id,
@@ -348,6 +378,8 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
         });
 
         assert.equal(flow.details.isDynamicClient, true);
+        assert.equal(flow.details.clientKind, "dcr");
+        assert.equal(flow.details.clientOrigin, null);
         assert.equal(flow.details.clientName, "Cursor");
         assert.equal(flow.details.name, "Analytics MCP");
         assert.equal(flow.details.resourceUri, resourceUri);
@@ -384,7 +416,14 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
           [resourceUri]: { roles: ["mcp:read"] },
         });
 
-        // Grant row stores requesting client_id, and dynamic client tracks last_used_at.
+        // Dynamic resource-bound JWT access tokens are rejected at /oauth/me.
+        const userinfo = await f.app.inject({
+          url: "/oauth/me",
+          headers: { authorization: `Bearer ${body.access_token}` },
+        });
+        assert.equal(userinfo.statusCode, 401);
+
+        // Grant row stores requesting client_id, and dynamic client tracks last_used_at + extends expiry to ~30 days.
         const grantRow = await f
           .db("public.asmblyr_oauth_grants")
           .where({ client_id: dcrClient.client_id })
@@ -395,14 +434,21 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
           .where({ client_id: dcrClient.client_id })
           .first();
         assert.ok(dynRow.last_used_at);
+        const extendedDays =
+          (new Date(dynRow.expires_at).getTime() - Date.now()) / 86_400_000;
+        assert.ok(extendedDays > 29 && extendedDays <= 30.1);
 
-        // Repeat authorization with a dynamic client NEVER reuses consent.
+        // Repeat authorization with a dynamic client NEVER reuses consent; omitted scope expands transparently on consent screen.
         const repeat = await runDynamicAuthFlow(f, {
           clientId: dcrClient.client_id,
           redirectUri: cursorCallback,
           resource: resourceUri,
         });
         assert.equal(repeat.details.canReuseConsent, false);
+        assert.match(String(repeat.details.scopes), /openid/);
+        assert.match(String(repeat.details.scopes), /profile/);
+        assert.match(String(repeat.details.scopes), /email/);
+        assert.match(String(repeat.details.scopes), /groups/);
         assert.equal(repeat.redirect.protocol, "cursor:");
         assert.ok(repeat.code);
         const omittedScopeToken = await exchangeDynamic(
@@ -417,7 +463,7 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
     );
 
     await t.test(
-      "refresh rotation rechecks policy roles, drops revoked roles, and dies on app edit/disable or profile revoke",
+      "refresh rotation rechecks policy roles, rejects resource switching, and dies on revocation, app edit, or profile revoke",
       async () => {
         const rotated = await refreshDynamic(
           dcrClient.client_id,
@@ -448,6 +494,28 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
         });
         assert.deepEqual(verified2.payload.groups, ["mcp:read"]);
 
+        // Switching resource on refresh fails with invalid_target.
+        const swapRefreshFlow = await runDynamicAuthFlow(f, {
+          clientId: dcrClient.client_id,
+          redirectUri: loopbackCallback,
+          resource: resourceUri,
+          scope: "openid profile email",
+        });
+        const swapRefreshTok = await exchangeDynamic(
+          dcrClient.client_id,
+          swapRefreshFlow.code!,
+          swapRefreshFlow.verifier,
+          loopbackCallback,
+          resourceUri,
+        );
+        const swappedRefresh = await refreshDynamic(
+          dcrClient.client_id,
+          swapRefreshTok.json().refresh_token,
+          "https://other.example.com/mcp",
+        );
+        assert.equal(swappedRefresh.statusCode, 400);
+        assert.equal(swappedRefresh.json().error, "invalid_target");
+
         // Removing policy assignment immediately denies refresh.
         await updatePolicy(policyId, mcpApp.id, ["mcp:read"], []);
         const deniedPolicy = await refreshDynamic(
@@ -458,8 +526,45 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
         assert.equal(deniedPolicy.statusCode, 400);
         assert.equal(deniedPolicy.json().error, "invalid_grant");
 
-        // Re-grant policy, get fresh token, then verify editing/disabling the resource app revokes dynamic grants via clearState!
+        // Re-grant policy, verify /oauth/token/revocation revokes refresh token AND purges grant binding.
         await updatePolicy(policyId, mcpApp.id, ["mcp:read"], [f.users[0]]);
+        const flowRevokeEndpoint = await runDynamicAuthFlow(f, {
+          clientId: dcrClient.client_id,
+          redirectUri: loopbackCallback,
+          resource: resourceUri,
+          scope: "openid profile email",
+        });
+        const tokRevokeEndpoint = await exchangeDynamic(
+          dcrClient.client_id,
+          flowRevokeEndpoint.code!,
+          flowRevokeEndpoint.verifier,
+          loopbackCallback,
+          resourceUri,
+        );
+        assert.equal(tokRevokeEndpoint.statusCode, 200);
+        const rtForEndpointRevoke = tokRevokeEndpoint.json()
+          .refresh_token as string;
+
+        const revokeResp = await f.app.inject({
+          method: "POST",
+          url: "/oauth/token/revocation",
+          headers: { "content-type": "application/x-www-form-urlencoded" },
+          payload: new URLSearchParams({
+            client_id: dcrClient.client_id,
+            token: rtForEndpointRevoke,
+            token_type_hint: "refresh_token",
+          }).toString(),
+        });
+        assert.equal(revokeResp.statusCode, 200, revokeResp.body);
+        const deniedAfterEndpointRevoke = await refreshDynamic(
+          dcrClient.client_id,
+          rtForEndpointRevoke,
+          resourceUri,
+        );
+        assert.equal(deniedAfterEndpointRevoke.statusCode, 400);
+        assert.equal(deniedAfterEndpointRevoke.json().error, "invalid_grant");
+
+        // Verify editing/disabling the resource app revokes dynamic grants via clearState!
         const flowEdit = await runDynamicAuthFlow(f, {
           clientId: dcrClient.client_id,
           redirectUri: loopbackCallback,
@@ -539,9 +644,145 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
     );
 
     await t.test(
-      "security negative tests: bad DCR metadata, missing/unopted resource, unallowlisted IDE scheme, cross-client grant theft",
+      "hybrid app isolates dynamic consent from static consent reuse and scopes",
       async () => {
-        // DCR rejects external HTTPS callback, confidential client, client_credentials, oversized payload.
+        const hybridResource = "https://hybrid.example.com/mcp";
+        const hybridCallback = "http://localhost:4568/oauth/callback";
+        const hybridRes = await f.app.inject({
+          method: "POST",
+          url: "/oauth-apps",
+          headers: f.auth,
+          payload: {
+            name: "Hybrid App",
+            description: "Supports both static OIDC and external MCP",
+            enabled: true,
+            clientType: "public",
+            redirectUris: [hybridCallback],
+            userIds: [f.users[0]],
+            accessMode: "selected",
+            audience: "",
+            scopes: ["hybrid:read", "hybrid:write"],
+            allowRefreshTokens: true,
+            resourceUri: hybridResource,
+            allowDynamicClients: true,
+          },
+        });
+        assert.equal(hybridRes.statusCode, 201, hybridRes.body);
+        const hybridApp = hybridRes.json().data.application;
+
+        // 1. Dynamic approval on hybrid app must NOT enable silent consent reuse for the static app!
+        const dynFlow = await runDynamicAuthFlow(f, {
+          clientId: dcrClient.client_id,
+          redirectUri: loopbackCallback,
+          resource: hybridResource,
+          scope: "openid profile email hybrid:read hybrid:write",
+        });
+        assert.ok(dynFlow.code);
+
+        const consentAnchor = await f
+          .db("public.asmblyr_oauth_consents")
+          .where({ app_id: hybridApp.id, user_id: f.users[0] })
+          .first();
+        assert.equal(consentAnchor.static_consented, false);
+        assert.deepEqual(consentAnchor.scopes, []);
+
+        // Static flow on the same app must still require fresh consent (canReuseConsent === false).
+        const staticJar = new Map<string, string>();
+        const rememberStatic = (
+          res: Awaited<ReturnType<Fixture["app"]["inject"]>>,
+        ) => {
+          const sc = res.headers["set-cookie"];
+          for (const c of !sc ? [] : Array.isArray(sc) ? sc : [sc]) {
+            const [pair] = c.split(";");
+            const idx = pair.indexOf("=");
+            staticJar.set(pair.slice(0, idx), pair.slice(idx + 1));
+          }
+        };
+        const staticCookies = () =>
+          [...staticJar].map(([k, v]) => `${k}=${v}`).join("; ");
+        const staticVerifier = randomBytes(32).toString("base64url");
+        const staticStart = await f.app.inject({
+          url: `/oauth/auth?${new URLSearchParams({
+            client_id: hybridApp.id,
+            redirect_uri: hybridCallback,
+            response_type: "code",
+            scope: "openid profile email hybrid:read",
+            code_challenge: createHash("sha256")
+              .update(staticVerifier)
+              .digest("base64url"),
+            code_challenge_method: "S256",
+          })}`,
+        });
+        rememberStatic(staticStart);
+        assert.equal(staticStart.statusCode, 303, staticStart.body);
+        const staticUid = new URL(String(staticStart.headers.location)).pathname
+          .split("/")
+          .at(-1)!;
+        const staticDetails = await f.app.inject({
+          url: `/oauth-interactions/${staticUid}`,
+          headers: { ...f.auth, cookie: staticCookies() },
+        });
+        assert.equal(staticDetails.statusCode, 200, staticDetails.body);
+        assert.equal(staticDetails.json().data.canReuseConsent, false);
+
+        // Approve static consent with ONLY hybrid:read.
+        const staticApprove = await f.app.inject({
+          method: "POST",
+          url: `/oauth-interactions/${staticUid}`,
+          headers: { ...f.auth, cookie: staticCookies() },
+          payload: { approve: true, userId: f.users[0] },
+        });
+        assert.equal(staticApprove.statusCode, 200, staticApprove.body);
+
+        // 2. Subsequent dynamic approval requesting hybrid:write must NOT pollute static consent scopes!
+        await runDynamicAuthFlow(f, {
+          clientId: dcrClient.client_id,
+          redirectUri: loopbackCallback,
+          resource: hybridResource,
+          scope: "openid profile email hybrid:write",
+        });
+        const staticConsentAfter = await f
+          .db("public.asmblyr_oauth_consents")
+          .where({ app_id: hybridApp.id, user_id: f.users[0] })
+          .first();
+        assert.equal(staticConsentAfter.static_consented, true);
+        assert.equal(staticConsentAfter.scopes.includes("hybrid:write"), false);
+        assert.equal(staticConsentAfter.scopes.includes("hybrid:read"), true);
+      },
+    );
+
+    await t.test(
+      "security negative tests: DCR grant_types, multiple/switched resources, PKCE plain, unopted/foreign targets, cross-client theft",
+      async () => {
+        // DCR with grant_types: ["authorization_code"] does NOT receive a refresh_token even when resource allows refresh.
+        const authCodeOnlyDcr = await f.app.inject({
+          method: "POST",
+          url: "/oauth/register",
+          payload: {
+            client_name: "Auth Code Only",
+            redirect_uris: [loopbackCallback],
+            grant_types: ["authorization_code"],
+          },
+        });
+        assert.equal(authCodeOnlyDcr.statusCode, 201, authCodeOnlyDcr.body);
+        const authCodeClientId = authCodeOnlyDcr.json().client_id as string;
+        const authCodeFlow = await runDynamicAuthFlow(f, {
+          clientId: authCodeClientId,
+          redirectUri: loopbackCallback,
+          resource: resourceUri,
+          scope: "openid profile email",
+        });
+        const authCodeToken = await exchangeDynamic(
+          authCodeClientId,
+          authCodeFlow.code!,
+          authCodeFlow.verifier,
+          loopbackCallback,
+          resourceUri,
+        );
+        assert.equal(authCodeToken.statusCode, 200, authCodeToken.body);
+        assert.equal(authCodeToken.json().refresh_token, undefined);
+
+        // DCR rejects external HTTPS callback, confidential client, oversized payload.
         const badHttps = await f.app.inject({
           method: "POST",
           url: "/oauth/register",
@@ -572,7 +813,7 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
         });
         assert.equal(oversized.statusCode, 413);
 
-        // Dynamic client authorizing without resource is rejected with invalid_target.
+        // Dynamic client authorizing without resource, with multiple resources, or with PKCE plain is rejected.
         const verifier = randomBytes(32).toString("base64url");
         const challenge = createHash("sha256")
           .update(verifier)
@@ -591,6 +832,74 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
           String(missingResource.headers.location),
           /error=invalid_target/,
         );
+
+        const multiParams = new URLSearchParams({
+          client_id: dcrClient.client_id,
+          redirect_uri: loopbackCallback,
+          response_type: "code",
+          scope: "openid",
+          code_challenge: challenge,
+          code_challenge_method: "S256",
+        });
+        multiParams.append("resource", resourceUri);
+        multiParams.append("resource", "https://second.example.com/mcp");
+        const multiResource = await f.app.inject({
+          url: `/oauth/auth?${multiParams}`,
+        });
+        assert.match(
+          String(multiResource.headers.location),
+          /error=invalid_target/,
+        );
+
+        const plainPkce = await f.app.inject({
+          url: `/oauth/auth?${new URLSearchParams({
+            client_id: dcrClient.client_id,
+            redirect_uri: loopbackCallback,
+            response_type: "code",
+            scope: "openid",
+            resource: resourceUri,
+            code_challenge: verifier,
+            code_challenge_method: "plain",
+          })}`,
+        });
+        assert.match(
+          String(plainPkce.headers.location),
+          /error=invalid_request/,
+        );
+
+        // Pre-registered app cannot request another app's resource_uri.
+        const foreignResource = await f.app.inject({
+          url: `/oauth/auth?${new URLSearchParams({
+            client_id: f.application.id,
+            redirect_uri: f.input.redirectUris[0],
+            response_type: "code",
+            scope: "openid",
+            resource: resourceUri,
+            code_challenge: challenge,
+            code_challenge_method: "S256",
+          })}`,
+        });
+        assert.match(
+          String(foreignResource.headers.location),
+          /error=invalid_target/,
+        );
+
+        // Switching resource between /oauth/auth and /oauth/token authorization_code exchange fails.
+        const swapAuthFlow = await runDynamicAuthFlow(f, {
+          clientId: dcrClient.client_id,
+          redirectUri: loopbackCallback,
+          resource: resourceUri,
+          scope: "openid profile email",
+        });
+        const swappedCodeToken = await exchangeDynamic(
+          dcrClient.client_id,
+          swapAuthFlow.code!,
+          swapAuthFlow.verifier,
+          loopbackCallback,
+          "https://other.example.com/mcp",
+        );
+        assert.equal(swappedCodeToken.statusCode, 400);
+        assert.equal(swappedCodeToken.json().error, "invalid_target");
 
         // Dynamic client cannot target an app with allowDynamicClients=false.
         const closedResourceUri = "https://closed.example.com/mcp";
@@ -675,7 +984,7 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
         assert.equal(shortToken.statusCode, 200, shortToken.body);
         assert.equal(shortToken.json().refresh_token, undefined);
 
-        // Cross-client grant/code theft: second DCR client cannot redeem first client's code or refresh token.
+        // Cross-client grant/code theft: second DCR client cannot redeem first client's code.
         const dcrRes2 = await f.app.inject({
           method: "POST",
           url: "/oauth/register",
@@ -710,8 +1019,9 @@ test("RFC 8414 discovery, CORS, DCR + RFC 8707 + RS256 JWT + policy roles + refr
   }
 });
 
-test("SSRF-safe CIMD resolution, caching, HTTPS URL client_id token flow, and SSRF rejections", async () => {
+test("SSRF-safe CIMD resolution, cold fetch gating, consent refresh, HTTPS URL client_id token flow, and SSRF rejections", async () => {
   const cimdClientId = "https://client.example.test/oauth/client.json";
+  const uncachedClientId = "https://uncached.example.test/oauth/client.json";
   const ssrfClientId = "https://ssrf.example.test/oauth/client.json";
   const redirectClientId = "https://redirect.example.test/oauth/client.json";
   const mismatchClientId = "https://mismatch.example.test/oauth/client.json";
@@ -810,6 +1120,46 @@ test("SSRF-safe CIMD resolution, caching, HTTPS URL client_id token flow, and SS
     });
     assert.equal(created.statusCode, 201, created.body);
 
+    // Cold CIMD fetch is NEVER triggered on /oauth/auth with missing or unknown resource, or on /oauth/token / revocation!
+    const callsBeforeUngated = fetchCalls;
+    for (const url of [
+      `/oauth/auth?${new URLSearchParams({
+        client_id: uncachedClientId,
+        redirect_uri: callback,
+        response_type: "code",
+        scope: "openid",
+        code_challenge: challenge,
+        code_challenge_method: "S256",
+      })}`,
+      `/oauth/auth?${new URLSearchParams({
+        client_id: uncachedClientId,
+        redirect_uri: callback,
+        response_type: "code",
+        scope: "openid",
+        resource: "https://unregistered.example.test/mcp",
+        code_challenge: challenge,
+        code_challenge_method: "S256",
+      })}`,
+    ]) {
+      const res = await f.app.inject({ url });
+      assert.equal(res.statusCode, 400);
+    }
+    const tokenProbe = await f.app.inject({
+      method: "POST",
+      url: "/oauth/token",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      payload: new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: uncachedClientId,
+        code: "fake-code",
+        code_verifier: verifier,
+        redirect_uri: callback,
+      }).toString(),
+    });
+    assert.equal(tokenProbe.statusCode, 401);
+    assert.equal(tokenProbe.json().error, "invalid_client");
+    assert.equal(fetchCalls, callsBeforeUngated);
+
     // SSRF, redirect, client_id mismatch, and oversized CIMD documents are all rejected.
     for (const badId of [
       ssrfClientId,
@@ -832,15 +1182,24 @@ test("SSRF-safe CIMD resolution, caching, HTTPS URL client_id token flow, and SS
       assert.equal(res.headers.location, undefined);
     }
 
-    // Valid CIMD flow succeeds end-to-end and caches metadata in DB.
+    // Valid CIMD flow succeeds end-to-end, exposes clientKind/clientOrigin on consent, and refreshes expired cache during consent.
     const beforeValidCalls = fetchCalls;
     const flow = await runDynamicAuthFlow(f, {
       clientId: cimdClientId,
       redirectUri: callback,
       resource: resourceUri,
       scope: "openid profile email",
+      beforeInteraction: async () => {
+        // Simulate a 60s CIMD cache expiring while the user signs in before consent.
+        await f
+          .db("public.asmblyr_oauth_dynamic_clients")
+          .where({ client_id: cimdClientId })
+          .update({ expires_at: new Date(Date.now() - 1000) });
+      },
     });
     assert.equal(flow.details.isDynamicClient, true);
+    assert.equal(flow.details.clientKind, "cimd");
+    assert.equal(flow.details.clientOrigin, "https://client.example.test");
     assert.equal(flow.details.clientName, "Claude CIMD");
     assert.equal(flow.details.resourceUri, resourceUri);
     assert.ok(flow.code);
@@ -859,7 +1218,8 @@ test("SSRF-safe CIMD resolution, caching, HTTPS URL client_id token flow, and SS
       }).toString(),
     });
     assert.equal(tokenRes.statusCode, 200, tokenRes.body);
-    assert.equal(fetchCalls, beforeValidCalls + 1);
+    // 1 initial fetch at /oauth/auth + 1 refresh during consent after forced expiry.
+    assert.equal(fetchCalls, beforeValidCalls + 2);
 
     const jwks = (await f.app.inject({ url: "/oauth/jwks" })).json();
     const verified = await jwtVerify(
@@ -885,9 +1245,15 @@ test("SSRF-safe CIMD resolution, caching, HTTPS URL client_id token flow, and SS
   }
 });
 
-test("External OAuth resources migration rolls back safely when unused and refuses destructive rollback", async () => {
+test("External OAuth resources migration allows rollback after ordinary static logins and refuses destructive rollback", async () => {
   const f = await oauthFixture();
   try {
+    // Perform an ordinary static app authorization first (populates grant.client_id = app.id and static_consented = true).
+    const staticFlow = await f.flow();
+    const staticConsent = await staticFlow.consent();
+    assert.equal(staticConsent.statusCode, 303);
+
+    // Safe rollback still succeeds when only ordinary static logins exist!
     await f.db.transaction(async (trx) => {
       await migration.down(trx);
       await migration.up(trx);

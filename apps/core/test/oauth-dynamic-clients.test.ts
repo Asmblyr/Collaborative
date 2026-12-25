@@ -46,8 +46,12 @@ test("resource URI normalization canonicalizes origins, preserves paths, and rej
   for (const invalid of [
     "http://mcp.example.com/mcp",
     "https://user:pass@mcp.example.com/mcp",
+    "https://@mcp.example.com/mcp",
     "https://mcp.example.com/mcp#frag",
+    "https://mcp.example.com/mcp#",
     "https://mcp.example.com/mcp?foo=bar",
+    "https://mcp.example.com/mcp?",
+    "https://mcp.example.com/mcp\\evil",
     "https://mcp.example.com/*",
     "javascript:alert(1)",
     "not-a-url",
@@ -83,14 +87,15 @@ test("parseApplication enforces external MCP protected resource invariants and d
   assert.deepEqual(external.redirectUris, []);
   assert.equal(external.clientType, "public");
 
-  // Creation with confidential + allowDynamicClients + empty redirects forces public cleanly.
-  const forcedPublic = parseApplication({
-    ...base,
-    clientType: "confidential",
-    resourceUri: "https://mcp.example.com/mcp",
-    allowDynamicClients: true,
-  });
-  assert.equal(forcedPublic.clientType, "public");
+  // Confidential apps explicitly require at least one redirect URI even with allowDynamicClients.
+  assert.throws(() =>
+    parseApplication({
+      ...base,
+      clientType: "confidential",
+      resourceUri: "https://mcp.example.com/mcp",
+      allowDynamicClients: true,
+    }),
+  );
 
   // Dynamic clients require resourceUri.
   assert.throws(() =>
@@ -113,6 +118,16 @@ test("parseApplication enforces external MCP protected resource invariants and d
 
   // Without allowDynamicClients, redirectUris remains required.
   assert.throws(() => parseApplication(base));
+
+  // Bidi/control chars rejected in app names.
+  assert.throws(() =>
+    parseApplication({
+      ...base,
+      name: "Evil\u202eMCP",
+      resourceUri: "https://mcp.example.com/mcp",
+      allowDynamicClients: true,
+    }),
+  );
 
   // Blocked schemes and oversized lists are rejected.
   for (const blocked of BLOCKED_DYNAMIC_REDIRECT_SCHEMES) {
@@ -181,14 +196,23 @@ test("dynamic redirect URI validator permits loopback HTTP and allowlisted IDE s
     "https://127.0.0.1:4321/cb",
     "http://evil.example/cb",
     "http://127.0.0.1:0/cb",
+    "http://127.0.0.1:4321",
     "http://127.0.0.1:4321/cb#frag",
     "http://127.0.0.1:4321/*",
     "http://user:pass@127.0.0.1:4321/cb",
+    "http://@127.0.0.1:4321/cb",
+    "http://127.0.0.1:4321\\@evil.test/cb",
+    "http://127.0.0.1:4321/../cb",
+    "http://127.0.0.1:4321/cb with space",
     "javascript://alert(1)",
     "file:///etc/passwd",
     "data://text/html,hi",
     "cursor://",
     "cursor:///no-host",
+    "cursor://@host/cb",
+    "cursor://host\\evil/cb",
+    "cursor://host/../cb",
+    "cursor://../cb",
   ]) {
     assert.throws(
       () => validateDynamicRedirectUri(bad),
@@ -200,7 +224,7 @@ test("dynamic redirect URI validator permits loopback HTTP and allowlisted IDE s
   }
 });
 
-test("DCR request parser enforces public PKCE-only metadata", () => {
+test("DCR request parser enforces public PKCE-only metadata and rejects Bidi/control spoofing", () => {
   const parsed = parseDcrRequest({
     redirect_uris: ["http://127.0.0.1:4321/cb"],
   });
@@ -208,6 +232,31 @@ test("DCR request parser enforces public PKCE-only metadata", () => {
   assert.deepEqual(parsed.redirectUris, ["http://127.0.0.1:4321/cb"]);
   assert.deepEqual(parsed.grantTypes, ["authorization_code", "refresh_token"]);
   assert.deepEqual(parsed.responseTypes, ["code"]);
+
+  const authCodeOnly = parseDcrRequest({
+    client_name: "Short Client",
+    redirect_uris: ["http://127.0.0.1:4321/cb"],
+    grant_types: ["authorization_code"],
+  });
+  assert.deepEqual(authCodeOnly.grantTypes, ["authorization_code"]);
+
+  for (const badName of [
+    "Evil\u202eClient",
+    "Bad\u0085Name",
+    "Bad\u2066Name",
+  ]) {
+    assert.throws(
+      () =>
+        parseDcrRequest({
+          client_name: badName,
+          redirect_uris: ["http://127.0.0.1:4321/cb"],
+        }),
+      (err: unknown) =>
+        err instanceof DynamicClientError &&
+        err.error === "invalid_client_metadata",
+      badName,
+    );
+  }
 
   assert.throws(
     () =>
@@ -239,7 +288,7 @@ test("DCR request parser enforces public PKCE-only metadata", () => {
   );
 });
 
-test("SSRF IP blocker rejects private, loopback, link-local, CGNAT, ULA, and IPv4-mapped IPv6 addresses", () => {
+test("SSRF IP blocker rejects private, loopback, link-local, CGNAT, ULA, IPv4-compatible/mapped/translated, Teredo, 6to4, and relay ranges", () => {
   for (const blocked of [
     "0.0.0.0",
     "10.0.0.1",
@@ -252,21 +301,34 @@ test("SSRF IP blocker rejects private, loopback, link-local, CGNAT, ULA, and IPv
     "172.31.255.254",
     "192.168.1.1",
     "192.0.2.1",
+    "192.88.99.1",
     "198.18.0.1",
     "224.0.0.1",
     "255.255.255.255",
     "::",
     "::1",
-    "fc00::1",
-    "fd12:3456::1",
-    "fe80::1",
-    "ff02::1",
-    "2001:db8::1",
+    "::127.0.0.1",
+    "::169.254.169.254",
+    "::10.0.0.1",
     "::ffff:127.0.0.1",
     "::ffff:169.254.169.254",
     "::ffff:10.0.0.1",
     "::ffff:100.64.0.1",
+    "::ffff:0:127.0.0.1",
+    "::ffff:0:169.254.169.254",
     "64:ff9b::169.254.169.254",
+    "fc00::1",
+    "fd12:3456::1",
+    "fe80::1",
+    "ff02::1",
+    "2001::1",
+    "2001::a9fe:a9fe",
+    "2001:00::1",
+    "2001:0000::1",
+    "2001:2::1",
+    "2001:10::1",
+    "2001:20::1",
+    "2001:db8::1",
     "2002:7f00:0001::1",
     "not-an-ip",
   ]) {
@@ -297,15 +359,26 @@ test("CIMD URL validation, metadata parsing, TTL clamping, and SSRF-safe fetch p
   );
   for (const badUrl of [
     "http://client.example.com/oauth/client.json",
+    "https://client.example.com:8443/oauth/client.json",
     "https://client.example.com/",
     "https://client.example.com",
+    "https://client.example.com/oauth/client.json?nonce=1",
+    "https://client.example.com/oauth/client.json?",
     "https://127.0.0.1/client.json",
     "https://93.184.216.34/client.json",
     "https://localhost/client.json",
+    "https://localhost./client.json",
+    "https://client.example.com./client.json",
+    "https://postgres/client.json",
     "https://meta.internal/client.json",
+    "https://printer.local/client.json",
+    "https://router.home.arpa/client.json",
+    "https://svc.default.svc.cluster.local/client.json",
     "https://client.example.com/oauth/../client.json",
     "https://user:pass@client.example.com/client.json",
+    "https://@client.example.com/client.json",
     "https://client.example.com/client.json#frag",
+    "https://client.example.com/client.json#",
   ]) {
     assert.equal(validateCimdClientId(badUrl), null, badUrl);
   }
@@ -321,14 +394,21 @@ test("CIMD URL validation, metadata parsing, TTL clamping, and SSRF-safe fetch p
     client_name: "Example CIMD",
     redirect_uris: ["http://127.0.0.1:4321/cb"],
     token_endpoint_auth_method: "none",
-    grant_types: ["authorization_code", "refresh_token"],
+    grant_types: ["authorization_code"],
     response_types: ["code"],
   };
   assert.deepEqual(parseCimdMetadata(clientId, validDoc), {
     clientId,
     clientName: "Example CIMD",
     redirectUris: ["http://127.0.0.1:4321/cb"],
+    grantTypes: ["authorization_code"],
   });
+  assert.throws(() =>
+    parseCimdMetadata(clientId, {
+      ...validDoc,
+      client_name: "Spoof\u202eClient",
+    }),
+  );
   assert.throws(() =>
     parseCimdMetadata(clientId, {
       ...validDoc,
@@ -365,6 +445,7 @@ test("CIMD URL validation, metadata parsing, TTL clamping, and SSRF-safe fetch p
   assert.equal(pinnedAddress, "93.184.216.34");
   assert.equal(fetched.ttlSeconds, 600);
   assert.equal(fetched.clientName, "Example CIMD");
+  assert.deepEqual(fetched.grantTypes, ["authorization_code"]);
 
   // Rejects mixed DNS result containing a blocked IP (metadata endpoint).
   let calledHttp = false;

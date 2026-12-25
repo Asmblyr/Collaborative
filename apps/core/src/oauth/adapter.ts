@@ -120,14 +120,24 @@ export function oauthAdapter(
     }
 
     async destroy(id: string): Promise<void> {
+      const idHash = digest(id);
       await db("public.asmblyr_oauth_state")
-        .where({ model: this.model, id_hash: digest(id) })
+        .where({ model: this.model, id_hash: idHash })
         .delete();
+      if (this.model === "Grant") {
+        await db("public.asmblyr_oauth_grants")
+          .where({ grant_hash: idHash })
+          .delete();
+      }
     }
 
     async revokeByGrantId(id: string): Promise<void> {
+      const grantHash = digest(id);
       await db("public.asmblyr_oauth_state")
-        .where({ grant_hash: digest(id) })
+        .where({ grant_hash: grantHash })
+        .delete();
+      await db("public.asmblyr_oauth_grants")
+        .where({ grant_hash: grantHash })
         .delete();
     }
   };

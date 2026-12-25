@@ -1,5 +1,5 @@
 import type { LookupAddress } from "node:dns";
-import { lookup as dnsLookupDefault } from "node:dns/promises";
+import { Resolver } from "node:dns/promises";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import {
@@ -14,8 +14,12 @@ import {
 import { DynamicClientError } from "./resource-uri.js";
 
 const JSON_CONTENT_TYPE = /^application\/(?:[a-z0-9.+-]+\+)?json$/i;
+const CIMD_MAX_HEADER_SIZE = 8192;
 
-export type CimdDnsLookup = (hostname: string) => Promise<LookupAddress[]>;
+export type CimdDnsLookup = (
+  hostname: string,
+  signal?: AbortSignal,
+) => Promise<LookupAddress[]>;
 
 export interface CimdHttpResponse {
   status: number;
@@ -46,6 +50,49 @@ export interface CimdFetchOptions {
   maxBytes?: number;
 }
 
+/** Resolves A/AAAA via c-ares async sockets (never blocking the libuv threadpool). */
+export async function resolveCimdDns(
+  hostname: string,
+  signal?: AbortSignal,
+): Promise<LookupAddress[]> {
+  if (signal?.aborted) {
+    throw new Error("CIMD DNS resolution timed out");
+  }
+
+  const resolver = new Resolver({ timeout: CIMD_TIMEOUT_MS, tries: 1 });
+  const onAbort = () => resolver.cancel();
+  signal?.addEventListener("abort", onAbort, { once: true });
+
+  try {
+    const [ipv4Result, ipv6Result] = await Promise.allSettled([
+      resolver.resolve4(hostname),
+      resolver.resolve6(hostname),
+    ]);
+    if (signal?.aborted) {
+      throw new Error("CIMD DNS resolution timed out");
+    }
+
+    const records: LookupAddress[] = [];
+    if (ipv4Result.status === "fulfilled") {
+      for (const address of ipv4Result.value) {
+        records.push({ address, family: 4 });
+      }
+    }
+    if (ipv6Result.status === "fulfilled") {
+      for (const address of ipv6Result.value) {
+        records.push({ address, family: 6 });
+      }
+    }
+
+    if (!records.length) {
+      throw new Error("CIMD hostname could not be resolved");
+    }
+    return records;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
 function defaultCimdHttpRequest(params: {
   url: URL;
   address: string;
@@ -59,9 +106,11 @@ function defaultCimdHttpRequest(params: {
       {
         protocol: "https:",
         hostname,
-        port: params.url.port || 443,
-        path: `${params.url.pathname}${params.url.search}`,
+        port: 443,
+        path: params.url.pathname,
         method: "GET",
+        agent: false,
+        maxHeaderSize: CIMD_MAX_HEADER_SIZE,
         headers: params.headers,
         servername: hostname,
         signal: params.signal,
@@ -159,13 +208,14 @@ async function readBoundedText(
 async function resolveSafeTarget(
   hostname: string,
   lookup: CimdDnsLookup,
+  signal: AbortSignal,
 ): Promise<{ address: string; family: 4 | 6 }> {
   const cleaned = hostname.replace(/^\[|\]$/g, "");
   if (isIP(cleaned) !== 0) {
     throw new Error("CIMD IP literals are not allowed");
   }
 
-  const records = await lookup(cleaned);
+  const records = await lookup(cleaned, signal);
   if (!records.length) {
     throw new Error("CIMD hostname could not be resolved");
   }
@@ -205,12 +255,13 @@ export async function fetchCimdDocument(
     if (options.cimdFetch) {
       response = await options.cimdFetch(url, controller.signal);
     } else {
-      const dnsLookup: CimdDnsLookup =
-        options.dnsLookup ??
-        ((hostname) =>
-          dnsLookupDefault(hostname, { all: true, verbatim: true }));
+      const dnsLookup: CimdDnsLookup = options.dnsLookup ?? resolveCimdDns;
       const httpRequest = options.httpRequest ?? defaultCimdHttpRequest;
-      const target = await resolveSafeTarget(url.hostname, dnsLookup);
+      const target = await resolveSafeTarget(
+        url.hostname,
+        dnsLookup,
+        controller.signal,
+      );
       response = await httpRequest({
         url,
         address: target.address,

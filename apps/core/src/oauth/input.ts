@@ -1,6 +1,7 @@
 import { AuthInputError } from "../auth/validation.js";
 import { parseApplicationAccess, type ApplicationAccess } from "./access.js";
 import {
+  UNSAFE_CONTROL_CHARS,
   parseDynamicRedirectSchemes,
   parseResourceUri,
 } from "./resource-uri.js";
@@ -42,7 +43,7 @@ function text(
     typeof value !== "string" ||
     (!empty && !value.trim()) ||
     value.length > max ||
-    /[\u0000-\u001f\u007f]/.test(value)
+    UNSAFE_CONTROL_CHARS.test(value)
   )
     throw new AuthInputError(`Invalid ${label}`);
   return value.trim();
@@ -155,10 +156,12 @@ export function parseApplication(
     }
   }
 
-  const clientType: "public" | "confidential" =
-    !isUpdate && allowDynamicClients === true && !redirectUris.length
-      ? "public"
-      : input.clientType;
+  const clientType: "public" | "confidential" = input.clientType;
+  if (clientType === "confidential" && !redirectUris.length) {
+    throw new AuthInputError(
+      "Confidential applications require at least one redirect URI",
+    );
+  }
 
   const userIds = strings(input.userIds, "user ID", 1000);
   if (

@@ -186,6 +186,7 @@ export async function oauthFixture(
   }
   async function close() {
     await app.close();
+    await db("public.asmblyr_request_buckets").delete();
     await db("public.asmblyr_oauth_state").delete();
     await db("public.asmblyr_oauth_dynamic_clients").delete();
     await db("public.asmblyr_oauth_apps").delete();

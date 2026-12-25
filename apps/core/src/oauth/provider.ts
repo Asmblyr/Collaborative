@@ -101,21 +101,8 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
     expiresWithSession: async (ctx, source) => {
       const client = ctx.oidc.client;
       if (client?.asmblyr_dynamic === true) {
-        const paramResource =
-          typeof ctx.oidc.params?.resource === "string"
-            ? ctx.oidc.params.resource
-            : undefined;
-        const targetApp = await resolveTargetApp({
-          clientId: client.clientId,
-          isDynamic: true,
-          resource: extractResourceIdentifier(source) ?? paramResource,
-          grantId: "grantId" in source ? source.grantId : undefined,
-          accountId: "accountId" in source ? source.accountId : undefined,
-        });
-        return (
-          !targetApp?.allow_refresh_tokens &&
-          !source.scopes.has("offline_access")
-        );
+        // Dynamic/CIMD clients share no browser OIDC session lifetime across parallel resource flows.
+        return false;
       }
       return (
         !client?.grantTypeAllowed("refresh_token") &&
@@ -125,7 +112,11 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
     clientBasedCORS: () => false,
     features: {
       devInteractions: { enabled: false },
-      revocation: { enabled: true },
+      revocation: {
+        enabled: true,
+        allowedPolicy: (_ctx, client, token) =>
+          token.clientId === client.clientId,
+      },
       resourceIndicators: {
         enabled: true,
         defaultResource: async (ctx, client, oneOf) => {
@@ -188,7 +179,12 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
               ctx.oidc.params &&
               !ctx.oidc.params.scope
             ) {
-              ctx.oidc.params.scope = "openid";
+              ctx.oidc.params.scope = [
+                "openid",
+                "profile",
+                "email",
+                ...(candidate.policy_managed ? ["groups"] : []),
+              ].join(" ");
             }
             app = candidate;
           } else {
@@ -235,13 +231,14 @@ export function createOAuthProvider(db: Knex, config: OAuthConfig) {
       }
       const isDynamic = ctx.oidc.client?.asmblyr_dynamic === true;
       const grantId = "grantId" in token ? token.grantId : undefined;
-      if (isDynamic && !grantId) {
+      const resource = extractResourceIdentifier(token);
+      if (isDynamic && (!grantId || !resource)) {
         throw new errors.AccessDenied();
       }
       const targetApp = await resolveTargetApp({
         clientId: token.clientId,
         isDynamic,
-        resource: extractResourceIdentifier(token),
+        resource,
         grantId,
         accountId: token.accountId,
       });

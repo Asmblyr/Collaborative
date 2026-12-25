@@ -20,6 +20,8 @@ const OIDC_SCOPES = new Set([
 
 interface InteractionTarget {
   isDynamicClient: boolean;
+  clientKind: "dcr" | "cimd" | null;
+  clientOrigin: string | null;
   clientId: string;
   clientName: string;
   targetApp: ApplicationRow;
@@ -64,6 +66,8 @@ async function resolveInteractionTarget(
     }
     return {
       isDynamicClient: false,
+      clientKind: null,
+      clientOrigin: null,
       clientId: staticApp.id,
       clientName: staticApp.name,
       targetApp: staticApp,
@@ -72,12 +76,6 @@ async function resolveInteractionTarget(
     };
   }
 
-  const dynamicClient = await dynamicClients.row(clientId);
-  if (!dynamicClient) {
-    throw Object.assign(new Error("Application unavailable"), {
-      statusCode: 404,
-    });
-  }
   if (!rawResource) {
     throw Object.assign(new Error("Resource indicator is required"), {
       statusCode: 400,
@@ -105,8 +103,22 @@ async function resolveInteractionTarget(
       },
     );
   }
+  // Validate target resource first, then allow refreshing an expired CIMD cache during consent.
+  const dynamicClient = await dynamicClients.find(clientId, {
+    allowRemoteFetch: true,
+  });
+  if (!dynamicClient) {
+    throw Object.assign(new Error("Application unavailable"), {
+      statusCode: 404,
+    });
+  }
   return {
     isDynamicClient: true,
+    clientKind: dynamicClient.kind,
+    clientOrigin:
+      dynamicClient.kind === "cimd"
+        ? new URL(dynamicClient.client_id).origin
+        : null,
     clientId: dynamicClient.client_id,
     clientName: dynamicClient.client_name,
     targetApp: resourceApp,
@@ -147,6 +159,8 @@ export function registerOAuthInteractions(
         description: targetApp.description,
         clientName: target.clientName,
         isDynamicClient: target.isDynamicClient,
+        clientKind: target.clientKind,
+        clientOrigin: target.clientOrigin,
         ...(targetApp.resource_uri
           ? { resourceUri: targetApp.resource_uri }
           : {}),
@@ -233,6 +247,8 @@ export function registerOAuthInteractions(
         {
           clientId: target.clientId,
           isDynamicClient: target.isDynamicClient,
+          resourceUri: target.targetResource,
+          redirectUri: target.redirectUri,
         },
       );
       const scopes = effectiveScopes.join(" ");

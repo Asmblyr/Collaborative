@@ -30,6 +30,8 @@ export interface ConsentDetails {
   description: string;
   clientName?: string;
   isDynamicClient?: boolean;
+  clientKind?: "dcr" | "cimd" | null;
+  clientOrigin?: string | null;
   resourceUri?: string;
   redirectUri: string;
   scopes: string;
@@ -126,13 +128,30 @@ export function OAuthConsent({ details }: { details: ConsentDetails }) {
             </p>
           )}
           {details.isDynamicClient && (
-            <dl className="mt-3 space-y-1 rounded-xl border bg-muted/40 p-3 text-xs">
+            <dl className="mt-3 space-y-1.5 rounded-xl border bg-muted/40 p-3 text-xs">
               <div className="flex justify-between gap-2">
                 <dt className="text-muted-foreground">{copy("Клиент")}</dt>
-                <dd className="break-all font-medium">
-                  {details.clientName || copy("Внешний клиент")}
+                <dd className="text-right">
+                  <span className="break-all font-medium">
+                    {details.clientName || copy("Внешний клиент")}
+                  </span>
+                  {details.clientKind === "dcr" && (
+                    <span className="block text-[11px] text-muted-foreground">
+                      {copy("Непроверенное имя клиента (DCR)")}
+                    </span>
+                  )}
                 </dd>
               </div>
+              {details.clientKind === "cimd" && details.clientOrigin && (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted-foreground">
+                    {copy("Источник клиента")}
+                  </dt>
+                  <dd className="break-all font-mono">
+                    {details.clientOrigin}
+                  </dd>
+                </div>
+              )}
               <div className="flex justify-between gap-2">
                 <dt className="text-muted-foreground">{copy("Ресурс")}</dt>
                 <dd className="break-all font-medium">{details.name}</dd>

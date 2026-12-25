@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Input } from "@asmblyr/quorum-kit/ui/input";
 import { Label } from "@asmblyr/quorum-kit/ui/label";
 import { Switch } from "@asmblyr/quorum-kit/ui/switch";
@@ -35,6 +36,9 @@ export function ApplicationIntegration({
   portal: HTMLDialogElement | null;
 }) {
   const copy = useUiCopy();
+  const [schemesText, setSchemesText] = useState(() =>
+    draft.dynamicRedirectSchemes.join(", "),
+  );
 
   function change<K extends keyof ApplicationDraft>(
     key: K,
@@ -45,6 +49,9 @@ export function ApplicationIntegration({
 
   function toggleDynamicClients(enabled: boolean) {
     const hasRedirects = draft.redirectUris.some((uri) => uri.trim());
+    if (!enabled) {
+      setSchemesText("");
+    }
     onChange({
       ...draft,
       allowDynamicClients: enabled,
@@ -53,6 +60,15 @@ export function ApplicationIntegration({
         ? { clientType: "public", requirePkce: true }
         : {}),
     });
+  }
+
+  function changeSchemesText(raw: string) {
+    setSchemesText(raw);
+    const parsed = raw
+      .split(/[,\n]/)
+      .map((scheme) => scheme.trim().toLowerCase())
+      .filter(Boolean);
+    change("dynamicRedirectSchemes", parsed);
   }
 
   const hasPresetTtl = REFRESH_TTL_OPTIONS.some(
@@ -108,15 +124,8 @@ export function ApplicationIntegration({
             </Label>
             <Input
               id="oauth-dynamic-schemes"
-              value={draft.dynamicRedirectSchemes.join(", ")}
-              onChange={(event) =>
-                change(
-                  "dynamicRedirectSchemes",
-                  event.target.value
-                    .split(/[,\n]/)
-                    .map((scheme) => scheme.trim().toLowerCase()),
-                )
-              }
+              value={schemesText}
+              onChange={(event) => changeSchemesText(event.target.value)}
               placeholder="cursor, vscode"
             />
             <p className="text-xs text-muted-foreground">
@@ -151,7 +160,7 @@ export function ApplicationIntegration({
       {draft.policyManaged && (
         <p className="rounded-lg bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
           {copy(
-            "В режиме политик роли передаются в ID Token и /userinfo как claim groups. Если задана аудитория, роли также добавляются в JWT access token: resource_access → аудитория → roles.",
+            "В режиме политик роли передаются в ID Token и /userinfo как claim groups. Если задана аудитория или URL ресурса, роли также добавляются в JWT access token как groups и resource_access → аудитория → roles.",
           )}
         </p>
       )}

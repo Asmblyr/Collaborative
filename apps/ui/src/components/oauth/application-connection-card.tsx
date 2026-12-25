@@ -36,6 +36,16 @@ export function ApplicationConnectionCard({
   const copy = useUiCopy();
   const [confirmRotate, setConfirmRotate] = useState(false);
 
+  const rfc8414MetadataUrl = (() => {
+    try {
+      const parsed = new URL(issuer);
+      const path = parsed.pathname === "/" ? "" : parsed.pathname;
+      return `${parsed.origin}/.well-known/oauth-authorization-server${path}`;
+    } catch {
+      return `${issuer}/.well-known/oauth-authorization-server`;
+    }
+  })();
+
   async function copyValue(value: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -100,8 +110,7 @@ export function ApplicationConnectionCard({
               </p>
               <p className="break-all">JWKS: {issuer}/jwks</p>
               <p className="break-all">
-                OAuth AS Metadata: {issuer}
-                /.well-known/oauth-authorization-server
+                OAuth AS Metadata (RFC 8414): {rfc8414MetadataUrl}
               </p>
               <p>
                 {copy(

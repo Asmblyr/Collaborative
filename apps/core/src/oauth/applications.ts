@@ -254,11 +254,7 @@ export class OAuthApplications {
             "Dynamic redirect schemes require dynamic clients to be enabled",
           );
         }
-        if (
-          previous &&
-          previous.client_type === "confidential" &&
-          !input.redirectUris.length
-        ) {
+        if (input.clientType === "confidential" && !input.redirectUris.length) {
           throw new AuthInputError(
             "Confidential applications require at least one redirect URI",
           );
@@ -275,10 +271,7 @@ export class OAuthApplications {
           }
         }
 
-        const effectiveClientType: "public" | "confidential" =
-          !id && allowDynamicClients && !input.redirectUris.length
-            ? "public"
-            : input.clientType;
+        const effectiveClientType: "public" | "confidential" = input.clientType;
         if (!id && effectiveClientType === "confidential") {
           clientSecret = randomBytes(32).toString("base64url");
         }

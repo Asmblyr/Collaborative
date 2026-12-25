@@ -1,8 +1,10 @@
 import { AuthInputError } from "../auth/validation.js";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+export const UNSAFE_CONTROL_CHARS =
+  /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
 const DYNAMIC_SCHEME_PATTERN = /^[a-z][a-z0-9+.-]{1,31}$/;
+const CUSTOM_HOST_PATTERN = /^[a-z0-9][a-z0-9._-]{0,252}$/i;
 
 export const BLOCKED_DYNAMIC_REDIRECT_SCHEMES = new Set([
   "http",
@@ -22,14 +24,14 @@ export const BLOCKED_DYNAMIC_REDIRECT_SCHEMES = new Set([
 
 export type DynamicClientErrorCode =
   | "invalid_client_metadata"
-  | "invalid_redirect_uri";
+  | "invalid_redirect_uri"
+  | "temporarily_unavailable";
 
 export class DynamicClientError extends Error {
-  readonly statusCode = 400;
-
   constructor(
     readonly error: DynamicClientErrorCode,
     readonly errorDescription: string,
+    readonly statusCode = 400,
   ) {
     super(errorDescription);
   }
@@ -41,13 +43,45 @@ export interface ValidatedDynamicRedirect {
   scheme: string;
 }
 
+function hasAuthorityUserinfo(raw: string): boolean {
+  const schemeEnd = raw.indexOf("://");
+  if (schemeEnd === -1) {
+    return false;
+  }
+  const rest = raw.slice(schemeEnd + 3);
+  const end = rest.search(/[/?#]/);
+  const authority = end === -1 ? rest : rest.slice(0, end);
+  return authority.includes("@");
+}
+
+function hasDotSegments(raw: string): boolean {
+  const schemeEnd = raw.indexOf("://");
+  if (schemeEnd === -1) {
+    return false;
+  }
+  const rest = raw.slice(schemeEnd + 3);
+  const pathStart = rest.indexOf("/");
+  if (pathStart === -1) {
+    return false;
+  }
+  const afterHost = rest.slice(pathStart);
+  const pathOnly = afterHost.split(/[?#]/, 1)[0];
+  return pathOnly
+    .split("/")
+    .some((segment) => segment === "." || segment === "..");
+}
+
 export function normalizeResourceUri(raw: string): string | null {
   const trimmed = raw.trim();
   if (
     !trimmed ||
     trimmed.length > 2048 ||
-    CONTROL_CHARS.test(trimmed) ||
-    trimmed.includes("*")
+    UNSAFE_CONTROL_CHARS.test(trimmed) ||
+    trimmed.includes("*") ||
+    trimmed.includes("#") ||
+    trimmed.includes("?") ||
+    trimmed.includes("\\") ||
+    hasAuthorityUserinfo(trimmed)
   ) {
     return null;
   }
@@ -82,7 +116,7 @@ export function parseResourceUri(value: unknown): string {
   if (
     typeof value !== "string" ||
     value.length > 2048 ||
-    CONTROL_CHARS.test(value)
+    UNSAFE_CONTROL_CHARS.test(value)
   ) {
     throw new AuthInputError("Invalid resource URI");
   }
@@ -108,7 +142,7 @@ export function parseDynamicRedirectSchemes(value: unknown): string[] {
 
   const result: string[] = [];
   for (const entry of value) {
-    if (typeof entry !== "string" || CONTROL_CHARS.test(entry)) {
+    if (typeof entry !== "string" || UNSAFE_CONTROL_CHARS.test(entry)) {
       throw new AuthInputError("Invalid dynamic redirect scheme");
     }
     const scheme = entry.trim().toLowerCase();
@@ -135,9 +169,13 @@ export function validateDynamicRedirectUri(
     !value ||
     value.length > 2048 ||
     value !== value.trim() ||
-    CONTROL_CHARS.test(value) ||
+    /\s/.test(value) ||
+    UNSAFE_CONTROL_CHARS.test(value) ||
     value.includes("*") ||
-    value.includes("#")
+    value.includes("#") ||
+    value.includes("\\") ||
+    hasAuthorityUserinfo(value) ||
+    hasDotSegments(value)
   ) {
     throw new DynamicClientError(
       "invalid_redirect_uri",
@@ -175,6 +213,12 @@ export function validateDynamicRedirectUri(
         "Loopback redirect URI port must be between 1 and 65535",
       );
     }
+    if (url.href !== value) {
+      throw new DynamicClientError(
+        "invalid_redirect_uri",
+        "Loopback redirect URI must be in canonical form",
+      );
+    }
     return { uri: value, kind: "loopback", scheme: "http" };
   }
 
@@ -196,7 +240,14 @@ export function validateDynamicRedirectUri(
     );
   }
 
-  if (!value.toLowerCase().startsWith(`${scheme}://`) || !url.host) {
+  if (
+    !value.toLowerCase().startsWith(`${scheme}://`) ||
+    !url.host ||
+    !CUSTOM_HOST_PATTERN.test(url.host) ||
+    url.host === "." ||
+    url.host === ".." ||
+    url.host.includes("..")
+  ) {
     throw new DynamicClientError(
       "invalid_redirect_uri",
       "Custom scheme redirect URI must include a valid host",

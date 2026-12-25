@@ -14,6 +14,7 @@ import { registerOAuthInteractions } from "./interactions.js";
 import { OAuthConsents } from "./consents.js";
 import { registerOAuthConsentRoutes } from "./consent-routes.js";
 import { DynamicClientError } from "./resource-uri.js";
+import { cimdFetchGate } from "./dynamic-clients.js";
 
 const PUBLIC_OAUTH_CORS_PATHS = new Set([
   "/.well-known/openid-configuration",
@@ -202,6 +203,12 @@ export function registerOAuthRoutes(
           error_description: "Registration payload exceeds size limit",
         });
       }
+      if (statusCode === 429) {
+        return reply.code(429).send({
+          error: "temporarily_unavailable",
+          error_description: "Too many registration requests",
+        });
+      }
       if (statusCode >= 400 && statusCode < 500) {
         return reply.code(statusCode).send({
           error: "invalid_client_metadata",
@@ -277,7 +284,23 @@ export function registerOAuthRoutes(
       response.setHeader("Cache-Control", "no-store");
       response.setHeader("Referrer-Policy", "no-referrer");
       response.setHeader("X-Frame-Options", "DENY");
-      void provider.callback()(request, response).catch(next);
+      void (async () => {
+        let allowRemoteFetch = false;
+        if (request.method === "GET" && subPath === "/auth") {
+          const query = new URL(request.url ?? "/", config.issuer).searchParams;
+          const clientId = query.get("client_id") ?? "";
+          const resources = query.getAll("resource");
+          if (clientId.startsWith("https://") && resources.length === 1) {
+            const target = await applications.rowByResourceUri(resources[0]);
+            allowRemoteFetch = Boolean(
+              target?.enabled && target.allow_dynamic_clients,
+            );
+          }
+        }
+        await cimdFetchGate.run({ allowRemoteFetch }, () =>
+          provider.callback()(request, response),
+        );
+      })().catch(next);
     });
   });
   let cleanup: ReturnType<typeof setInterval> | undefined;
@@ -302,7 +325,7 @@ export function registerOAuthRoutes(
       () => {
         void prune();
       },
-      60 * 60 * 1000,
+      10 * 60 * 1000,
     );
     cleanup.unref();
   });

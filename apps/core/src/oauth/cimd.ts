@@ -2,6 +2,7 @@ import { isIP } from "node:net";
 import { isBlockedIp } from "../auth/sso/avatar-validation.js";
 import {
   DynamicClientError,
+  UNSAFE_CONTROL_CHARS,
   validateDynamicRedirectUri,
 } from "./resource-uri.js";
 
@@ -11,42 +12,41 @@ export const CIMD_MIN_TTL_SECONDS = 60;
 export const CIMD_MAX_TTL_SECONDS = 900;
 export const CIMD_DEFAULT_TTL_SECONDS = 300;
 
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
 const ALLOWED_GRANTS = new Set(["authorization_code", "refresh_token"]);
 
 export interface ParsedCimdMetadata {
   clientId: string;
   clientName: string;
   redirectUris: string[];
+  grantTypes: string[];
   ttlSeconds: number;
 }
 
 export function isBlockedCimdIp(address: string): boolean {
-  if (isBlockedIp(address)) {
-    return true;
-  }
+  return isBlockedIp(address);
+}
 
-  const cleaned = address
-    .replace(/^\[|\]$/g, "")
-    .split("%")[0]
-    .toLowerCase();
-  if (isIP(cleaned) !== 6) {
+function hasAuthorityUserinfo(raw: string): boolean {
+  const schemeEnd = raw.indexOf("://");
+  if (schemeEnd === -1) {
     return false;
   }
-
-  // Also block 6to4 (2002::/16) and Teredo (2001:0000::/32) tunneling ranges.
-  if (
-    cleaned.startsWith("2002:") ||
-    cleaned.startsWith("2001:0:") ||
-    cleaned.startsWith("2001:0000:")
-  ) {
-    return true;
-  }
-  return false;
+  const rest = raw.slice(schemeEnd + 3);
+  const end = rest.search(/[/?#]/);
+  const authority = end === -1 ? rest : rest.slice(0, end);
+  return authority.includes("@");
 }
 
 export function validateCimdClientId(raw: string): URL | null {
-  if (!raw || raw.length > 2048 || CONTROL_CHARS.test(raw)) {
+  if (
+    !raw ||
+    raw.length > 2048 ||
+    UNSAFE_CONTROL_CHARS.test(raw) ||
+    raw.includes("?") ||
+    raw.includes("#") ||
+    raw.includes("\\") ||
+    hasAuthorityUserinfo(raw)
+  ) {
     return null;
   }
 
@@ -59,9 +59,11 @@ export function validateCimdClientId(raw: string): URL | null {
 
   if (
     url.protocol !== "https:" ||
+    url.port !== "" ||
     url.pathname === "/" ||
     url.username ||
     url.password ||
+    url.search ||
     url.hash ||
     url.href !== raw
   ) {
@@ -72,10 +74,14 @@ export function validateCimdClientId(raw: string): URL | null {
   if (
     !hostname ||
     isIP(hostname) !== 0 ||
+    !hostname.includes(".") ||
+    hostname.endsWith(".") ||
     hostname === "localhost" ||
     hostname.endsWith(".localhost") ||
     hostname.endsWith(".local") ||
-    hostname.endsWith(".internal")
+    hostname.endsWith(".internal") ||
+    hostname.endsWith(".home.arpa") ||
+    hostname.endsWith(".cluster.local")
   ) {
     return null;
   }
@@ -143,6 +149,7 @@ export function parseCimdMetadata(
     ),
   ];
 
+  let grantTypes = ["authorization_code", "refresh_token"];
   if (input.grant_types !== undefined) {
     if (
       !Array.isArray(input.grant_types) ||
@@ -157,6 +164,7 @@ export function parseCimdMetadata(
         "CIMD grant_types are not supported",
       );
     }
+    grantTypes = [...new Set(input.grant_types as string[])];
   }
 
   if (input.response_types !== undefined) {
@@ -177,7 +185,7 @@ export function parseCimdMetadata(
     if (
       typeof input.client_name !== "string" ||
       input.client_name.length > 120 ||
-      CONTROL_CHARS.test(input.client_name)
+      UNSAFE_CONTROL_CHARS.test(input.client_name)
     ) {
       throw new DynamicClientError(
         "invalid_client_metadata",
@@ -190,5 +198,5 @@ export function parseCimdMetadata(
     }
   }
 
-  return { clientId, clientName, redirectUris };
+  return { clientId, clientName, redirectUris, grantTypes };
 }
