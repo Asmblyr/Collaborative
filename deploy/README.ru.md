@@ -210,7 +210,7 @@ PostgreSQL и валидирует Helm-чарт. После успешных п
 - OCI-чарт `oci://ghcr.io/asmblyr/charts/quorum`.
 
 Образы получают теги `sha-<commit>`, `edge` для main и версию для Git-тега `v*`.
-Чарт main получает `0.3.1-edge.<run-number>`; релизный чарт — версию Git-тега.
+Чарт main получает `0.4.0-edge.<run-number>`; релизный чарт — версию Git-тега.
 Версии и digest опубликованных артефактов указаны в
 [GitHub Releases](https://github.com/Asmblyr/quorum/releases).
 Для неопубликованных изменений собирайте образы локально и ставьте чарт из

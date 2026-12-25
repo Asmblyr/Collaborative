@@ -2,7 +2,7 @@
 
 # SDK packages
 
-Four MIT packages are available on npm at version `0.3.1`:
+Four MIT packages are available on npm at version `0.4.0`:
 
 | Package                     | Purpose                                                                    | Included files          |
 | --------------------------- | -------------------------------------------------------------------------- | ----------------------- |
