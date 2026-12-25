@@ -15,6 +15,9 @@ export interface OAuthApplication {
   allowRefreshTokens: boolean;
   refreshTokenTtl: number;
   requirePkce: boolean;
+  resourceUri: string;
+  allowDynamicClients: boolean;
+  dynamicRedirectSchemes: string[];
 }
 
 export interface OAuthUser {

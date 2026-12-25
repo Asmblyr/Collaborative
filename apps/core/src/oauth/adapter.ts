@@ -2,6 +2,7 @@ import type { Knex } from "knex";
 import { errors, type AdapterPayload } from "oidc-provider";
 import { digest, type OAuthCipher } from "./crypto.js";
 import type { OAuthApplications } from "./applications.js";
+import type { OAuthDynamicClients } from "./dynamic-clients.js";
 import {
   boundGrantHash,
   findGrantBinding,
@@ -21,6 +22,7 @@ export function oauthAdapter(
   db: Knex,
   cipher: OAuthCipher,
   apps: OAuthApplications,
+  dynamicClients: OAuthDynamicClients,
 ) {
   return class DatabaseAdapter {
     constructor(private readonly model: string) {}
@@ -86,7 +88,9 @@ export function oauthAdapter(
     }
 
     async find(id: string): Promise<AdapterPayload | undefined> {
-      if (this.model === "Client") return apps.client(id);
+      if (this.model === "Client") {
+        return (await apps.client(id)) ?? (await dynamicClients.client(id));
+      }
       return this.decode(
         await this.query()
           .where({ id_hash: digest(id) })

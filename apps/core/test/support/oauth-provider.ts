@@ -4,9 +4,14 @@ import { exportJWK, generateKeyPair } from "jose";
 import knex from "knex";
 import { createApp } from "../../src/app.js";
 import { issueUserTokens } from "../../src/auth/tokens.js";
+import type { CimdFetchOptions } from "../../src/oauth/cimd-fetch.js";
 
 export async function oauthFixture(
-  options: { issuer?: string; redirectUri?: string } = {},
+  options: {
+    issuer?: string;
+    redirectUri?: string;
+    cimd?: CimdFetchOptions;
+  } = {},
 ) {
   const db = knex({ client: "pg", connection: process.env.DATABASE_URL });
   const { privateKey } = await generateKeyPair("RS256", { extractable: true });
@@ -24,6 +29,7 @@ export async function oauthFixture(
         },
       ],
     },
+    ...(options.cimd ? { cimd: options.cimd } : {}),
   };
   let app = createApp({
     databaseUrl: process.env.DATABASE_URL,
@@ -181,6 +187,7 @@ export async function oauthFixture(
   async function close() {
     await app.close();
     await db("public.asmblyr_oauth_state").delete();
+    await db("public.asmblyr_oauth_dynamic_clients").delete();
     await db("public.asmblyr_oauth_apps").delete();
     await db("public.asmblyr_security_events")
       .whereIn("actor_id", users)

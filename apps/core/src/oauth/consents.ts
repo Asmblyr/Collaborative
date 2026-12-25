@@ -83,7 +83,10 @@ export class OAuthConsents {
     request: ConsentRequest,
     reuse: boolean,
     expectedServiceScopes?: string[],
+    options: { clientId?: string; isDynamicClient?: boolean } = {},
   ) {
+    const effectiveReuse = options.isDynamicClient ? false : reuse;
+    const boundClientId = options.clientId ?? appId;
     return this.db.transaction(async (trx) => {
       // Same lock order as application edits and personal revocation.
       const app = await trx("public.asmblyr_oauth_apps")
@@ -92,15 +95,17 @@ export class OAuthConsents {
         .first<{
           id: string;
           audience: string;
+          resource_uri: string | null;
           policy_managed: boolean;
           allow_refresh_tokens: boolean;
           refresh_token_ttl: number;
-        }>("id", "audience", "policy_managed", "allow_refresh_tokens", "refresh_token_ttl");
+        }>("id", "audience", "resource_uri", "policy_managed", "allow_refresh_tokens", "refresh_token_ttl");
       if (!app || !(await this.apps?.allowed(appId, userId, trx))) {
         throw Object.assign(new Error("Application access denied"), {
           statusCode: 403,
         });
       }
+      const effectiveAudience = app.audience || app.resource_uri || "";
       const allowedPolicyScopes = [
         "openid",
         "profile",
@@ -120,7 +125,7 @@ export class OAuthConsents {
       const serviceScopes = await this.apps!.serviceScopes(appId, userId, trx);
       if (
         app.policy_managed &&
-        !reuse &&
+        !effectiveReuse &&
         (expectedServiceScopes === undefined ||
           JSON.stringify([...new Set(expectedServiceScopes)].sort()) !==
             JSON.stringify(serviceScopes))
@@ -135,7 +140,10 @@ export class OAuthConsents {
       let row = await trx<ConsentRow>("public.asmblyr_oauth_consents")
         .where({ app_id: appId, user_id: userId })
         .first();
-      if (reuse && !covers(row, app.audience, request, serviceScopes)) {
+      if (
+        effectiveReuse &&
+        !covers(row, effectiveAudience, request, serviceScopes)
+      ) {
         throw Object.assign(
           new Error("Согласие изменилось. Подтвердите доступ заново."),
           {
@@ -143,9 +151,9 @@ export class OAuthConsents {
           },
         );
       }
-      if (!reuse) {
+      if (!effectiveReuse) {
         const previousScopes =
-          row && row.audience === app.audience ? row.scopes : [];
+          row && row.audience === effectiveAudience ? row.scopes : [];
         const scopes = [
           ...new Set([...previousScopes, ...request.scopes]),
         ].sort();
@@ -153,7 +161,7 @@ export class OAuthConsents {
           id: row?.id ?? randomUUID(),
           app_id: appId,
           user_id: userId,
-          audience: app.audience,
+          audience: effectiveAudience,
           scopes: trx.raw("?::jsonb", [JSON.stringify(scopes)]),
           approved_at: trx.fn.now(),
           service_scopes: trx.raw("?::jsonb", [JSON.stringify(serviceScopes)]),
@@ -165,6 +173,7 @@ export class OAuthConsents {
           .returning("*");
         await securityEvent(trx, userId, "oauth.consent_granted", appId, {
           scopes: request.scopes,
+          ...(options.isDynamicClient ? { clientId: boundClientId } : {}),
         });
       }
       const grantId = randomBytes(32).toString("base64url");
@@ -174,10 +183,11 @@ export class OAuthConsents {
       await trx("public.asmblyr_oauth_grants").insert({
         grant_hash: digest(grantId),
         consent_id: row!.id,
+        client_id: boundClientId,
         expires_at: new Date(Date.now() + grantTtlSeconds * 1000),
         service_scopes: JSON.stringify(serviceScopes),
       });
-      return { grantId, audience: app.audience, grantTtlSeconds };
+      return { grantId, audience: effectiveAudience, grantTtlSeconds };
     });
   }
 
@@ -220,12 +230,14 @@ export class OAuthConsents {
       await trx("public.asmblyr_oauth_consents")
         .where({ id: consent.id })
         .delete();
-      await trx("public.asmblyr_oauth_state")
-        .whereIn("grant_hash", grants)
-        .orWhere((query) =>
-          query.where({ model: "Grant" }).whereIn("id_hash", grants),
-        )
-        .delete();
+      if (grants.length) {
+        await trx("public.asmblyr_oauth_state")
+          .whereIn("grant_hash", grants)
+          .orWhere((query) =>
+            query.where({ model: "Grant" }).whereIn("id_hash", grants),
+          )
+          .delete();
+      }
       await securityEvent(trx, userId, "oauth.consent_revoked", appId);
     });
   }

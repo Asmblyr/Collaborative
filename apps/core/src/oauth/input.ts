@@ -1,5 +1,9 @@
 import { AuthInputError } from "../auth/validation.js";
 import { parseApplicationAccess, type ApplicationAccess } from "./access.js";
+import {
+  parseDynamicRedirectSchemes,
+  parseResourceUri,
+} from "./resource-uri.js";
 
 export const DEFAULT_REFRESH_TOKEN_TTL = 43200;
 export const MIN_REFRESH_TOKEN_TTL = 600;
@@ -19,6 +23,9 @@ export interface ApplicationInput extends ApplicationAccess {
   allowRefreshTokens?: boolean;
   refreshTokenTtl?: number;
   requirePkce?: boolean;
+  resourceUri?: string;
+  allowDynamicClients?: boolean;
+  dynamicRedirectSchemes?: string[];
 }
 
 export interface ParseApplicationOptions {
@@ -70,18 +77,61 @@ export function parseApplication(
     "allowRefreshTokens",
     "refreshTokenTtl",
     "requirePkce",
+    "resourceUri",
+    "allowDynamicClients",
+    "dynamicRedirectSchemes",
   ];
-  if (Object.keys(input).some((key) => !allowed.includes(key)))
+  if (Object.keys(input).some((key) => !allowed.includes(key))) {
     throw new AuthInputError("Unknown application setting");
+  }
   const name = text(input.name, "name", 120);
   const description = text(input.description, "description", 1000, true);
-  if (typeof input.enabled !== "boolean")
+  if (typeof input.enabled !== "boolean") {
     throw new AuthInputError("Invalid enabled value");
-  if (input.clientType !== "public" && input.clientType !== "confidential")
+  }
+  if (input.clientType !== "public" && input.clientType !== "confidential") {
     throw new AuthInputError("Invalid client type");
+  }
+
+  const resourceUri =
+    input.resourceUri !== undefined
+      ? parseResourceUri(input.resourceUri)
+      : undefined;
+  if (
+    input.allowDynamicClients !== undefined &&
+    typeof input.allowDynamicClients !== "boolean"
+  ) {
+    throw new AuthInputError("Invalid dynamic clients setting");
+  }
+  const allowDynamicClients = input.allowDynamicClients as boolean | undefined;
+  const dynamicRedirectSchemes =
+    input.dynamicRedirectSchemes !== undefined
+      ? parseDynamicRedirectSchemes(input.dynamicRedirectSchemes)
+      : undefined;
+
+  const isUpdate = options.allowDeferredPolicyAudience === true;
+  if (allowDynamicClients === true) {
+    if (resourceUri === "" || (!isUpdate && resourceUri === undefined)) {
+      throw new AuthInputError("Dynamic clients require a resource URI");
+    }
+  }
+  if (
+    dynamicRedirectSchemes?.length &&
+    (allowDynamicClients === false ||
+      (!isUpdate && allowDynamicClients !== true))
+  ) {
+    throw new AuthInputError(
+      "Dynamic redirect schemes require dynamic clients to be enabled",
+    );
+  }
+
   const redirectUris = strings(input.redirectUris, "redirect URI", 10);
-  if (!redirectUris.length)
+  const mayOmitRedirectUris =
+    allowDynamicClients === true ||
+    (isUpdate && allowDynamicClients === undefined);
+  if (!redirectUris.length && !mayOmitRedirectUris) {
     throw new AuthInputError("At least one redirect URI is required");
+  }
   for (const uri of redirectUris) {
     let url: URL;
     try {
@@ -104,6 +154,12 @@ export function parseApplication(
       );
     }
   }
+
+  const clientType: "public" | "confidential" =
+    !isUpdate && allowDynamicClients === true && !redirectUris.length
+      ? "public"
+      : input.clientType;
+
   const userIds = strings(input.userIds, "user ID", 1000);
   if (
     userIds.some(
@@ -115,7 +171,8 @@ export function parseApplication(
   ) {
     throw new AuthInputError("Invalid user ID");
   }
-  const audience = text(input.audience, "audience", 200, true);
+  const rawAudience = text(input.audience, "audience", 2048, true);
+  const audience = rawAudience || (resourceUri ?? "");
   const scopes = strings(input.scopes, "scope", 30);
   if (
     scopes.some(
@@ -125,19 +182,24 @@ export function parseApplication(
           scope,
         ),
     )
-  )
+  ) {
     throw new AuthInputError("Invalid service scope");
+  }
   if (
     input.policyManaged !== undefined &&
     typeof input.policyManaged !== "boolean"
   ) {
     throw new AuthInputError("Invalid policy management setting");
   }
-  const deferAudienceCheck =
-    options.allowDeferredPolicyAudience === true &&
-    input.policyManaged === undefined;
-  if (scopes.length && !audience && !input.policyManaged && !deferAudienceCheck)
+  const deferAudienceCheck = isUpdate && input.policyManaged === undefined;
+  if (
+    scopes.length &&
+    !audience &&
+    !input.policyManaged &&
+    !deferAudienceCheck
+  ) {
     throw new AuthInputError("Service scopes require an audience");
+  }
   if (
     input.allowRefreshTokens !== undefined &&
     typeof input.allowRefreshTokens !== "boolean"
@@ -159,7 +221,7 @@ export function parseApplication(
   ) {
     throw new AuthInputError("Invalid PKCE setting");
   }
-  if (input.clientType === "public" && input.requirePkce === false) {
+  if (clientType === "public" && input.requirePkce === false) {
     throw new AuthInputError("Public applications require PKCE");
   }
   let scopeLabels: Record<string, string> | undefined;
@@ -186,7 +248,7 @@ export function parseApplication(
     name,
     description,
     enabled: input.enabled,
-    clientType: input.clientType,
+    clientType,
     redirectUris,
     userIds: access.accessMode === "all" ? [] : userIds,
     audience,
@@ -196,5 +258,8 @@ export function parseApplication(
     allowRefreshTokens: input.allowRefreshTokens as boolean | undefined,
     refreshTokenTtl: input.refreshTokenTtl as number | undefined,
     requirePkce: input.requirePkce as boolean | undefined,
+    resourceUri,
+    allowDynamicClients,
+    dynamicRedirectSchemes,
   };
 }

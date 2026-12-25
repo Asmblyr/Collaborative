@@ -1,12 +1,14 @@
 # Матрица HTTP-маршрутов
 
-Сгенерировано из Core и проверенного каталога доступа. 285 деклараций.
+Сгенерировано из Core и проверенного каталога доступа. 291 деклараций.
 
 Это описание границ; их исполнение проверяют интеграционные тесты. Динамические маршруты плагинов и внутренние endpoints oidc-provider не перечисляются отдельно.
 
 | Метод и путь | Доступ | Источник в репозитории |
 | --- | --- | --- |
 | `GET /.well-known/oauth-authorization-server` | Public MCP/OAuth discovery metadata; no credentials or user data. | `apps/core/src/mcp/routes.ts` |
+| `GET /.well-known/oauth-authorization-server/oauth` | Public RFC 8414 OAuth authorization server metadata for /oauth; no credentials or user data. | `apps/core/src/oauth/routes.ts` |
+| `OPTIONS /.well-known/oauth-authorization-server/oauth` | Public CORS preflight without credentials; no data access. | `apps/core/src/oauth/routes.ts` |
 | `GET /.well-known/oauth-protected-resource/api/mcp` | Public MCP/OAuth discovery metadata; no credentials or user data. | `apps/core/src/mcp/routes.ts` |
 | `POST /assistant/attachments` | Активный человек с доступом к ассистенту; загрузка личного черновика вложения (S3 до 10 МБ или inline текст/CSV до 200 КБ) | `apps/core/src/assistant/attachments/routes.ts` |
 | `DELETE /assistant/attachments/:id` | Активный человек с доступом к ассистенту; удаление собственного неприкреплённого черновика вложения | `apps/core/src/assistant/attachments/routes.ts` |
@@ -153,8 +155,12 @@
 | `GET /oauth-apps/status` | Человек: oauth/read ИЛИ update; superuser bypass | `apps/core/src/oauth/routes.ts` |
 | `GET /oauth-interactions/:uid` | Человек; UID, собственная сессия, правила приложения и согласие | `apps/core/src/oauth/interactions.ts` |
 | `POST /oauth-interactions/:uid` | Человек; UID, собственная сессия, правила приложения и согласие | `apps/core/src/oauth/interactions.ts` |
+| `GET /oauth/.well-known/oauth-authorization-server` | Public RFC 8414 OAuth authorization server metadata for /oauth; no credentials or user data. | `apps/core/src/oauth/routes.ts` |
+| `OPTIONS /oauth/.well-known/oauth-authorization-server` | Public CORS preflight without credentials; no data access. | `apps/core/src/oauth/routes.ts` |
 | `ALL /oauth/*` | Протокольные endpoints oidc-provider: discovery/JWKS публичны, остальные используют проверки OAuth/OIDC | `apps/core/src/oauth/routes.ts` |
 | `POST /oauth/complete/:uid` | Текущий пользователь, подписанные cookies взаимодействия OAuth и совпадающий Origin; идентификатор пользователя должен совпадать с сессией | `apps/core/src/oauth/interactions.ts` |
+| `OPTIONS /oauth/register` | Public CORS preflight without credentials; no data access. | `apps/core/src/oauth/routes.ts` |
+| `POST /oauth/register` | Public rate-limited RFC 7591 dynamic client registration for public PKCE clients (loopback HTTP or allowlisted custom URI schemes only); grants no access without an opted-in protected resource and explicit user consent. | `apps/core/src/oauth/routes.ts` |
 | `GET /permissions` | Человек: policies/read ИЛИ update; superuser bypass | `apps/core/src/permissions/routes.ts` |
 | `POST /permissions` | Только человек-superuser: изменение состава политик и permissions | `apps/core/src/permissions/routes.ts` |
 | `DELETE /permissions/:id` | Только человек-superuser: изменение состава политик и permissions | `apps/core/src/permissions/routes.ts` |

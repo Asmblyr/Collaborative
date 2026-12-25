@@ -19,6 +19,10 @@
 публичном домене админки: `/.well-known/oauth-protected-resource/api/mcp` и
 `/.well-known/oauth-authorization-server`.
 
+Для защиты **внешних** MCP-серверов через OAuth 2.1 сервер авторизации Quorum
+(`/oauth` с RFC 8707, защищённым DCR и SSRF-безопасным CIMD) см.
+[Внешние MCP-серверы и защищённые ресурсы OAuth 2.1](./integrations.md#внешние-mcp-серверы-и-защищённые-ресурсы).
+
 ## Общее ядро и права
 
 Ассистент сайта и HTTP используют одну фабрику MCP-сервера, определения

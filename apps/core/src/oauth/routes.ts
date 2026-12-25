@@ -1,5 +1,5 @@
 import middie from "@fastify/middie";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import type { Knex } from "knex";
 import {
   requireSettingsSection,
@@ -13,6 +13,58 @@ import { parseApplication } from "./input.js";
 import { registerOAuthInteractions } from "./interactions.js";
 import { OAuthConsents } from "./consents.js";
 import { registerOAuthConsentRoutes } from "./consent-routes.js";
+import { DynamicClientError } from "./resource-uri.js";
+
+const PUBLIC_OAUTH_CORS_PATHS = new Set([
+  "/.well-known/openid-configuration",
+  "/jwks",
+  "/token",
+  "/token/revocation",
+]);
+
+function oauthAuthorizationServerMetadata(issuer: string) {
+  return {
+    issuer,
+    authorization_endpoint: `${issuer}/auth`,
+    token_endpoint: `${issuer}/token`,
+    jwks_uri: `${issuer}/jwks`,
+    userinfo_endpoint: `${issuer}/me`,
+    revocation_endpoint: `${issuer}/token/revocation`,
+    registration_endpoint: `${issuer}/register`,
+    client_id_metadata_document_supported: true,
+    response_types_supported: ["code"],
+    response_modes_supported: ["form_post", "fragment", "query"],
+    grant_types_supported: ["authorization_code", "refresh_token"],
+    token_endpoint_auth_methods_supported: [
+      "none",
+      "client_secret_basic",
+      "client_secret_post",
+    ],
+    code_challenge_methods_supported: ["S256"],
+    scopes_supported: [
+      "openid",
+      "profile",
+      "email",
+      "groups",
+      "offline_access",
+    ],
+    authorization_response_iss_parameter_supported: true,
+  };
+}
+
+function sendPublicCorsPreflight(
+  reply: FastifyReply,
+  methods: string,
+  headers = "Authorization, Content-Type",
+) {
+  return reply
+    .header("Access-Control-Allow-Origin", "*")
+    .header("Access-Control-Allow-Methods", methods)
+    .header("Access-Control-Allow-Headers", headers)
+    .header("Cache-Control", "no-store")
+    .code(204)
+    .send();
+}
 
 export function registerOAuthRoutes(
   app: FastifyInstance,
@@ -37,7 +89,10 @@ export function registerOAuthRoutes(
     registerOAuthConsentRoutes(app, db, new OAuthConsents(db));
     return;
   }
-  const { applications, provider } = createOAuthProvider(db, config);
+  const { applications, dynamicClients, provider } = createOAuthProvider(
+    db,
+    config,
+  );
   const consents = new OAuthConsents(db, applications);
   provider.on("server_error", (_context, error: Error) => {
     app.log.error({ errorName: error.name }, "OAuth provider failure");
@@ -102,7 +157,83 @@ export function registerOAuthRoutes(
       });
     },
   );
-  registerOAuthInteractions(app, db, provider, applications, consents);
+
+  // RFC 8414 Authorization Server Metadata (path-inserted and path-appended) for issuer <origin>/oauth.
+  const discoveryMetadata = oauthAuthorizationServerMetadata(config.issuer);
+  app.get(
+    "/.well-known/oauth-authorization-server/oauth",
+    async (_request, reply) =>
+      reply.header("Access-Control-Allow-Origin", "*").send(discoveryMetadata),
+  );
+  app.options(
+    "/.well-known/oauth-authorization-server/oauth",
+    async (_request, reply) => sendPublicCorsPreflight(reply, "GET, OPTIONS"),
+  );
+  app.get(
+    "/oauth/.well-known/oauth-authorization-server",
+    async (_request, reply) =>
+      reply.header("Access-Control-Allow-Origin", "*").send(discoveryMetadata),
+  );
+  app.options(
+    "/oauth/.well-known/oauth-authorization-server",
+    async (_request, reply) => sendPublicCorsPreflight(reply, "GET, OPTIONS"),
+  );
+
+  // Hardened RFC 7591 Dynamic Client Registration (public PKCE clients only).
+  app.register(async (dcr) => {
+    dcr.addHook("onRequest", async (_request, reply) => {
+      reply.header("Access-Control-Allow-Origin", "*");
+      reply.header("Cache-Control", "no-store");
+    });
+    dcr.setErrorHandler((error, _request, reply) => {
+      if (error instanceof DynamicClientError) {
+        return reply.code(error.statusCode).send({
+          error: error.error,
+          error_description: error.errorDescription,
+        });
+      }
+      const statusCode =
+        typeof (error as { statusCode?: unknown }).statusCode === "number"
+          ? (error as { statusCode: number }).statusCode
+          : 500;
+      if (statusCode === 413) {
+        return reply.code(413).send({
+          error: "invalid_client_metadata",
+          error_description: "Registration payload exceeds size limit",
+        });
+      }
+      if (statusCode >= 400 && statusCode < 500) {
+        return reply.code(statusCode).send({
+          error: "invalid_client_metadata",
+          error_description:
+            error instanceof Error
+              ? error.message
+              : "Invalid registration request",
+        });
+      }
+      throw error;
+    });
+    dcr.post(
+      "/oauth/register",
+      { preHandler: credentialRateLimit(15), bodyLimit: 16384 },
+      async (request, reply) => {
+        const registered = await dynamicClients.register(request.body);
+        return reply.code(201).send(registered);
+      },
+    );
+    dcr.options("/oauth/register", async (_request, reply) =>
+      sendPublicCorsPreflight(reply, "POST, OPTIONS", "Content-Type"),
+    );
+  });
+
+  registerOAuthInteractions(
+    app,
+    db,
+    provider,
+    applications,
+    dynamicClients,
+    consents,
+  );
   registerOAuthConsentRoutes(app, db, consents);
   app.register(async (scope) => {
     scope.addHook("onRequest", credentialRateLimit(180));
@@ -112,6 +243,24 @@ export function registerOAuthRoutes(
       reply.code(404).send(),
     );
     scope.use("/oauth", (request, response, next) => {
+      const subPath = (request.url ?? "/").split("?")[0];
+      if (PUBLIC_OAUTH_CORS_PATHS.has(subPath)) {
+        response.setHeader("Access-Control-Allow-Origin", "*");
+        if (request.method === "OPTIONS") {
+          response.setHeader(
+            "Access-Control-Allow-Methods",
+            "GET, POST, OPTIONS",
+          );
+          response.setHeader(
+            "Access-Control-Allow-Headers",
+            "Authorization, Content-Type",
+          );
+          response.setHeader("Cache-Control", "no-store");
+          response.statusCode = 204;
+          response.end();
+          return;
+        }
+      }
       // The advertised issuer is configured, never derived from caller-supplied forwarded headers.
       const issuer = new URL(config.issuer);
       request.headers.host = issuer.host;
@@ -138,6 +287,9 @@ export function registerOAuthRoutes(
         .where("expires_at", "<", db.fn.now())
         .delete();
       await db("public.asmblyr_oauth_grants")
+        .where("expires_at", "<", db.fn.now())
+        .delete();
+      await db("public.asmblyr_oauth_dynamic_clients")
         .where("expires_at", "<", db.fn.now())
         .delete();
     } catch {

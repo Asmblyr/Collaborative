@@ -110,6 +110,133 @@
         ]
       }
     },
+    "/.well-known/oauth-authorization-server/oauth": {
+      "get": {
+        "tags": [
+          ".well-known"
+        ],
+        "operationId": "get__well_known_oauth_authorization_server_oauth",
+        "summary": "GET /.well-known/oauth-authorization-server/oauth",
+        "description": "RFC 8414 OAuth 2.1 Authorization Server Metadata for the /oauth issuer, advertising /oauth/register (DCR), client_id_metadata_document_supported (CIMD), JWKS, and PKCE S256.",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Authorization server metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "issuer",
+                    "authorization_endpoint",
+                    "token_endpoint",
+                    "jwks_uri",
+                    "registration_endpoint",
+                    "client_id_metadata_document_supported",
+                    "response_types_supported",
+                    "grant_types_supported",
+                    "code_challenge_methods_supported"
+                  ],
+                  "properties": {
+                    "issuer": {
+                      "type": "string"
+                    },
+                    "authorization_endpoint": {
+                      "type": "string"
+                    },
+                    "token_endpoint": {
+                      "type": "string"
+                    },
+                    "jwks_uri": {
+                      "type": "string"
+                    },
+                    "userinfo_endpoint": {
+                      "type": "string"
+                    },
+                    "revocation_endpoint": {
+                      "type": "string"
+                    },
+                    "registration_endpoint": {
+                      "type": "string"
+                    },
+                    "client_id_metadata_document_supported": {
+                      "type": "boolean"
+                    },
+                    "response_types_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "response_modes_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "grant_types_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "token_endpoint_auth_methods_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "code_challenge_methods_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "scopes_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "authorization_response_iss_parameter_supported": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/oauth/routes.ts",
+        "servers": [
+          {
+            "url": "http://localhost:3000"
+          },
+          {
+            "url": "http://localhost:3001"
+          }
+        ]
+      },
+      "options": {
+        "tags": [
+          ".well-known"
+        ],
+        "operationId": "options__well_known_oauth_authorization_server_oauth",
+        "summary": "OPTIONS /.well-known/oauth-authorization-server/oauth",
+        "description": "Public CORS preflight without credentials; no data access.. Source: apps/core/src/oauth/routes.ts",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Public CORS preflight without credentials for OAuth discovery and dynamic client registration."
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/oauth/routes.ts"
+      }
+    },
     "/.well-known/oauth-protected-resource/api/mcp": {
       "get": {
         "tags": [
@@ -9554,7 +9681,7 @@
         ],
         "operationId": "get__oauth_apps",
         "summary": "GET /oauth-apps",
-        "description": "OAuth application configuration. policyManaged and allowRefreshTokens default to false, refreshTokenTtl defaults to 43200s (600–2592000), and requirePkce defaults to true (always true for public clients). Omission on update preserves these fields and scopeLabels. Non-policy catalog scopes require an audience; policy-managed apps may omit audience for standard OIDC clients. In policy mode personal permissions are emitted in the ID token and /userinfo as groups, and in JWT access tokens as resource_access[audience].roles when audience is set. Changing audience, policy-management mode, or enabling refresh tokens resets consent. Existing client type cannot change.",
+        "description": "OAuth application configuration. policyManaged, allowRefreshTokens, and allowDynamicClients default to false; refreshTokenTtl defaults to 43200s (600–2592000); requirePkce defaults to true (always true for public clients); resourceUri defaults to empty; dynamicRedirectSchemes defaults to []. Omission on update preserves these fields and scopeLabels. Setting allowDynamicClients=true requires a unique HTTPS resourceUri and allows empty redirectUris (public PKCE clients). When resourceUri is set and audience is empty, audience defaults to resourceUri. Non-policy catalog scopes require an audience; policy-managed apps may omit audience for standard OIDC clients. In policy mode personal permissions are emitted in the ID token and /userinfo as groups, and in JWT access tokens as both groups and resource_access[audience].roles when audience is set. Changing audience, resourceUri, dynamic client settings, policy-management mode, or enabling refresh tokens resets consent and revokes active grants. Existing client type cannot change.",
         "security": [
           {
             "bearerAuth": []
@@ -9613,7 +9740,7 @@
                             "items": {
                               "type": "string"
                             },
-                            "minItems": 1,
+                            "minItems": 0,
                             "maxItems": 10
                           },
                           "userIds": {
@@ -9638,7 +9765,7 @@
                           },
                           "audience": {
                             "type": "string",
-                            "maxLength": 200
+                            "maxLength": 2048
                           },
                           "scopes": {
                             "type": "array",
@@ -9672,6 +9799,23 @@
                           "requirePkce": {
                             "type": "boolean",
                             "description": "Require PKCE on authorization requests. Always true for public clients; confidential clients may disable it when required by legacy servers. Omission preserves the existing value; defaults to true on creation."
+                          },
+                          "resourceUri": {
+                            "type": "string",
+                            "maxLength": 2048,
+                            "description": "Canonical RFC 8707 protected resource URL (HTTPS, or HTTP on localhost). When set and audience is empty, audience defaults to resourceUri. Must be unique across applications."
+                          },
+                          "allowDynamicClients": {
+                            "type": "boolean",
+                            "description": "Opt this protected resource into DCR (/oauth/register) and SSRF-safe CIMD public PKCE clients. Requires resourceUri; allows empty redirectUris. Omission preserves the existing value; defaults to false on creation."
+                          },
+                          "dynamicRedirectSchemes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "maxItems": 10,
+                            "description": "Optional per-resource allowlist of custom desktop IDE URI schemes (for example, cursor or vscode) for dynamic/CIMD clients. Loopback HTTP callbacks are always allowed; external HTTPS callbacks are always rejected."
                           },
                           "id": {
                             "type": "string",
@@ -9711,7 +9855,7 @@
         ],
         "operationId": "post__oauth_apps",
         "summary": "POST /oauth-apps",
-        "description": "OAuth application configuration. policyManaged and allowRefreshTokens default to false, refreshTokenTtl defaults to 43200s (600–2592000), and requirePkce defaults to true (always true for public clients). Omission on update preserves these fields and scopeLabels. Non-policy catalog scopes require an audience; policy-managed apps may omit audience for standard OIDC clients. In policy mode personal permissions are emitted in the ID token and /userinfo as groups, and in JWT access tokens as resource_access[audience].roles when audience is set. Changing audience, policy-management mode, or enabling refresh tokens resets consent. Existing client type cannot change.",
+        "description": "OAuth application configuration. policyManaged, allowRefreshTokens, and allowDynamicClients default to false; refreshTokenTtl defaults to 43200s (600–2592000); requirePkce defaults to true (always true for public clients); resourceUri defaults to empty; dynamicRedirectSchemes defaults to []. Omission on update preserves these fields and scopeLabels. Setting allowDynamicClients=true requires a unique HTTPS resourceUri and allows empty redirectUris (public PKCE clients). When resourceUri is set and audience is empty, audience defaults to resourceUri. Non-policy catalog scopes require an audience; policy-managed apps may omit audience for standard OIDC clients. In policy mode personal permissions are emitted in the ID token and /userinfo as groups, and in JWT access tokens as both groups and resource_access[audience].roles when audience is set. Changing audience, resourceUri, dynamic client settings, policy-management mode, or enabling refresh tokens resets consent and revokes active grants. Existing client type cannot change.",
         "security": [
           {
             "bearerAuth": []
@@ -9774,7 +9918,7 @@
                               "items": {
                                 "type": "string"
                               },
-                              "minItems": 1,
+                              "minItems": 0,
                               "maxItems": 10
                             },
                             "userIds": {
@@ -9799,7 +9943,7 @@
                             },
                             "audience": {
                               "type": "string",
-                              "maxLength": 200
+                              "maxLength": 2048
                             },
                             "scopes": {
                               "type": "array",
@@ -9833,6 +9977,23 @@
                             "requirePkce": {
                               "type": "boolean",
                               "description": "Require PKCE on authorization requests. Always true for public clients; confidential clients may disable it when required by legacy servers. Omission preserves the existing value; defaults to true on creation."
+                            },
+                            "resourceUri": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "description": "Canonical RFC 8707 protected resource URL (HTTPS, or HTTP on localhost). When set and audience is empty, audience defaults to resourceUri. Must be unique across applications."
+                            },
+                            "allowDynamicClients": {
+                              "type": "boolean",
+                              "description": "Opt this protected resource into DCR (/oauth/register) and SSRF-safe CIMD public PKCE clients. Requires resourceUri; allows empty redirectUris. Omission preserves the existing value; defaults to false on creation."
+                            },
+                            "dynamicRedirectSchemes": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 10,
+                              "description": "Optional per-resource allowlist of custom desktop IDE URI schemes (for example, cursor or vscode) for dynamic/CIMD clients. Loopback HTTP callbacks are always allowed; external HTTPS callbacks are always rejected."
                             },
                             "id": {
                               "type": "string",
@@ -9910,7 +10071,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "minItems": 1,
+                    "minItems": 0,
                     "maxItems": 10
                   },
                   "userIds": {
@@ -9935,7 +10096,7 @@
                   },
                   "audience": {
                     "type": "string",
-                    "maxLength": 200
+                    "maxLength": 2048
                   },
                   "scopes": {
                     "type": "array",
@@ -9969,6 +10130,23 @@
                   "requirePkce": {
                     "type": "boolean",
                     "description": "Require PKCE on authorization requests. Always true for public clients; confidential clients may disable it when required by legacy servers. Omission preserves the existing value; defaults to true on creation."
+                  },
+                  "resourceUri": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "description": "Canonical RFC 8707 protected resource URL (HTTPS, or HTTP on localhost). When set and audience is empty, audience defaults to resourceUri. Must be unique across applications."
+                  },
+                  "allowDynamicClients": {
+                    "type": "boolean",
+                    "description": "Opt this protected resource into DCR (/oauth/register) and SSRF-safe CIMD public PKCE clients. Requires resourceUri; allows empty redirectUris. Omission preserves the existing value; defaults to false on creation."
+                  },
+                  "dynamicRedirectSchemes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 10,
+                    "description": "Optional per-resource allowlist of custom desktop IDE URI schemes (for example, cursor or vscode) for dynamic/CIMD clients. Loopback HTTP callbacks are always allowed; external HTTPS callbacks are always rejected."
                   }
                 }
               }
@@ -9984,7 +10162,7 @@
         ],
         "operationId": "put__oauth_apps_id",
         "summary": "PUT /oauth-apps/:id",
-        "description": "OAuth application configuration. policyManaged and allowRefreshTokens default to false, refreshTokenTtl defaults to 43200s (600–2592000), and requirePkce defaults to true (always true for public clients). Omission on update preserves these fields and scopeLabels. Non-policy catalog scopes require an audience; policy-managed apps may omit audience for standard OIDC clients. In policy mode personal permissions are emitted in the ID token and /userinfo as groups, and in JWT access tokens as resource_access[audience].roles when audience is set. Changing audience, policy-management mode, or enabling refresh tokens resets consent. Existing client type cannot change.",
+        "description": "OAuth application configuration. policyManaged, allowRefreshTokens, and allowDynamicClients default to false; refreshTokenTtl defaults to 43200s (600–2592000); requirePkce defaults to true (always true for public clients); resourceUri defaults to empty; dynamicRedirectSchemes defaults to []. Omission on update preserves these fields and scopeLabels. Setting allowDynamicClients=true requires a unique HTTPS resourceUri and allows empty redirectUris (public PKCE clients). When resourceUri is set and audience is empty, audience defaults to resourceUri. Non-policy catalog scopes require an audience; policy-managed apps may omit audience for standard OIDC clients. In policy mode personal permissions are emitted in the ID token and /userinfo as groups, and in JWT access tokens as both groups and resource_access[audience].roles when audience is set. Changing audience, resourceUri, dynamic client settings, policy-management mode, or enabling refresh tokens resets consent and revokes active grants. Existing client type cannot change.",
         "security": [
           {
             "bearerAuth": []
@@ -10056,7 +10234,7 @@
                               "items": {
                                 "type": "string"
                               },
-                              "minItems": 1,
+                              "minItems": 0,
                               "maxItems": 10
                             },
                             "userIds": {
@@ -10081,7 +10259,7 @@
                             },
                             "audience": {
                               "type": "string",
-                              "maxLength": 200
+                              "maxLength": 2048
                             },
                             "scopes": {
                               "type": "array",
@@ -10115,6 +10293,23 @@
                             "requirePkce": {
                               "type": "boolean",
                               "description": "Require PKCE on authorization requests. Always true for public clients; confidential clients may disable it when required by legacy servers. Omission preserves the existing value; defaults to true on creation."
+                            },
+                            "resourceUri": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "description": "Canonical RFC 8707 protected resource URL (HTTPS, or HTTP on localhost). When set and audience is empty, audience defaults to resourceUri. Must be unique across applications."
+                            },
+                            "allowDynamicClients": {
+                              "type": "boolean",
+                              "description": "Opt this protected resource into DCR (/oauth/register) and SSRF-safe CIMD public PKCE clients. Requires resourceUri; allows empty redirectUris. Omission preserves the existing value; defaults to false on creation."
+                            },
+                            "dynamicRedirectSchemes": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 10,
+                              "description": "Optional per-resource allowlist of custom desktop IDE URI schemes (for example, cursor or vscode) for dynamic/CIMD clients. Loopback HTTP callbacks are always allowed; external HTTPS callbacks are always rejected."
                             },
                             "id": {
                               "type": "string",
@@ -10192,7 +10387,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "minItems": 1,
+                    "minItems": 0,
                     "maxItems": 10
                   },
                   "userIds": {
@@ -10217,7 +10412,7 @@
                   },
                   "audience": {
                     "type": "string",
-                    "maxLength": 200
+                    "maxLength": 2048
                   },
                   "scopes": {
                     "type": "array",
@@ -10251,6 +10446,23 @@
                   "requirePkce": {
                     "type": "boolean",
                     "description": "Require PKCE on authorization requests. Always true for public clients; confidential clients may disable it when required by legacy servers. Omission preserves the existing value; defaults to true on creation."
+                  },
+                  "resourceUri": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "description": "Canonical RFC 8707 protected resource URL (HTTPS, or HTTP on localhost). When set and audience is empty, audience defaults to resourceUri. Must be unique across applications."
+                  },
+                  "allowDynamicClients": {
+                    "type": "boolean",
+                    "description": "Opt this protected resource into DCR (/oauth/register) and SSRF-safe CIMD public PKCE clients. Requires resourceUri; allows empty redirectUris. Omission preserves the existing value; defaults to false on creation."
+                  },
+                  "dynamicRedirectSchemes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 10,
+                    "description": "Optional per-resource allowlist of custom desktop IDE URI schemes (for example, cursor or vscode) for dynamic/CIMD clients. Loopback HTTP callbacks are always allowed; external HTTPS callbacks are always rejected."
                   }
                 }
               }
@@ -10388,6 +10600,133 @@
         "x-source": "apps/core/src/oauth/interactions.ts"
       }
     },
+    "/oauth/.well-known/oauth-authorization-server": {
+      "get": {
+        "tags": [
+          "oauth"
+        ],
+        "operationId": "get__oauth_well_known_oauth_authorization_server",
+        "summary": "GET /oauth/.well-known/oauth-authorization-server",
+        "description": "RFC 8414 OAuth 2.1 Authorization Server Metadata for the /oauth issuer, advertising /oauth/register (DCR), client_id_metadata_document_supported (CIMD), JWKS, and PKCE S256.",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Authorization server metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "issuer",
+                    "authorization_endpoint",
+                    "token_endpoint",
+                    "jwks_uri",
+                    "registration_endpoint",
+                    "client_id_metadata_document_supported",
+                    "response_types_supported",
+                    "grant_types_supported",
+                    "code_challenge_methods_supported"
+                  ],
+                  "properties": {
+                    "issuer": {
+                      "type": "string"
+                    },
+                    "authorization_endpoint": {
+                      "type": "string"
+                    },
+                    "token_endpoint": {
+                      "type": "string"
+                    },
+                    "jwks_uri": {
+                      "type": "string"
+                    },
+                    "userinfo_endpoint": {
+                      "type": "string"
+                    },
+                    "revocation_endpoint": {
+                      "type": "string"
+                    },
+                    "registration_endpoint": {
+                      "type": "string"
+                    },
+                    "client_id_metadata_document_supported": {
+                      "type": "boolean"
+                    },
+                    "response_types_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "response_modes_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "grant_types_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "token_endpoint_auth_methods_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "code_challenge_methods_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "scopes_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "authorization_response_iss_parameter_supported": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/oauth/routes.ts",
+        "servers": [
+          {
+            "url": "http://localhost:3000"
+          },
+          {
+            "url": "http://localhost:3001"
+          }
+        ]
+      },
+      "options": {
+        "tags": [
+          "oauth"
+        ],
+        "operationId": "options__oauth_well_known_oauth_authorization_server",
+        "summary": "OPTIONS /oauth/.well-known/oauth-authorization-server",
+        "description": "Public CORS preflight without credentials; no data access.. Source: apps/core/src/oauth/routes.ts",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Public CORS preflight without credentials for OAuth discovery and dynamic client registration."
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/oauth/routes.ts"
+      }
+    },
     "/oauth/complete/{uid}": {
       "post": {
         "tags": [
@@ -10494,6 +10833,159 @@
                   "approve",
                   "userId"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/register": {
+      "options": {
+        "tags": [
+          "oauth"
+        ],
+        "operationId": "options__oauth_register",
+        "summary": "OPTIONS /oauth/register",
+        "description": "Public CORS preflight without credentials; no data access.. Source: apps/core/src/oauth/routes.ts",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Public CORS preflight without credentials for OAuth discovery and dynamic client registration."
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/oauth/routes.ts"
+      },
+      "post": {
+        "tags": [
+          "oauth"
+        ],
+        "operationId": "post__oauth_register",
+        "summary": "POST /oauth/register",
+        "description": "Hardened RFC 7591 Dynamic Client Registration on /oauth. Accepts only public PKCE clients (token_endpoint_auth_method=none) with loopback HTTP or safe custom IDE URI scheme callbacks (external HTTPS redirects are rejected). Registered clients expire after 30 days and can authorize only against opted-in protected resources via RFC 8707 resource parameter.",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Client registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "client_id",
+                    "client_name",
+                    "redirect_uris",
+                    "grant_types",
+                    "response_types",
+                    "token_endpoint_auth_method",
+                    "client_id_issued_at"
+                  ],
+                  "properties": {
+                    "client_name": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "redirect_uris": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "maxItems": 8
+                    },
+                    "token_endpoint_auth_method": {
+                      "const": "none"
+                    },
+                    "grant_types": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "authorization_code",
+                          "refresh_token"
+                        ]
+                      }
+                    },
+                    "response_types": {
+                      "type": "array",
+                      "items": {
+                        "const": "code"
+                      }
+                    },
+                    "client_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "client_id_issued_at": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "RFC 7591 error (invalid_client_metadata or invalid_redirect_uri)"
+          },
+          "413": {
+            "description": "Payload exceeds 16 KiB limit"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        },
+        "x-contract-level": "documented",
+        "x-source": "apps/core/src/oauth/routes.ts",
+        "servers": [
+          {
+            "url": "http://localhost:3000"
+          },
+          {
+            "url": "http://localhost:3001"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "redirect_uris"
+                ],
+                "properties": {
+                  "client_name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "redirect_uris": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 8
+                  },
+                  "token_endpoint_auth_method": {
+                    "const": "none"
+                  },
+                  "grant_types": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "authorization_code",
+                        "refresh_token"
+                      ]
+                    }
+                  },
+                  "response_types": {
+                    "type": "array",
+                    "items": {
+                      "const": "code"
+                    }
+                  }
+                }
               }
             }
           }
@@ -25454,7 +25946,7 @@
       "method": "ALL",
       "path": "/oauth/*",
       "source": "apps/core/src/oauth/routes.ts",
-      "line": 111,
+      "line": 242,
       "access": "oidc-provider protocol endpoints: discovery/JWKS are public; other routes use OAuth/OIDC checks",
       "public": true
     }

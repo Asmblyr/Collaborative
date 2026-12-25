@@ -26,10 +26,12 @@ const REFRESH_TTL_OPTIONS = [
 export function ApplicationIntegration({
   draft,
   onChange,
+  existing = false,
   portal,
 }: {
   draft: ApplicationDraft;
   onChange: (next: ApplicationDraft) => void;
+  existing?: boolean;
   portal: HTMLDialogElement | null;
 }) {
   const copy = useUiCopy();
@@ -41,12 +43,90 @@ export function ApplicationIntegration({
     onChange({ ...draft, [key]: value });
   }
 
+  function toggleDynamicClients(enabled: boolean) {
+    const hasRedirects = draft.redirectUris.some((uri) => uri.trim());
+    onChange({
+      ...draft,
+      allowDynamicClients: enabled,
+      dynamicRedirectSchemes: enabled ? draft.dynamicRedirectSchemes : [],
+      ...(enabled && !existing && !hasRedirects
+        ? { clientType: "public", requirePkce: true }
+        : {}),
+    });
+  }
+
   const hasPresetTtl = REFRESH_TTL_OPTIONS.some(
     (option) => option.value === draft.refreshTokenTtl,
   );
 
   return (
     <>
+      <div className="space-y-4 rounded-lg border p-4">
+        <div className="space-y-1">
+          <p className="text-sm font-medium">
+            {copy("Внешний защищённый ресурс и MCP (RFC 8707)")}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {copy(
+              "Укажите канонический HTTPS URL внешнего MCP-сервера или API. Если поле Audience пустое, оно автоматически примет этот адрес.",
+            )}
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="oauth-resource-uri">
+            {copy("URL защищённого ресурса (Resource URI)")}
+          </Label>
+          <Input
+            id="oauth-resource-uri"
+            maxLength={2048}
+            value={draft.resourceUri}
+            onChange={(event) => change("resourceUri", event.target.value)}
+            placeholder="https://mcp.example.com/mcp"
+          />
+        </div>
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <Label htmlFor="oauth-dynamic-clients">
+              {copy("Разрешить динамических клиентов (DCR и CIMD)")}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {copy(
+                "Позволяет MCP-клиентам (Cursor, Claude Code, VS Code) регистрироваться через /oauth/register или Client ID Metadata Document и получать токены для этого ресурса. Loopback HTTP callback разрешён автоматически.",
+              )}
+            </p>
+          </div>
+          <Switch
+            id="oauth-dynamic-clients"
+            checked={draft.allowDynamicClients}
+            onCheckedChange={toggleDynamicClients}
+          />
+        </div>
+        {draft.allowDynamicClients && (
+          <div className="space-y-2">
+            <Label htmlFor="oauth-dynamic-schemes">
+              {copy("Дополнительные URI-схемы IDE (необязательно)")}
+            </Label>
+            <Input
+              id="oauth-dynamic-schemes"
+              value={draft.dynamicRedirectSchemes.join(", ")}
+              onChange={(event) =>
+                change(
+                  "dynamicRedirectSchemes",
+                  event.target.value
+                    .split(/[,\n]/)
+                    .map((scheme) => scheme.trim().toLowerCase()),
+                )
+              }
+              placeholder="cursor, vscode"
+            />
+            <p className="text-xs text-muted-foreground">
+              {copy(
+                "Через запятую. Разрешает custom scheme callback для настольных IDE (например, cursor, vscode). Внешние HTTPS-редиректы для динамических клиентов всегда запрещены.",
+              )}
+            </p>
+          </div>
+        )}
+      </div>
       <p className="text-sm text-muted-foreground">
         {copy(
           "Для стандартного OIDC-входа (Kubernetes, Argo CD, OpenBao) оставьте аудиторию пустой. Укажите аудиторию, только если сервис проверяет JWT access token (например, LavinMQ).",
@@ -58,7 +138,7 @@ export function ApplicationIntegration({
         </Label>
         <Input
           id="oauth-audience"
-          maxLength={200}
+          maxLength={2048}
           value={draft.audience}
           onChange={(event) => change("audience", event.target.value)}
           placeholder={copy("Например, lavinmq")}

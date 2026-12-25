@@ -31,23 +31,33 @@ export function ApplicationEditor({
   const copy = useUiCopy();
 
   const [draft, setDraft] = useState<ApplicationDraft>(
-    initial ?? {
-      name: "",
-      description: "",
-      enabled: true,
-      clientType: "confidential",
-      redirectUris: [""],
-      userIds: [],
-      accessMode: "all",
-      emailDomains: [],
-      audience: "",
-      scopes: [],
-      policyManaged: false,
-      scopeLabels: {},
-      allowRefreshTokens: false,
-      refreshTokenTtl: 43200,
-      requirePkce: true,
-    },
+    initial
+      ? {
+          ...initial,
+          resourceUri: initial.resourceUri ?? "",
+          allowDynamicClients: initial.allowDynamicClients ?? false,
+          dynamicRedirectSchemes: initial.dynamicRedirectSchemes ?? [],
+        }
+      : {
+          name: "",
+          description: "",
+          enabled: true,
+          clientType: "confidential",
+          redirectUris: [""],
+          userIds: [],
+          accessMode: "all",
+          emailDomains: [],
+          audience: "",
+          scopes: [],
+          policyManaged: false,
+          scopeLabels: {},
+          allowRefreshTokens: false,
+          refreshTokenTtl: 43200,
+          requirePkce: true,
+          resourceUri: "",
+          allowDynamicClients: false,
+          dynamicRedirectSchemes: [],
+        },
   );
   const [id, setId] = useState(initial?.id);
   const [tab, setTab] = useState("general");
@@ -71,13 +81,20 @@ export function ApplicationEditor({
     const redirectUris = draft.redirectUris
       .map((uri) => uri.trim())
       .filter(Boolean);
-    if (!draft.name.trim() || !redirectUris.length) {
+    const resourceUri = draft.resourceUri.trim();
+    if (!draft.name.trim()) {
       setTab("general");
-      setError(
-        !draft.name.trim()
-          ? copy("Укажите название приложения")
-          : copy("Укажите хотя бы один адрес возврата"),
-      );
+      setError(copy("Укажите название приложения"));
+      return;
+    }
+    if (draft.allowDynamicClients && !resourceUri) {
+      setTab("service");
+      setError(copy("Для динамических клиентов укажите URL ресурса"));
+      return;
+    }
+    if (!draft.allowDynamicClients && !redirectUris.length) {
+      setTab("general");
+      setError(copy("Укажите хотя бы один адрес возврата"));
       return;
     }
     pending(true);
@@ -101,11 +118,24 @@ export function ApplicationEditor({
         setTab("service");
         throw new Error(copy("Значения разрешений не должны повторяться"));
       }
+      const dynamicRedirectSchemes = draft.allowDynamicClients
+        ? [
+            ...new Set(
+              draft.dynamicRedirectSchemes
+                .map((scheme) => scheme.trim().toLowerCase())
+                .filter(Boolean),
+            ),
+          ]
+        : [];
+      const effectiveClientType =
+        !id && draft.allowDynamicClients && !redirectUris.length
+          ? "public"
+          : draft.clientType;
       const payload = {
         name: draft.name,
         description: draft.description,
         enabled: draft.enabled,
-        clientType: draft.clientType,
+        clientType: effectiveClientType,
         userIds: draft.accessMode === "all" ? [] : draft.userIds,
         accessMode: draft.accessMode,
         emailDomains: draft.accessMode === "domains" ? emailDomains : [],
@@ -113,7 +143,11 @@ export function ApplicationEditor({
         policyManaged: draft.policyManaged,
         allowRefreshTokens: draft.allowRefreshTokens,
         refreshTokenTtl: draft.refreshTokenTtl,
-        requirePkce: draft.clientType === "public" ? true : draft.requirePkce,
+        requirePkce:
+          effectiveClientType === "public" ? true : draft.requirePkce,
+        resourceUri,
+        allowDynamicClients: draft.allowDynamicClients,
+        dynamicRedirectSchemes,
         scopeLabels: Object.fromEntries(
           Object.entries(draft.scopeLabels)
             .filter(
@@ -207,6 +241,8 @@ export function ApplicationEditor({
           confidential={draft.clientType === "confidential"}
           policyManaged={draft.policyManaged}
           allowRefreshTokens={draft.allowRefreshTokens}
+          resourceUri={draft.resourceUri}
+          allowDynamicClients={draft.allowDynamicClients}
           secret={secret}
           onRotate={rotate}
           onAcknowledgeSecret={() => {

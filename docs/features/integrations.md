@@ -49,12 +49,13 @@ While this mode is enabled, old user/domain admission rules do not participate. 
 In policy mode, the application requests standard OIDC scopes (`openid profile email`, optionally `groups`, and `offline_access` when refresh tokens are enabled). Core emits personal roles in two places:
 
 - In the **ID token** and **`/userinfo`** as a flat `groups` array (always present in policy mode, even when empty `[]`).
-- When **Audience** is configured, also in the signed JWT **access token**:
+- When **Audience** is configured, also in the signed JWT **access token** (both `groups` and `resource_access[audience].roles`):
 
 ```json
 {
   "aud": "lavinmq",
   "scope": "openid profile email",
+  "groups": ["lavinmq.tag:monitoring"],
   "resource_access": {
     "lavinmq": { "roles": ["lavinmq.tag:monitoring"] }
   }
@@ -70,6 +71,45 @@ Changes apply when issuing or refreshing a token. External services may accept a
 Application REST fields include `policyManaged` (default `false`), `scopes` (catalog), `scopeLabels` (value → label), `allowRefreshTokens` (default `false`), `refreshTokenTtl` (600–2,592,000 seconds, default `43200`), and `requirePkce` (default `true`; always `true` for public clients). Omitting these optional fields on update preserves them. Removing a catalog value removes policy assignments for it; adding it back does not restore old grants. Changing Audience, policy-management mode, or enabling refresh tokens resets consent.
 
 A local LavinMQ example is available. Its live test requires a running container and is not part of the ordinary full suite. Localhost HTTP allowances are not production settings: external issuers need HTTPS, persistent signing keys, and correct proxy/origin configuration.
+
+<a id="внешние-mcp-серверы-и-защищённые-ресурсы"></a>
+
+### External MCP servers and OAuth 2.1 protected resources
+
+An OAuth application can also represent an external OAuth 2.1 Protected Resource (such as an external MCP server or internal API) authenticated via Quorum's `/oauth` issuer using **RFC 8707** Resource Indicators, hardened **RFC 7591** Dynamic Client Registration (DCR), and SSRF-safe **Client ID Metadata Documents (CIMD)**.
+
+Configure these fields on the application's **Integration** tab (or via `POST/PUT /oauth-apps`):
+
+- **`resourceUri`** — canonical HTTPS URL of the protected resource (HTTP allowed only on `localhost`, `127.0.0.1`, `[::1]`; no credentials, query, fragment, or wildcards; unique across applications). If `audience` is left empty, it defaults to `resourceUri`.
+- **`allowDynamicClients`** (default `false`) — opts this resource into DCR (`/oauth/register`) and CIMD clients. Requires `resourceUri` and permits empty `redirectUris` (pure protected resources are saved as public PKCE-only resources without issuing a client secret).
+- **`dynamicRedirectSchemes`** (default `[]`, up to 10 schemes) — optional per-resource allowlist of safe custom desktop IDE URI schemes (for example `["cursor", "vscode"]`). Dangerous and web schemes (`http`, `https`, `javascript`, `data`, `file`, `vbscript`, `blob`, `about`, `mailto`, `tel`, `ftp`, `ws`, `wss`) are always blocked.
+
+Security boundaries for dynamic clients:
+
+- **Discovery (RFC 8414):** Metadata for `<origin>/oauth` is published at `GET /.well-known/oauth-authorization-server/oauth`, `GET /oauth/.well-known/oauth-authorization-server`, and `GET /oauth/.well-known/openid-configuration` with `registration_endpoint: "<issuer>/register"` and `client_id_metadata_document_supported: true`. Discovery, `/oauth/jwks`, `/oauth/register`, and `/oauth/token` send `Access-Control-Allow-Origin: *` without `Access-Control-Allow-Credentials`. Built-in Quorum MCP discovery at `/.well-known/oauth-authorization-server` remains separate.
+- **Hardened DCR (`POST /oauth/register`):** Rate-limited (15 req/min), 16 KiB body cap, `token_endpoint_auth_method: "none"` and PKCE `S256` only. Accepts only loopback HTTP callbacks (`127.0.0.1`, `localhost`, `[::1]`) or safe custom URI schemes; external `https://` and non-loopback `http://` callbacks are always rejected. Registrations expire after 30 days and grant no access until a user explicitly approves a specific opted-in `resource`.
+- **SSRF-safe CIMD:** When `client_id` is a canonical non-root `https://` URL (no IP literals, credentials, or fragments) and at least one enabled application has `allowDynamicClients: true`, Core resolves DNS, blocks loopback/private/link-local/CGNAT/ULA/IPv4-mapped addresses, pins the validated IP on the TLS socket, forbids HTTP redirects, enforces a 3-second timeout and 16 KiB JSON limit, requires exact `client_id` match and `token_endpoint_auth_method: "none"`, validates `redirect_uris` with the same rules as DCR, and caches metadata for 60–900 seconds.
+- **Explicit target binding & consent:** Dynamic clients must send a single `resource` parameter matching an enabled application with `allowDynamicClients: true` (custom IDE scheme redirects are accepted only when allowlisted on that resource). Consent always requires explicit confirmation (never auto-reused for dynamic clients) and displays both the client name and the target resource URL. Every grant records both `app_id` and `client_id`, preventing cross-client grant reuse. Editing the application, revoking policy access, or revoking the application in profile settings immediately invalidates active dynamic-client grants and refresh tokens.
+
+#### Configuring an external MCP server
+
+1. Publish RFC 9728 Protected Resource Metadata on the external MCP server (for example `GET https://mcp.example.com/.well-known/oauth-protected-resource`):
+
+```json
+{
+  "resource": "https://mcp.example.com/mcp",
+  "authorization_servers": ["https://quorum.example.com/oauth"],
+  "scopes_supported": ["openid", "profile", "email"],
+  "bearer_methods_supported": ["header"]
+}
+```
+
+2. Validate incoming `Authorization: Bearer <token>` JWTs on every MCP request against `https://quorum.example.com/oauth/jwks`:
+   - Signature algorithm: `RS256` only.
+   - `iss === "https://quorum.example.com/oauth"`.
+   - `aud === "https://mcp.example.com/mcp"` (or the application's configured `audience`).
+   - Unexpired `exp`, and inspect `sub`, `email`, `name`, plus `groups` / `resource_access[aud].roles` when policy-managed mode is enabled.
+   - On missing or invalid bearer tokens, return HTTP `401` with `WWW-Authenticate: Bearer resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource"`.
 
 <a id="личные-подключения-google"></a>
 

@@ -148,10 +148,14 @@ export function ApplicationFields({
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="oauth-redirects">{copy("Адреса возврата")}</Label>
+            <Label htmlFor="oauth-redirects">
+              {draft.allowDynamicClients
+                ? copy("Адреса возврата (необязательно)")
+                : copy("Адреса возврата")}
+            </Label>
             <Textarea
               id="oauth-redirects"
-              required
+              required={!draft.allowDynamicClients}
               rows={3}
               value={draft.redirectUris.join("\n")}
               onChange={(event) =>
@@ -160,9 +164,13 @@ export function ApplicationFields({
               placeholder="https://service.example.com/oauth/callback"
             />
             <p className="text-xs text-muted-foreground">
-              {copy(
-                "По одному точному адресу на строку. HTTP разрешён только для localhost.",
-              )}
+              {draft.allowDynamicClients
+                ? copy(
+                    "Оставьте пустым, если приложение используется только как внешний MCP-ресурс с динамическими клиентами. Для прямого OIDC-входа укажите по одному точному адресу на строку.",
+                  )
+                : copy(
+                    "По одному точному адресу на строку. HTTP разрешён только для localhost.",
+                  )}
             </p>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-4">
@@ -242,6 +250,7 @@ export function ApplicationFields({
           <ApplicationIntegration
             draft={draft}
             onChange={onChange}
+            existing={existing}
             portal={portal}
           />
         </fieldset>

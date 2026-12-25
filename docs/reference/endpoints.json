@@ -1019,6 +1019,30 @@
     "access": "Public MCP/OAuth discovery metadata; no credentials or user data.",
     "public": true
   },
+  "GET /.well-known/oauth-authorization-server/oauth": {
+    "access": "Public RFC 8414 OAuth authorization server metadata for /oauth; no credentials or user data.",
+    "public": true
+  },
+  "OPTIONS /.well-known/oauth-authorization-server/oauth": {
+    "access": "Public CORS preflight without credentials; no data access.",
+    "public": true
+  },
+  "GET /oauth/.well-known/oauth-authorization-server": {
+    "access": "Public RFC 8414 OAuth authorization server metadata for /oauth; no credentials or user data.",
+    "public": true
+  },
+  "OPTIONS /oauth/.well-known/oauth-authorization-server": {
+    "access": "Public CORS preflight without credentials; no data access.",
+    "public": true
+  },
+  "POST /oauth/register": {
+    "access": "Public rate-limited RFC 7591 dynamic client registration for public PKCE clients (loopback HTTP or allowlisted custom URI schemes only); grants no access without an opted-in protected resource and explicit user consent.",
+    "public": true
+  },
+  "OPTIONS /oauth/register": {
+    "access": "Public CORS preflight without credentials; no data access.",
+    "public": true
+  },
   "GET /mcp": {
     "access": "MCP-purpose bearer only; active human/session, current account action/field/row permissions and published extension gates. General read/write mode; no collection selection. MCP publication still applies. No cookies, service or ordinary API tokens.",
     "public": false

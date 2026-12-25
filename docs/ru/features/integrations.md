@@ -71,12 +71,13 @@ Argo CD, OpenBao, `oauth2-proxy`), оставьте поле Audience пусты
 Core передаёт персональные роли в двух местах:
 
 - В **ID Token** и **`/userinfo`** в виде плоского массива `groups` (в режиме политик присутствует всегда, даже если пуст `[]`).
-- Если задана **Audience**, дополнительно в подписанном JWT **access token**:
+- Если задана **Audience**, дополнительно в подписанном JWT **access token** (одновременно `groups` и `resource_access[audience].roles`):
 
 ```json
 {
   "aud": "lavinmq",
   "scope": "openid profile email",
+  "groups": ["lavinmq.tag:monitoring"],
   "resource_access": {
     "lavinmq": { "roles": ["lavinmq.tag:monitoring"] }
   }
@@ -110,6 +111,45 @@ REST-поля приложения: `policyManaged` (по умолчанию `fa
 старые права. Смена Audience, режима доступа или включение refresh-токенов сбрасывает согласия.
 
 Локальный пример LavinMQ существует; его live-проверка зависит от поднятого контейнера и не выполняется обычным полным набором тестов. Не переносите разрешение HTTP для localhost в production: внешнему issuer нужны HTTPS, постоянные ключи подписи и корректные proxy/origin настройки.
+
+<a id="external-mcp-servers-and-oauth-2-1-protected-resources"></a>
+
+### Внешние MCP-серверы и защищённые ресурсы OAuth 2.1
+
+OAuth-приложение может выступать внешним защищённым ресурсом OAuth 2.1 (например, внешним MCP-сервером или внутренним API), который проверяет токены от issuer `/oauth` в Quorum с поддержкой **RFC 8707** (Resource Indicators), защищённой динамической регистрации **RFC 7591** (DCR) и SSRF-безопасных **Client ID Metadata Documents (CIMD)**.
+
+Настройка выполняется на вкладке **«Интеграция»** приложения (или через `POST/PUT /oauth-apps`):
+
+- **`resourceUri`** — канонический HTTPS URL защищённого ресурса (HTTP разрешён только для `localhost`, `127.0.0.1`, `[::1]`; без учётных данных, query, фрагментов и `*`; уникален среди приложений). Если `audience` не задан, он автоматически принимает значение `resourceUri`.
+- **`allowDynamicClients`** (по умолчанию `false`) — разрешает динамических клиентов DCR (`/oauth/register`) и CIMD для этого ресурса. Требует `resourceUri` и позволяет оставить `redirectUris` пустым (ресурс сохраняется как публичный с обязательным PKCE и без клиентского секрета).
+- **`dynamicRedirectSchemes`** (по умолчанию `[]`, до 10 схем) — необязательный список безопасных custom URI-схем настольных IDE (например, `["cursor", "vscode"]`). Опасные и веб-схемы (`http`, `https`, `javascript`, `data`, `file`, `vbscript`, `blob`, `about`, `mailto`, `tel`, `ftp`, `ws`, `wss`) всегда запрещены.
+
+Границы безопасности для динамических клиентов:
+
+- **Discovery (RFC 8414):** метаданные для `<origin>/oauth` публикуются по адресам `GET /.well-known/oauth-authorization-server/oauth`, `GET /oauth/.well-known/oauth-authorization-server` и `GET /oauth/.well-known/openid-configuration` с полями `registration_endpoint: "<issuer>/register"` и `client_id_metadata_document_supported: true`. Discovery, `/oauth/jwks`, `/oauth/register` и `/oauth/token` отдают `Access-Control-Allow-Origin: *` без `Access-Control-Allow-Credentials`. Метаданные встроенного MCP Quorum (`/.well-known/oauth-authorization-server`) остаются отдельными.
+- **Защищённый DCR (`POST /oauth/register`):** ограничение частоты (15 запросов/мин), лимит тела 16 КиБ, только публичные клиенты (`token_endpoint_auth_method: "none"`) с PKCE `S256`. Допускаются только loopback HTTP callback (`127.0.0.1`, `localhost`, `[::1]`) или безопасные custom URI-схемы; внешние `https://` и не-loopback `http://` адреса всегда отклоняются. Регистрация действует 30 дней и не выдаёт прав без явного согласия пользователя на конкретный ресурс.
+- **SSRF-безопасный CIMD:** если `client_id` является каноническим `https://` URL с непустым путём (без IP-литералов, учётных данных и фрагментов) и хотя бы одно включённое приложение имеет `allowDynamicClients: true`, Core проверяет все DNS-адреса (блокируя loopback, приватные, link-local, CGNAT, ULA и IPv4-mapped IPv6 адреса), закрепляет проверенный IP в TLS-соединении, запрещает редиректы, ограничивает время ожидания 3 с и размер JSON 16 КиБ, проверяет точное совпадение `client_id`, `token_endpoint_auth_method: "none"` и `redirect_uris`, и кеширует метаданные на 60–900 секунд.
+- **Привязка к ресурсу и отзыв:** динамический клиент обязан передавать один параметр `resource`, совпадающий с включённым приложением с `allowDynamicClients: true` (custom URI-схемы принимаются только из `dynamicRedirectSchemes` этого ресурса). На экране согласия отображаются имя клиента и URL целевого ресурса; автоповтор согласия для динамических клиентов отключён. Каждый grant хранит пару `app_id` и `client_id`, исключая переиспользование чужим клиентом. Изменение приложения, снятие политики или отзыв доступа в профиле немедленно аннулируют активные гранты и refresh-токены динамических клиентов.
+
+#### Настройка внешнего MCP-сервера
+
+1. Опубликуйте метаданные защищённого ресурса RFC 9728 (например, `GET https://mcp.example.com/.well-known/oauth-protected-resource`):
+
+```json
+{
+  "resource": "https://mcp.example.com/mcp",
+  "authorization_servers": ["https://quorum.example.com/oauth"],
+  "scopes_supported": ["openid", "profile", "email"],
+  "bearer_methods_supported": ["header"]
+}
+```
+
+2. Проверяйте `Authorization: Bearer <token>` в каждом MCP-запросе по ключам `https://quorum.example.com/oauth/jwks`:
+   - Алгоритм подписи: только `RS256`.
+   - `iss === "https://quorum.example.com/oauth"`.
+   - `aud === "https://mcp.example.com/mcp"` (или настроенная `audience` приложения).
+   - Срок действия `exp`, а также `sub`, `email`, `name` и роли в `groups` / `resource_access[aud].roles` при включённом режиме политик.
+   - При отсутствии или ошибке токена возвращайте HTTP `401` с заголовком `WWW-Authenticate: Bearer resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource"`.
 
 <a id="personal-google-connections"></a>
 

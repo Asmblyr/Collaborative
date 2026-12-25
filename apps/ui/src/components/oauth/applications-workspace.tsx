@@ -21,6 +21,21 @@ import { ApplicationEditor } from "./application-editor";
 import { applicationAccessSummary } from "./access-summary";
 import type { OAuthApplication, OAuthUser } from "./types";
 import { useUiCopy } from "@/lib/ui-copy";
+import type { UiCopy } from "@/lib/ui-copy-types";
+
+function applicationTypeLabel(application: OAuthApplication, copy: UiCopy) {
+  if (application.allowDynamicClients && !application.redirectUris.length) {
+    return copy("Внешний ресурс · MCP");
+  }
+  if (application.allowDynamicClients) {
+    return application.clientType === "public"
+      ? copy("Публичное · PKCE + MCP")
+      : copy("Серверное + MCP");
+  }
+  return application.clientType === "public"
+    ? copy("Публичное · PKCE")
+    : copy("Серверное");
+}
 
 export function ApplicationsWorkspace({
   readOnly = false,
@@ -89,9 +104,7 @@ export function ApplicationsWorkspace({
                     </p>
                   </TableCell>
                   <TableCell>
-                    {application.clientType === "public"
-                      ? copy("Публичное · PKCE")
-                      : copy("Серверное")}
+                    {applicationTypeLabel(application, copy)}
                   </TableCell>
                   <TableCell className="max-w-sm whitespace-normal break-words">
                     {applicationAccessSummary(application, copy)}

@@ -32,7 +32,10 @@ const errors = {
 };
 
 export function mcpContract(key) {
-  if (key.startsWith("GET /.well-known/oauth-")) {
+  if (
+    key === "GET /.well-known/oauth-protected-resource/api/mcp" ||
+    key === "GET /.well-known/oauth-authorization-server"
+  ) {
     const resource = key.includes("protected-resource");
     const properties = resource
       ? {
